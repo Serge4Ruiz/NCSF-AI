@@ -1,0 +1,86 @@
+﻿<div class="ListContainer" id="ListStudents" objectName="Student"></div>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$(document).on('click', '#ListStudents .View', e => viewTranscripts(e.target));
+		$(document).on('click', '#ListStudents .Close', e => closeTranscripts(e.target));
+	})
+
+	const structureStudent = {
+		title: 'Student',
+		fields: [
+			{ id: 'MemberName', label: 'Student', required: true, type: 'text' },
+			{ id: 'PhoneNumber', label: 'Phone Number', required: true, type: 'text', class: 'PhoneNumber' },
+			{ id: 'EmailAddress', label: 'Email Address', required: true, type: 'text', class: 'EmailAddress' },
+			{ id: 'YearInCollege', label: 'Year in College', required: true, type: 'text' }
+		],
+		code: 'Student',
+		userField: 'Students',
+		actions: [
+			{ label: 'view', class: 'View' }
+		]
+	}
+
+	const viewTranscripts = (e) => {
+		$(e).toggleClass('View Close').text('close');
+		const memberSoid = $(e).closest('tr').attr('soid');
+		const url = `api/Membership/Member/${memberSoid}/TranscriptList`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const transcriptList = result.data;
+				let tr = `<tr id="trD-${memberSoid}">`;
+				tr += '<td colspan="4">';
+				tr += '<table class="Data Highlight">';
+				tr += '<thead>';
+				tr += '<tr>';
+				tr += '<th>GPA</th>';
+				tr += '<th>University</th>';
+				tr += '<th>Period Start</th>';
+				tr += '<th>Period End</th>';
+				tr += '<th>Reported On</th>';
+				tr += '</tr>';
+				tr += '</thead>';
+				if (transcriptList && transcriptList.length > 0) {
+					tr += '<tbody>';
+					transcriptList.forEach(transcript => {
+						tr += '<tr>';
+						tr += `<td>${transcript.GPA.formatDecimal(4)}</td>`;
+						tr += `<td>${transcript.University}</td>`;
+						tr += `<td>${displayDate(transcript.PeriodStart)}</td>`;
+						tr += `<td>${displayDate(transcript.PeriodEnd)}</td>`;
+						tr += `<td>${displayDate(transcript.ReportedOn)}</td>`;
+						tr += '</tr>';
+					})
+					tr += '</tbody>';
+				} else {
+					tr += '<tfoot>';
+					tr += '<tr>';
+					tr += '<td colspan="5">No Data</td>';
+					tr += '</tr>';
+					tr += '</tfoot>';
+				}
+				tr += '</table>';
+				tr += '</td>';
+				tr += '</tr>';
+				$(e).closest('tr').after(tr);
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const displayDate = (dateTime => {
+		if (!dateTime)
+			return '';
+		var date = moment(dateTime);
+		if (date.year() == 0)
+			return '';
+		return date.format('MM/DD/YYYY');
+	})
+
+	const closeTranscripts = (e) => {
+		$(e).toggleClass('View Close').text('view');
+		const memberSoid = $(e).closest('tr').attr('soid');
+		$(`#trD-${memberSoid}`).remove();
+	}
+</script>

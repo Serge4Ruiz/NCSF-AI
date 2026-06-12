@@ -1,0 +1,135 @@
+﻿<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="MemberPhoneNumbers">
+		<thead>
+			<tr>
+				<th>Active</th>
+				<th>Primary</th>
+				<th>Verified</th>
+				<th>Type</th>
+				<th>Number</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addPhoneNumber()">Add</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on("click", "#MemberPhoneNumbers .Delete", e => { deletePhoneNumber(e.target) })
+		$(document).on("click", "#MemberPhoneNumbers .View", e => { editPhoneNumber(e.target) })
+		$(document).on("click", "#MemberPhoneNumbers .Close", e => { closePhoneNumber(e.target) })
+	})
+
+	const bindPhoneNumbers = () => {
+		$("#MemberPhoneNumbers tbody").empty();
+		if (member.PhoneNumbers && member.PhoneNumbers.length > 0) {
+			$.each(member.PhoneNumbers, (index, phoneNumber) => {
+				var tr = `<tr id="${phoneNumber.Soid}">`;
+				tr += `	<td field="Active" align="center"><i class="fas fa-${phoneNumber.Active ? 'check' : 'xmark'}"></i</td>`;
+				tr += `	<td field="Primary" align="center"><i class="fas fa-${phoneNumber.Primary ? 'check' : 'xmark'}" onclick="setPrimaryPhoneNumber(${phoneNumber.Soid}')"></i></td>`;
+				tr += `	<td field="Verified" align="center"><i class="fas fa-${phoneNumber.Verified ? 'check' : 'xmark'}"></i</td>`;
+				tr += `	<td field="Type">${displayValue(phoneNumber.Type)}</td>`;
+				tr += `	<td field="Number">${displayValue(phoneNumber.Number)}</td>`;
+				tr += `	<td class="RowAction View">edit</td>`;
+				tr += `	<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#MemberPhoneNumbers tbody").append(tr);
+			})
+		}
+		else {
+			var tr = `<tr>`;
+			tr += `	<td colspan="7" style="NoData">No PhoneNumbers</td>`;
+			tr += `</tr>`;
+			$("#MemberPhoneNumbers tbody").append(tr);
+		}
+	}
+
+	const addPhoneNumber = () => {
+		const url = `api/Membership/Member/${member.Soid}/AddPhoneNumber`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await refreshMember();
+				bindPhoneNumbers();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deletePhoneNumber = (e) => {
+		if (confirm("This item will be deleted")) {
+			var phoneNumberSoid = $(e).closest("tr").attr("id");
+			const url = `api/Membership/Member/${member.Soid}/DeletePhoneNumber/${phoneNumberSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					$(e).closest("tr").remove();
+					member.PhoneNumbers = member.PhoneNumbers.filter(a => a.Soid !== phoneNumberSoid);
+					bindPhoneNumbers();
+				})
+			.catch(error => {
+				console.log(error);
+			});
+		}
+	}
+
+	const editPhoneNumber = (e) => {
+		$(e).text("close").removeClass("View").addClass("Close");
+		var phoneNumberSoid = $(e).closest("tr").attr("id");
+		var phoneNumber = member.PhoneNumbers.find(a => a.Soid == phoneNumberSoid);
+		var tr = `<tr id="trDetails-${phoneNumber.Soid}" class="NoHighlight"><td colspan="5">`;
+		tr += `<div class="Form">`;
+		tr += `<table border="0" cellpadding="0" cellspacing="0" class="Form Updatable" soid="${member.Soid}|${phoneNumber.Soid}" action="/api/Membership/Members/UpdatePhoneNumber"  updateAction="refreshPhoneNumber">`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Active</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Active" ${(phoneNumber.Active ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr style="display: none;">`;
+		tr += `		<td class="Label">Primary</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Primary" ${(phoneNumber.Primary ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Verified</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Verified" ${(phoneNumber.Verified ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Type</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Type" value="${displayValue(phoneNumber.Type || '')}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Number</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Number" value="${displayValue(phoneNumber.Number || '')}" class="Phone" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Notes</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input">`;
+		tr += `			<input type="text" id="Notes" value="${displayValue(phoneNumber.Notes || '')}" style="width: 400px;" />`;
+		tr += `		</td>`;
+		tr += `	</tr>`;
+		tr += `</table>`;
+		tr += `</div>`;
+		tr += `</tr>`;
+		$("#" + phoneNumber.Soid).after(tr)
+	}
+
+	const closePhoneNumber = (e) => {
+		$(e).text("edit").removeClass("Close").addClass("View");
+		var id = $(e).closest("tr").attr("id");
+		$(`#trDetails-${id}`).remove();
+	}
+
+	const refreshPhoneNumber = () => {
+		refreshMember();
+		bindPhoneNumbers();
+	}
+
+</script>

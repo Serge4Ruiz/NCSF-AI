@@ -1,0 +1,161 @@
+﻿<div class="ViewPanel" id="PersonalInfoOld">
+	<div class="Section">
+		<div>
+			<div class="Caption">First Name</div>
+			<div class="Value" id="NameFirst"></div>
+			<div class="Caption">Middle Name</div>
+			<div class="Value" id="NameMiddle"></div>
+			<div class="Caption">Last Name</div>
+			<div class="Value" id="NameLast"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Date of Birth</div>
+			<div class="Value" id="BirthDate"></div>
+			<div class="Caption">Birth Place</div>
+			<div class="Value" id="BirthPlace"></div>
+			<div class="Caption">Citizenship</div>
+			<div class="Value" id="Citizenship"></div>
+			<div class="Caption">Marital Status</div>
+			<div class="Value" id="MaritalStatus"></div>
+			<div class="Caption">Spouse</div>
+			<div class="Value" id="SpouseName"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Banquet</div>
+			<div class="Value" id="BanquetAreaName"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">University</div>
+			<div class="Value" id="University"></div>
+			<div class="Caption">Major</div>
+			<div class="Value" id="Major"></div>
+			<div class="Caption">Year</div>
+			<div class="Value" id="YearInCollege"></div>
+			<div class="Caption">GPA</div>
+			<div class="Value" id="GPA"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Banquet</div>
+			<div class="Value" id="BanquetAreaName"></div>
+			<div class="Caption">Attendance</div>
+			<div class="Value" id="BanquetAttendance"></div>
+			<div class="Caption">Last Attendance</div>
+			<div class="Value" id="BanquetLastAttendance"></div>
+			<div class="Caption">Next Scheduled</div>
+			<div class="Value" id="BanquetNextScheduled"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Last Check</div>
+			<div class="Value" id="LastCheckOn"></div>
+			<div class="Caption">Amount</div>
+			<div class="Value" id="LastCheckAmount"></div>
+			<div class="Caption">Check Count</div>
+			<div class="Value" id="CheckCount"></div>
+			<div class="Caption">Total to Date</div>
+			<div class="Value" id="CheckTotalToDate"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Occupation</div>
+			<div class="Value" id="Occupation"></div>
+			<div class="Caption">Expertise</div>
+			<div class="Value" id="Expertise"></div>
+			<div class="Caption">Company</div>
+			<div class="Value" id="Company"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div class="DashedBox">
+			<div class="Caption">Advisor</div>
+			<div class="Value" id="AdvisorName"></div>
+			<div class="Caption">Phone #</div>
+			<div class="Value" id="AdvisorPhoneNumber"></div>
+			<div class="Caption">Email Address</div>
+			<div class="Value"><a id="AdvisorEmailAddress"></a></div>
+			<div class="Link" onclick="showAdvisor()">See Advisor</div>
+		</div>
+		<div id="AdvisorInfo"></div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Address</div>
+			<div class="Value" id="Address"></div>
+			<div class="Caption">Notes</div>
+			<div class="Value Notes" id="Notes"></div>
+			<div class="Caption">Error</div>
+			<div class="Value Error" id="Error"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Phone Number</div>
+			<div class="Value" id="PhoneNumber"></div>
+			<div class="Caption">Notes</div>
+			<div class="Value Notes" id="Notes"></div>
+			<div class="Caption">Error</div>
+			<div class="Value Error" id="Error"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Email Address</div>
+			<div class="Value" id="EmailAddress"></div>
+			<div class="Caption">Notes</div>
+			<div class="Value Notes" id="Notes"></div>
+			<div class="Caption">Error</div>
+			<div class="Value Error" id="Error"></div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	const bindInfoOld = () => {
+		$('#PersonalInfoOld #NameFirst').text(user.NameFirst);
+		$('#PersonalInfoOld #NameMiddle').text(user.NameMiddle);
+		$('#PersonalInfoOld #NameLast').text(user.NameLast);
+		$('#PersonalInfoOld #BirthDate').text(displayDateString(user.BirthDate));
+		$('#PersonalInfoOld #BirthPlace').text(user.BirthPlace);
+		$('#PersonalInfoOld #Citizenship').text(user.Citizenship);
+		$('#PersonalInfoOld #MaritalStatus').text(user.MaritalStatus);
+		$('#PersonalInfoOld #SpouseName').text(user.SpouseName);
+		$('#PersonalInfoOld #BanquetAreaName').text(user.BanquetAreaName);
+		$('#PersonalInfoOld #University').text(user.University);
+		$('#PersonalInfoOld #Major').text(user.Major);
+		$('#PersonalInfoOld #YearInCollege').text(user.YearInCollege);
+		$('#PersonalInfoOld #GPA').text(user.GPA);
+		$('#PersonalInfoOld #BanquetAreaName').text(user.BanquetAreaName);
+		$('#PersonalInfoOld #BanquetAttendance').text(user.BanquetAttendance);
+		$('#PersonalInfoOld #BanquetLastAttendance').text(user.BanquetLastAttendance);
+		$('#PersonalInfoOld #BanquetNextScheduled').text(user.BanquetNextScheduled);
+		$('#PersonalInfoOld #LastCheckOn').text(user.LastCheckOn);
+		$('#PersonalInfoOld #LastCheckAmount').text(user.LastCheckAmount);
+		$('#PersonalInfoOld #CheckCount').text(user.CheckCount);
+		$('#PersonalInfoOld #CheckTotalToDate').text(user.CheckTotalToDate);
+		$('#PersonalInfoOld #Occupation').text(user.Occupation);
+		$('#PersonalInfoOld #Expertise').text(user.Expertise);
+		$('#PersonalInfoOld #Company').text(user.Company);
+		$('#PersonalInfoOld #AdvisorName').text(user.AdvisorName);
+		$('#PersonalInfoOld #AdvisorPhoneNumber').text(user.AdvisorPhoneNumber);
+		$('#PersonalInfoOld #AdvisorEmailAddress').text(user.AdvisorEmailAddress);
+		$('#PersonalInfoOld #AdvisorInfo').text(user.AdvisorInfo);
+		$('#PersonalInfoOld #Address').text(user.Address);
+		$('#PersonalInfoOld #Notes').text(user.Notes);
+		$('#PersonalInfoOld #Error').text(user.Error);
+		$('#PersonalInfoOld #PhoneNumber').text(user.PhoneNumber);
+		$('#PersonalInfoOld #Notes').text(user.Notes);
+		$('#PersonalInfoOld #Error').text(user.Error);
+		$('#PersonalInfoOld #EmailAddress').text(user.EmailAddress);
+		$('#PersonalInfoOld #Notes').text(user.Notes);
+		$('#PersonalInfoOld #Error').text(user.Error);
+	}
+</script>

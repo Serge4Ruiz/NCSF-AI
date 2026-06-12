@@ -1,0 +1,112 @@
+﻿<table border="0" cellpadding="0" cellspacing="0" class="Data" id="MemberLeaves">
+	<thead>
+		<tr>
+			<th>Started On</th>
+			<th>Finished On</th>
+			<th>Reason</th>
+			<th>Comments</th>
+		</tr>
+	</thead>
+	<tbody></tbody>
+</table>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addLeave()">Add</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on("click", "#MemberLeaves .Delete", e => { deleteLeave(e.target) })
+		$(document).on("click", "#MemberLeaves .View", e => { editLeave(e.target) })
+		$(document).on("click", "#MemberLeaves .Close", e => { closeLeave(e.target) })
+	})
+
+	const bindLeaves = () => {
+		$("#MemberLeaves tbody").empty();
+		if (member.Leaves && member.Leaves.length > 0) {
+			$.each(member.Leaves, (index, leave) => {
+				var tr = `<tr id="${leave.Soid}">`;
+				tr += `	<td field="StartedOn">${moment(leave.StartedOn).format("MM/DD/YYYY")}</td>`;
+				tr += `	<td field="FinishedOn">${(leave.FinishedOn != null ? moment(leave.FinishedOn).format("MM/DD/YYYY") : "")}</td>`;
+				tr += `	<td field="Reason">  ${displayValue(leave.Reason)}</td>`;
+				tr += `	<td field="Comments">${displayValue(leave.Comments)}</td>`;
+				tr += `	<td class="RowAction View">edit</td>`;
+				tr += `	<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#MemberLeaves tbody").append(tr);
+			})
+		}
+		else {
+			var tr = `<tr>`;
+			tr += `	<td colspan="5" style="NoData">No Leaves</td>`;
+			tr += `</tr>`;
+			$("#MemberLeaves tbody").append(tr);
+		}
+	}
+
+	const addLeave = () => {
+		const url = `api/Membership/Member/${member.Soid}/AddLeave`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await refreshMember();
+				bindLeaves();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteLeave = (e) => {
+		if (confirm("This item will be deleted")) {
+			var leaveSoid = $(e).closest("tr").attr("id");
+			const url = `api/Membership/Member/${member.Soid}/DeleteLeave/${leaveSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(result => {
+					$(e).closest("tr").remove();
+				})
+			.catch(error => {
+				console.log(error);
+			});
+		}
+	}
+
+	const editLeave = (e) => {
+		$(e).text("close").removeClass("View").addClass("Close");
+		var leaveSoid = $(e).closest("tr").attr("id");
+		var leave = member.Leaves.find(a => a.Soid == leaveSoid);
+		var tr = `<tr id="trDetails-${leave.Soid}" class="NoHighlight"><td colspan="4">`;
+		tr += `<div class="Form">`;
+		tr += `<table border="0" cellpadding="0" cellspacing="0" class="Form Updatable" soid="${member.Soid}|${leave.Soid}" action="/api/Membership/Members/UpdateLeave" updateAction="refreshLeave">`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Started On</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="StartedOn" value="${(leave.StartedOn == "0001-01-01T00:00:00Z" ? "" : moment(leave.StartedOn).format("MM/DD/YYYY"))}" class="DateManual" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Finished On</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="FinishedOn" value="${(leave.FinishedOn != null ? moment(leave.FinishedOn).format("MM/DD/YYYY") : "")}" class="DateManual" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Reason</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Reason" value="${displayValue(leave.Reason)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Comments</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Comments" value="${displayValue(leave.Comments)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `</table>`;
+		tr += `</div> `;
+		tr += `</tr>`;
+		$("#" + leave.Soid).after(tr);
+	}
+
+	const closeLeave = (e) => {
+		$(e).text("edit").removeClass("Close").addClass("View");
+		var id = $(e).closest("tr").attr("id");
+		$(`#trDetails-${id}`).remove();
+	}
+
+</script>

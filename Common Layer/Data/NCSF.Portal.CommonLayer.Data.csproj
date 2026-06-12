@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<AssemblyName>NCSF.Portal.CommonLayer.Data</AssemblyName>
+		<RootNamespace>NCSF.Portal.CommonLayer.Data</RootNamespace>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+	</ItemGroup>
+</Project>

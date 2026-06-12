@@ -1,0 +1,80 @@
+﻿<table class="Data Highlight TableSorter Status" id="TableAttendance">
+	<thead>
+		<tr>
+			<th>Name</th>
+			<th>Yr in College</th>
+			<th>Advisor / Guest Relationship</th>
+			<th>Table</th>
+			<th colspan="2">Status</th>
+		</tr>
+	</thead>
+	<tbody></tbody>
+	<tfoot>
+		<tr class="NoData">
+			<td colspan="6">No Data</td>
+		</tr>
+	</tfoot>
+</table>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '#TableAttendance .Status', e => { setStatus(e.target) });
+	})
+
+	const bindAttendanceStatus = () => {
+		$("#TableAttendance tbody").empty();
+		$("#TableAttendance tfoot .NoData").hide();
+		const participantList = banquet.RollCall.filter(a => a.Attending).sort((a, b) => a.MemberName.localeCompare(b.MemberName));
+		if (participantList && participantList.length > 0) {
+			participantList.forEach(participant => {
+				var tr = `<tr soid="${participant.Soid}">`;
+				tr += `	<td>${displayValue(participant.MemberName)}</td>`;
+				tr += `	<td>${displayValue(participant.YearInCollege)}</td>`;
+				tr += `	<td>${displayValue(participant.AdvisorName)}</td>`;
+				tr += `	<td align="center">${participant.TableNumber}</td>`;
+				tr += `	<td><div class="Status ${(participant.Present ? "StatusApproved" : "")}">Present</div></td>`;
+				tr += `	<td><div class="Status ${(!participant.Present ? "StatusRejected" : "")}">Absent</div></td>`;
+				tr += `</tr>`;
+				participant.Guests.forEach(guest => {
+					tr += `<tr soid="${participant.Soid}-${guest.Soid}" class="Guest">`;
+					tr += `	<td>${displayValue(guest.Name)}</td>`;
+					tr += `	<td>Guest</td>`;
+					tr += `	<td>(R) ${displayValue(guest.Relationship)}</td>`;
+					tr += `	<td align="center">${guest.TableNumber}</td>`;
+					tr += `	<td><div class="Status ${(guest.Present ? "StatusApproved" : "")}">Present</div></td>`;
+					tr += `	<td><div class="Status ${(!guest.Present ? "StatusRejected" : "")}">Absent</div></td>`;
+					tr += `</tr>`;
+				})
+				$("#TableAttendance tbody").append(tr);
+			})
+		} else {
+			$("#TableAttendance tfoot .NoData").show();
+		}
+	}
+
+	const setStatus = (e) => {
+		var attendanceSoid = $(e).closest('tr').attr('soid');
+		var present = $(e).text() == 'Present';
+		$(e).closest('tr').find('.Status').removeClass('StatusApproved').removeClass('StatusRejected');
+		var url;
+		if ($(e).closest("tr").hasClass("Guest")) {
+			const memberSoid = attendanceSoid.split("-")[0];
+			const guestSoid = attendanceSoid.split("-")[1];
+			url = `api/Banquets/BanquetProcess/${banquet.Soid}/SetAttendanceGuestStatus/${memberSoid}/Guest/${guestSoid}/IsPresent/${present}`;
+		} else {
+			url = `api/Banquets/BanquetProcess/${banquet.Soid}/SetAttendanceStatus/${attendanceSoid}/IsPresent/${present}`;
+		}
+		axiosHelper
+			.post(url)
+			.then(result => {
+				if (present) {
+					$(e).addClass('StatusApproved');
+				} else {
+					$(e).addClass('StatusRejected');
+				}
+				bindBanquet();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

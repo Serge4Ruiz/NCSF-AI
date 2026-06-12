@@ -1,0 +1,35 @@
+﻿@{
+	var mgrMembers = new NCSF.Portal.BusinessLayer.Membership.MemberManager();
+}
+<h4>New Check</h4>
+<div class="Form">
+	<table border="0" cellpadding="0" cellspacing="0" class="Form">
+		<tr>
+			<td class="Label">Student</td>
+			<td class="Value">
+				<select id="StudentSoid">
+					<option value="">-- select --</option>
+@foreach (var member in mgrMembers.GetMemberList().Where(m => m.IsStudent).OrderBy(m => m.NameFull))
+{
+					<option value="@member.Soid">@member.NameFull</option>
+}
+				</select>
+			</td>
+			<td class="Label">Date</td>
+			<td class="Value">
+				<input type="text" id="CheckDate" class="Date" />
+			</td>
+			<td class="Label">Amount</td>
+			<td class="Value">
+				<input type="text" id="CheckAmount" class="Num" />
+			</td>
+			<td class="Label">Number</td>
+			<td class="Value">
+				<input type="text" id="CheckNumber" />
+			</td>
+			<td>
+				<div class="Button BtnActive" onclick="createCheck()">Create</div>
+			</td>
+		</tr>
+	</table>
+</div>

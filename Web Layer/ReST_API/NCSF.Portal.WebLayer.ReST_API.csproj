@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>NCSF.Portal.WebLayer.ReST_API</AssemblyName>
+		<RootNamespace>NCSF.Portal.WebLayer.ReST_API</RootNamespace>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>1591</NoWarn>
+		<IsTransformWebConfigDisabled>false</IsTransformWebConfigDisabled>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<UserSecretsId>446eb986-7583-4359-8728-8d1fb50ee50e</UserSecretsId>
+		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+		<DockerfileContext>..\..</DockerfileContext>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="Publish\**" />
+		<Content Remove="Publish\**" />
+		<EmbeddedResource Remove="Publish\**" />
+		<None Remove="Publish\**" />
+		<None Include="appsettings.bhumi.json" />
+		<None Include="appsettings.apple.json" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.17.0" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.2.3" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Business Layer\Analytics\NCSF.Portal.BusinessLayer.Analytics.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Admin\NCSF.Portal.BusinessLayer.Admin.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Membership\NCSF.Portal.BusinessLayer.Membership.csproj" />
+		<ProjectReference Include="..\..\Business Layer\NominationProcess\NCSF.Portal.BusinessLayer.NominationProcess.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Nomination\NCSF.Portal.BusinessLayer.Nomination.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Banquets\NCSF.Portal.BusinessLayer.Banquets.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Communication\NCSF.Portal.BusinessLayer.Communication.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Data\NCSF.Portal.CommonLayer.Data.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+	</ItemGroup>
+</Project>
+

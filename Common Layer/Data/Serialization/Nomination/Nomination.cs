@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace NCSF.Portal.CommonLayer.Data.Serialization.Nomination
+{
+	public partial class Nomination : Model
+	{
+		public string SchoolSoid { set; get; }
+		public string SchoolName { set; get; }
+		public string Notes { set; get; }
+		public DateTime? SubmittedOn { set; get; }
+		public DateTime? DocsSentOn { set; get; }
+		public DateTime? CompletedOn { set; get; }
+		public string NameFirst { set; get; }
+		public string NameMiddle { set; get; }
+		public string NameLast { set; get; }
+		public string AddrStreet { set; get; }
+		public string AddrLine2 { set; get; }
+		public string AddrCity { set; get; }
+		public string AddrState { set; get; }
+		public string AddrZip { set; get; }
+		public string PhoneNumber { set; get; }
+		public string PhoneType { set; get; }
+		public string EmailAddress { set; get; }
+		public bool HasRecommendation { set; get; }
+		public bool HasTranscript { set; get; }
+		public float GPANonWeighted { set; get; }
+		public float GPAWeighted { set; get; }
+		public bool HasSATScore { set; get; }
+		public bool SATTotalNoScore { set; get; }
+		public int SATCriticalReading { set; get; }
+		public int SATMath { set; get; }
+		public int SATWriting { set; get; }
+		public int SATTotal { set; get; }
+		public int CompositeAct { set; get; }
+		public string RecommendedBy { set; get; }
+		public string CounselorPhoneNumber { set; get; }
+		public string CounselorEmailAddress { set; get; }
+		public string SchoolTitle { set; get; }
+		public string Password { set; get; }
+		public string AccessCode { set; get; }
+		public string MasonicSponsor { set; get; }
+		public string MasonName { set; get; }
+		public string MasonPhoneNumber { set; get; }
+		public string MasonicLodges { set; get; }
+		public string MasonicTitles { set; get; }
+		public string MasonicTie { set; get; }
+
+
+		public Nomination() { }
+
+		public Nomination(Data.Model.Nomination.Nomination nomination)
+		{
+			Soid = nomination.Soid;
+			CreatedOn = nomination.CreatedOn;
+			SchoolSoid = nomination.SchoolSoid;
+			SchoolName = nomination.SchoolName;
+			Notes = nomination.Notes;
+			SubmittedOn = nomination.SubmittedOn;
+			DocsSentOn = nomination.DocsSentOn;
+			CompletedOn = nomination.CompletedOn;
+			NameFirst = nomination.NameFirst;
+			NameMiddle = nomination.NameMiddle;
+			NameLast = nomination.NameLast;
+			AddrStreet = nomination.AddrStreet;
+			AddrLine2 = nomination.AddrLine2;
+			AddrCity = nomination.AddrCity;
+			AddrState = nomination.AddrState;
+			AddrZip = nomination.AddrZip;
+			PhoneNumber = nomination.PhoneNumber;
+			PhoneType = nomination.PhoneType;
+			EmailAddress = nomination.EmailAddress;
+			HasRecommendation = nomination.HasRecommendation;
+			HasTranscript = nomination.HasTranscript;
+			GPANonWeighted = nomination.GPANonWeighted;
+			GPAWeighted = nomination.GPAWeighted;
+			HasSATScore = nomination.HasSATScore;
+			SATTotalNoScore = nomination.SATTotalNoScore;
+			SATCriticalReading = nomination.SATCriticalReading;
+			SATMath = nomination.SATMath;
+			SATWriting = nomination.SATWriting;
+			SATTotal = nomination.SATTotal;
+			CompositeAct = nomination.CompositeAct;
+			RecommendedBy = nomination.RecommendedBy;
+			CounselorPhoneNumber = nomination.CounselorPhoneNumber;
+			CounselorEmailAddress = nomination.CounselorEmailAddress;
+			SchoolTitle = nomination.SchoolTitle;
+			Password = nomination.Password;
+			AccessCode = nomination.AccessCode;
+			MasonicSponsor = nomination.MasonicSponsor;
+			MasonName = nomination.MasonName;
+			MasonPhoneNumber = nomination.MasonPhoneNumber;
+			MasonicLodges = nomination.MasonicLodges;
+			MasonicTitles = nomination.MasonicTitles;
+			MasonicTie = nomination.MasonicTie;
+
+		}
+	}
+}

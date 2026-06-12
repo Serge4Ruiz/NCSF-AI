@@ -1,0 +1,14 @@
+body { font-size: 0.8em; font-family: "Helvetica Neue", "Lucida Grande", "Segoe UI", Arial, Helvetica, Verdana, sans-serif; color: #232323; background-color: #b6b7bc; margin: 0; }
+body, html { overflow: auto; }
+
+div.Page { margin: 20px auto 60px auto; padding-bottom: 40px; width: 1024px; background-color: White; border: 1px solid #496077; }
+div.Header { margin: 0; padding: 0 0 5px 0; background-color: #4b6c9e; }
+div.Title { display: block; float: left; text-align: left; width: auto; }
+div.Header h1 { font-weight: 700; margin: 0px; padding: 0px 0px 0px 20px; color: #f9f9f9; border: none; line-height: 2em; font-size: 2em; }
+div.Header div.Subtitle { color: White; font-size: 14pt; margin: 0 0 5px 20px; }
+div.Nav { background-color: #3a4f63; height: 24px; color: #DDE4EC; }
+div.Nav ul { margin: 0; padding: 0; }
+div.Nav li { display: inline-block; list-style-type: none; cursor: pointer; font: 9pt Tahoma; margin: 2px 3px; padding: 1px 5px; border: 1px solid transparent; }
+div.Nav li:hover { border: 1px solid Silver; background-color: #4e667d; }
+div.Main { padding: 0 12px; margin: 12px 8px 8px 8px; min-height: 420px; }
+div.Paragraph { margin-bottom: 6px; }

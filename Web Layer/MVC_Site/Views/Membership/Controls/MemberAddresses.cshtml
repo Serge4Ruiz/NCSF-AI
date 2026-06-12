@@ -1,0 +1,85 @@
+﻿<div class="ListContainer" id="ListAddresses" objectName="Address"></div>
+<div class="modal fade" id="editAddressModal" tabindex="-1" aria-labelledby="editAddressLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="editAddressLabel">Edit Address</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body" id="modalAddressForm">
+			</div>
+		</div>
+	</div>
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addAddress()">Add</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '#ListAddresses .Data .Edit', e => editAddress(e.target));
+	});
+
+	const structureAddress = {
+		title: 'Address',
+		fields: [
+			{ id: 'Active', type: 'checkbox' },
+			{ id: 'Primary', type: 'checkbox' },
+			{ id: 'Verified', type: 'checkbox', inform: false },
+			{ id: 'Type', required: true, type: 'select', options: ['Home', 'School', 'Work', 'Other'] },
+			{ id: 'Street', required: true, type: 'text' },
+			{ id: 'Line2', label: 'Line 2', type: 'text' },
+			{ id: 'City', required: true, type: 'text' },
+			{ id: 'ZipCode', label: 'Zip Code', required: true, type: 'text', class: 'ZipCode' }
+		],
+		code: 'Address',
+		userField: 'Addresses',
+		insertable: true,
+		editable: true,
+		deletable: true
+	}
+
+	const renderAddressForm = (addressSoid) => {
+		const address = user.Addresses.find(item => item.Soid === addressSoid);
+		let html = `<div class="Form"><table class="Form Updatable" soid="${user.Soid}|${address.Soid}" action="/api/Membership/Members/UpdateAddress" updateAction="Addresses">`;
+		html += `<tr><td class="Label">Active</td><td class="Outcome"></td><td><input type="checkbox" id="Active" ${address.Active ? 'checked' : ''} /></td></tr>`;
+		html += `<tr style="display:none;"><td class="Label">Primary</td><td class="Outcome"></td><td><input type="checkbox" id="Primary" ${address.Primary ? 'checked' : ''} /></td></tr>`;
+		html += `<tr><td class="Label">Verified</td><td class="Outcome"></td><td><input type="checkbox" id="Verified" ${address.Verified ? 'checked' : ''} /></td></tr>`;
+		html += `<tr><td class="Label">Type</td><td class="Outcome"></td><td><input type="text" id="Type" value="${address.Type || ''}" /></td></tr>`;
+		html += `<tr><td class="Label">Street</td><td class="Outcome"></td><td><input type="text" id="Street" value="${address.Street || ''}" style="width: 200px;" /></td></tr>`;
+		html += `<tr><td class="Label">Line 2</td><td class="Outcome"></td><td><input type="text" id="Line2" value="${address.Line2 || ''}" /></td></tr>`;
+		html += `<tr><td class="Label">City</td><td class="Outcome"></td><td><input type="text" id="City" value="${address.City || ''}" style="width: 200px;" /></td></tr>`;
+		html += `<tr><td class="Label">State</td><td class="Outcome"></td><td><input type="text" id="State" value="${address.State || ''}" style="width: 40px;" /></td></tr>`;
+		html += `<tr><td class="Label">Zip Code</td><td class="Outcome"></td><td><input type="text" id="ZipCode" value="${address.ZipCode || ''}" class="Zip" /></td></tr>`;
+		html += `<tr><td class="Label">Notes</td><td class="Outcome"></td><td><input type="text" id="Notes" value="${address.Notes || ''}" style="width: 300px;" /></td></tr>`;
+		html += `</table></div>`;
+		$('#modalAddressForm').html(html);
+		$('#editAddressModal').modal('show');
+		$('#editAddressModal').css('opacity', 1);
+	};
+
+	const editAddress = (e) => {
+		const addressSoid = $(e).closest('tr').attr('soid');
+		renderAddressForm(addressSoid);
+	};
+
+	const addAddress = () => {
+		const url = `/api/Membership/Member/${user.Soid}/AddAddress`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await bind();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	};
+	
+	$('#editAddressModal .btn-close').on('click', () => {
+		$('#modalAddressForm').html('');
+		$('#editAddressModal').modal('hide');
+		$('#editAddressModal').css('opacity', 0);
+	});
+</script>
+<style>
+	#editAddressModal { opacity: 1 }
+</style>

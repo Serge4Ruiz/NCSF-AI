@@ -1,0 +1,190 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Banquets";
+}
+<h1>Banquets Data</h1>
+<button type="button" onclick="toggleRollCall()">Roll Call</button>
+<button type="button" id="BtnRetroVersion" class="Button BtnCancel" onclick="retroVersion()" title="Brings all the old Banquets to the latest version">Retro</button>
+<button type="button" id="BtnFixDocuments" class="Button BtnCancel" onclick="fixDocuments()" title="Adjusts Documents to apply the Soid on Banquets">Fix Banquet Documents</button>
+<button type="button" id="BtnFixMembers" class="Button BtnCancel" onclick="fixMembers()" title="Adjust Members to get their banquets">Fix Banquet Participants</button>
+<ul id="Processes"></ul>
+<script type="text/javascript">
+	$(document).ready(() => {
+		bindProcesses();
+		$(document).on('click', '.View', e => showRollCall(e.target));
+		$(document).on('click', '.Close', e => hideRollCall(e.target));
+		$(document).on('click', 'span.Soid', e => navigator.clipboard.writeText($(e.target).attr('soid')));
+		$(document).on('click', 'td.Soid', e => navigator.clipboard.writeText($(e.target).attr('soid')));
+	})
+
+	const bindProcesses = () => {
+		$('#Processes').empty();
+		const url = '/api/Banquets/BanquetProcess';
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const processes = result.data;
+				processes.forEach(process => {
+					let li = `<li soid="${process.Soid}">`;
+					li += '<div>';
+					li += `<span class="Soid" soid="${process.Soid}">${process.Soid.substr(20)}</span>`;
+					li += process.Year;
+					li += '</div>';
+					li += '<table class="Data Highlight">';
+					li += '<thead>';
+					li += '<tr>';
+					li += '<th>Soid</th>';
+					li += '<th>BanquetAreaName</th>';
+					li += '<th>BanquetDateTime</th>';
+					li += '<th>ReservationDate</th>';
+					li += '<th>ReservedDate</th>';
+					li += '<th>Venue</th>';
+					li += '<th>EmailOn</th>';
+					li += '<th>EmailedOn</th>';
+					li += '<th>DocumentName</th>';
+					li += '<th>RSVPDate</th>';
+					li += '<th>ReservationCompleted</th>';
+					li += '<th>TableCount</th>';
+					li += '<th>DocumentTypeSoid</th>';
+					li += '<th>DocumentBatchSoid</th>';
+					li += '<th>RollCallCount</th>';
+					li += '</tr>';
+					li += '</thead>';
+					li += '<tbody>';
+					process.Banquets.forEach(banquet => {
+						li += `<tr soid="${banquet.Soid}">`;
+						li += `<td class="Soid" soid="${banquet.Soid}">${banquet.Soid.substr(20)}</td>`;
+						li += `<td>${banquet.BanquetAreaName}</td>`;
+						li += `<td align="right">${banquet.BanquetDateTime}</td>`;
+						li += `<td align="right">${banquet.ReservationDate}</td>`;
+						li += `<td align="right">${banquet.ReservedDate}</td>`;
+						li += `<td><div class="Bounded" style="width: 150px;" title="${banquet.Venue}">${banquet.Venue}</div></td>`;
+						li += `<td>${banquet.EmailOn ?? ''}</td>`;
+						li += `<td>${banquet.EmailedOn ?? ''}</td>`;
+						li += `<td>${banquet.DocumentName ?? ''}</td>`;
+						li += `<td>${banquet.RSVPDate}</td>`;
+						li += `<td align="center">${banquet.ReservationCompleted ? icnCheckTrue : icnCheckFalse}</td>`;
+						li += `<td align="right">${banquet.TableCount}</td>`;
+						li += `<td class="Soid" Soid="${banquet.DocumentTypeSoid}">${(banquet.DocumentTypeSoid ?? '').substr(20)}</td>`;
+						li += `<td class="Soid" Soid="${banquet.DocumentBatchSoid}">${(banquet.DocumentBatchSoid ?? '').substr(20)}</td>`;
+						li += `<td align="right">${banquet.RollCall.length}</td>`;
+						li += '<td class="RowAction View">view</td>';
+						li += '</tr>';
+						li += '<tr class="NoHighlight">';
+						li += `<td colspan="15" id="${banquet.Soid}_RollCall" style="padding: 10px; display: none;">`;
+						li += '<table class="Data Highlight RollCall">';
+						li += '<thead>';
+						li += '<tr>';
+						li += '<th>Soid</th>';
+						li += '<th>BanquetSoid</th>';
+						li += '<th>MemberSoid</th>';
+						li += '<th>MemberName</th>';
+						li += '<th>AdvisorSoid</th>';
+						li += '<th>AdvisorName</th>';
+						li += '<th>IsStudent</th>';
+						li += '<th>IsAdvisor</th>';
+						li += '<th>IsTrustee</th>';
+						li += '<th>YearInCollege</th>';
+						li += '<th>DocumentSoid</th>';
+						li += '<th>RSVP</th>';
+						li += '<th>RSVPTimestamp</th>';
+						li += '<th>Attending</th>';
+						li += '<th>Preference</th>';
+						li += '<th>Present</th>';
+						li += '<th>Comment</th>';
+						li += '</tr>';
+						li += '</thead>';
+						li += '<tbody>';
+						banquet.RollCall.forEach(participant => {
+							li += '<tr>';
+							li += `<td class="Soid" soid="${participant.Soid}">${participant.Soid.substr(20)}</td>`;
+							li += `<td class="Soid" soid="${participant.BanquetSoid}">${participant.BanquetSoid.substr(20)}</td>`;
+							li += `<td class="Soid" soid="${participant.MemberSoid}">${participant.MemberSoid.substr(20)}</td>`;
+							li += `<td>${participant.MemberName}</td>`;
+							li += `<td class="Soid" soid="${participant.AdvisorSoid}">${(participant.AdvisorSoid ?? '').substr(20)}</td>`;
+							li += `<td>${participant.AdvisorName ?? ''}</td>`;
+							li += `<td align="center">${participant.IsStudent ? icnCheckTrue : icnCheckFalse}</td>`;
+							li += `<td align="center">${participant.IsAdvisor ? icnCheckTrue : icnCheckFalse}</td>`;
+							li += `<td align="center">${participant.IsTrustee ? icnCheckTrue : icnCheckFalse}</td>`;
+							li += `<td>${participant.YearInCollege ?? ''}</td>`;
+							li += `<td class="Soid" soid="${participant.DocumentSoid}">${(participant.DocumentSoid ?? '').substr(20)}</td>`;
+							li += `<td align="center">${participant.RSVP ? icnCheckTrue : icnCheckFalse}</td>`;
+							li += `<td>${participant.RSVPTimestamp ?? ''}</td>`;
+							li += `<td align="center">${participant.Attending ? icnCheckTrue : icnCheckFalse}</td>`;
+							li += `<td>${participant.Preference ?? ''}</td>`;
+							li += `<td align="center">${participant.Present ? icnCheckTrue : icnCheckFalse}</td>`;
+							li += `<td>${participant.Comment ?? ''}</td>`;
+							li += '</tr>';
+						})
+						li += '</tbody>';
+						li += '</table>';
+						li += '</td>';
+						li += '</tr>';
+					})
+					li += '</tbody>';
+					li += '</table>';
+					li += '</li>';
+					$('#Processes').append(li);
+				})
+			})
+	}
+
+	const toggleRollCall = () => {
+		$('.RollCall').closest('td').hide();
+	}
+
+	const retroVersion = () => {
+		const url = '/api/Banquets/BanquetProcesses/RetroVersion';
+		axiosHelper
+			.post(url)
+			.then(() => {
+				bindProcesses();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const fixDocuments = () => {
+		$('#BtnFixDocuments').html(`${icnWait} running...`)
+		const url = '/api/Banquets/BanquetProcesses/FixDocuments';
+		axiosHelper
+			.post(url)
+			.then(() => {
+				window.location.reload();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const fixMembers = () => {
+		$('#BtnFixMembers').html(`${icnWait} running...`)
+		const url = '/api/Banquets/BanquetProcesses/FixMembers';
+		axiosHelper
+			.post(url)
+			.then(() => {
+				window.location.reload();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const showRollCall = (e) => {
+		$(e).text('close').removeClass('View').addClass('Close');
+		const banquetSoid = $(e).closest('tr').attr('soid');
+		$(`#${banquetSoid}_RollCall`).show();
+	}
+
+	const hideRollCall = (e) => {
+		$(e).text('view').removeClass('Close').addClass('View');
+		const banquetSoid = $(e).closest('tr').attr('soid');
+		$(`#${banquetSoid}_RollCall`).hide();
+	}
+</script>
+<style>
+	.Soid { font-family: monospace; background-color: #f0f0f0; border: 1px solid #c0c0c0; padding: 0 2px; margin-right: 5px; cursor: copy; }
+	table.Data td { white-space: nowrap; }
+	div.Bounded { text-overflow: ellipsis; overflow: hidden; }
+</style>

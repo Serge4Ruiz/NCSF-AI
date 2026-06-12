@@ -1,0 +1,12 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutApplication.cshtml";
+	ViewBag.Title = "School Nomination";
+}
+<div class="Paragraph">Welcome to NCSF. Through this page, you can register 1 student for the year.</div>
+<div class="Paragraph">
+	<div class="Link">There is a student that the school wishes to nominate for this year.</div>
+</div>
+<div class="Info">Your Nomination has been submitted for this year.</div>
+@Html.Partial("/Views/School/Controls/NominationSummary.cshtml")
+<div class="Info">The Nomination window has ended. You may only see the nomination you sent in.</div>
+@Html.Partial("/Views/School/Controls/NominationSummary.cshtml")

@@ -1,0 +1,140 @@
+﻿@{
+	Layout = "/Views/Shared/_layoutAdmin.cshtml";
+	ViewBag.Title = "Candidate Addresses";
+}
+<h2>Candidate Addresses</h2>
+<div>
+	<div class="Button BtnActive" onclick="computeAll();">Compute</div>
+</div>
+<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Editable Highlight" id="CandidateDistance">
+		<thead>
+			<tr>
+				<th>Rank</th>
+				<th>Name</th>
+				<th>Address</th>
+				<th>Distance</th>
+				<th>Tolls</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="4">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		bind();
+		$(document).on("click", ".View", (x) => { compute(x.target) })
+		$("#NavNominationDistances").addClass("Selected");
+	});
+
+	const bind = () => {
+		$("#CandidateDistance tbody").empty();
+		$("#CandidateDistance tfoot").html('<tr><td colspan="5">Loading...</td></tr>');
+		const url = "/api/Nomination/Candidates/Current";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var candidates = result.data;
+				$.each(candidates, (index, candidate) => {
+					var tr = `<tr soid="${candidate.Soid}" action="/api/Nomination/Candidate/UpdateDistance" updateAction="refreshDistance" class="Form Updatable">`;
+					tr += `<td style="text-align: right;">${candidate.Rank}</td>`;
+					tr += `<td>${candidate.FullName}</td>`;
+					tr += `<td class="Address" addressstreet="${candidate.AddrStreet}" addresszip="${candidate.AddrZipCode}" addresscity="${candidate.AddrCity}">`;
+					tr += `<a target="Map" href="https://www.google.com/maps/dir/Oakland+Scottish+Rite+Center,+440+Grand+Avenue,+Oakland,+CA+94610/${candidate.AddrStreet.replace(" ", "+")},${candidate.AddrCity.replace(" ", "+")},+CA+${candidate.AddrZipCode}">${candidate.AddrStreet} - ${candidate.AddrCity}, CA ${candidate.AddrZipCode}</a>`;
+					tr += '</td>';
+					tr += '<td>';
+					tr += `<input id="Distance" type="text" class="Num" style="width: 50px;" value="${candidate.Distance.formatDecimal(2)}"/>`;
+					tr += '<i class="fas fa-people-arrows"></i>';
+					tr += '</td>';
+					tr += '<td>';
+					tr += `<input id="Tolls" type="text" class="Num" style="width: 50px;" value="${candidate.Tolls.formatDecimal(2)}"/>`;
+					tr += '</td>';
+					tr += '<td class="Outcome" style="border: none;"></td>';
+					tr += '</tr>';
+					$("#CandidateDistance tbody").append(tr);
+				});
+				$("#CandidateDistance tfoot").hide();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<script type="text/javascript">
+	const distance = (lat1, lon1, lat2, lon2) => {
+		var R = 6371;
+		var dLat = toRad(lat2 - lat1);
+		var dLon = toRad(lon2 - lon1);
+		var lat1 = toRad(lat1);
+		var lat2 = toRad(lat2);
+		var a =
+			Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+			Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
+		var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+		var d = R * c;
+		return d;
+	}
+
+	const toRad = (degrees) => {
+		return (degrees * Math.PI) / 180;
+	}
+
+	const compute = (e) => {
+		var soid = $(e).closest("tr").attr("id");
+		var addressstreet = $(e).closest("tr").find(".Address").attr("addressstreet");
+		var addresszip = $(e).closest("tr").find(".Address").attr("addresszip");
+		var addresscity = $(e).closest("tr").find(".Address").attr("addresscity");
+		var lat1 = "37.8089292";
+		var lon1 = "-122.2530187";
+		axios.get("https://nominatim.openstreetmap.org/search.php", {
+			params: {
+				q: `${addressstreet},${addresszip},${addresscity}, `,
+				format: "jsonv2",
+			},
+		}).then(response => {
+			if (response.data.length > 0) {
+				var lat2 = response.data[0].lat;
+				var lon2 = response.data[0].lon;
+				var d = distance(lat1, lon1, lat2, lon2) * 0.621371;
+				updateDistance(soid, d)
+			} else {
+				axios.get("https://nominatim.openstreetmap.org/search.php", {
+					params: {
+						q: `${addresszip},${addresscity}`,
+						format: "jsonv2",
+					},
+				}).then(response => {
+					if (response.data.length > 0) {
+						var lat2 = response.data[0].lat;
+						var lon2 = response.data[0].lon;
+						var d = distance(lat1, lon1, lat2, lon2) * 0.621371;
+						updateDistance(soid, d)
+					} else {
+						Swal.fire(
+							'Not Found',
+							'Please update manually',
+							'error'
+						)
+					}
+				})
+			}
+		});
+	}
+
+	const computeAll = () => {
+		$.each($(`#CandidateDistance input`), (index, input) => {
+			if (input.value == "0" || input.value == "0.00") {
+				var id = $(input).closest("tr").find(".Compute").click();
+			}
+		})
+	}
+</script>
+<style>
+	.fa-people-arrows { margin-left: 5px; cursor: pointer; }
+</style>

@@ -1,0 +1,105 @@
+﻿<div style="margin-bottom: 50px;">
+	<table>
+		<tr valign="top">
+			<td style="padding-right: 10px;">
+				<div class="Section">Personal Info</div>
+				<table class="Form Editable" id="Member">
+					<tr>
+						<td class="Label">First Name</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="NameFirst" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Middle Name</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="NameMiddle" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Last Name</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="NameLast" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Full Name</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="NameFull" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Date of Birth</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="date" id="BirthDate" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Birth Place</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="BirthPlace" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Marital Status</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="MaritalStatus" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Spouse</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="SpouseName" />
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('blur', '#Member input', e => editMember(e.target));
+	})
+
+	const bindData = () => {
+		$('#Member #NameFirst').val(user.NameFirst);
+		$('#Member #NameMiddle').val(user.NameMiddle);
+		$('#Member #NameLast').val(user.NameLast);
+		$('#Member #NameFull').val(user.NameFull);
+		$('#Member #BirthDate').val(user.BirthDate);
+		$('#Member #BirthPlace').val(user.BirthPlace);
+		$('#Member #MaritalStatus').val(user.MaritalStatus);
+		$('#Member #SpouseName').val(user.SpouseName);
+	}
+
+	const editMember = (e) => {
+		const soid = user.Soid;
+		const data = {};
+		data.ObjectSoid = soid;
+		data.FieldName = $(e).attr('id');
+		data.Data = $(e).val();
+		const url = `/api/Membership/Member/${soid}`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				bind();
+				const feedbackCell = $(e).closest('tr').find('.Feedback');
+				$(feedbackCell).html('<div class="Outcome"></div>');
+				const outcome = $(feedbackCell).find('.Outcome');
+				$(e).val(result.data.Data);
+				$(outcome).addClass('Success').fadeIn(500).delay(2000).fadeOut(1000);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

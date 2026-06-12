@@ -1,0 +1,540 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+	<title>⚡@ViewBag.Title</title>
+	<link rel="stylesheet" type="text/css" href="/Content/Bootstrap/css/bootstrap.css" />
+	<link rel="stylesheet" type="text/css" href="/Scripts/jQuery-UI/jquery-ui.css" />
+	<link rel="stylesheet" type="text/css" href="/Content/Site.css?v=3" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css"
+		integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A=="
+		crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<link rel="icon" type="image/png" href="/Content/Icons/favicon.ico">
+	<script type="text/javascript" src="~/Scripts/jQuery/jquery-3.6.0.js"></script>
+	<script type="text/javascript" src="~/Scripts/jQuery-UI/jquery-ui.js"></script>
+	<script type="text/javascript" src="~/Scripts/jQuery/jquery.maskedinput.min.js"></script>
+	<script type="text/javascript" src="~/Scripts/jQuery/jquery.tablesorter.min.js"></script>
+	<script type="text/javascript" src="~/Scripts/axios.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script type="text/javascript">
+		const activeUser = {};
+		const icnWait = '<i class="fa-solid fa-spinner fa-spin"></i>';
+		const icnCheckTrue = '<i class="fas fa-square-check" style="font-size: 10pt; color: green;"></i>';
+		const icnCheckFalse = '<i class="fas fa-square-xmark" style="font-size: 10pt; color: red;"></i>';
+
+		$(document).ready(function () {
+			if (typeof sessionStorage.Role == "Staff")
+				location.assign("/Credentials/Admin")
+			$('#ScreenName').text(activeUser.ScreenName);
+			$(".Logo").click(function () { window.location = "/"; });
+			$("#DatePicker").datepicker();
+			$(".Year").mask("9999");
+			$(".DateManual").mask("99/99/9999");
+			$(document).on('click', '#Credentials .Password.fa-eye', e => showPassword(e.target));
+			$(document).on('click', '#Credentials .Password.fa-eye-slash', e => hidePassword(e.target));
+			$(document).on('click', '.Nav li', function () { activateMenu($(this)); });
+			$(document).on('click', '.Modal', function () { hidePopups(); });
+			$(document).on('click', '.Tab', function () { toggleTab($(this)); });
+			$(document).on('click', '.PopupClose', e => { closePopup(e.target); });
+			$(document).on('focus', '.Zip', function () { $(this).mask("99999"); });
+			$(document).on('focus', '.Phone', function () { $(this).mask("(999) 999-9999") });
+			$(document).on('blur', '.Updatable input[type="text"]', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable input[type="date"]', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable input[type="datetime"]', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable input[type="datetime-local"]', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable input[type="number"]', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable input[type="password"]', e => { updateField(e.target) });
+			$(document).on('change', '.Updatable input[type="checkbox"]', e => { updateField(e.target) });
+			$(document).on('change', '.Updatable input[type="radio"]', e => { updateField(e.target) });
+			$(document).on('change', '.Updatable select', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable textarea', e => { updateField(e.target) });
+			$(document).keyup(function (e) {
+				if (e.keyCode == '27') {
+					hidePopups();
+				}
+			});
+			$('.Popup').draggable({ handle: '.PopupHead' });
+			if (location.host.indexOf('staging') >= 0)
+				$('header').css({ 'border-left': '10px solid orangered' });
+		})
+
+		function loadApiEndPoint() {
+			var hostname = location.hostname;
+			var subdomain = hostname.split('.')[0];
+			var domain = hostname.substr(subdomain.length + 1);
+			var port = location.port;
+			var apiEndPoint = "";
+			if (port == '') {
+				apiEndPoint = 'https://api.ncsfscholarships.org';
+				if (location.hostname.indexOf('staging') >= 0)
+					apiEndPoint = 'https://staging-api.ncsfscholarships.org';
+			} else {
+				var apiPort = location.port.substr(0, location.port.length - 2);
+				switch (location.protocol) {
+					case 'http:': apiPort += '00'; break;
+					case 'https:': apiPort += '01'; break;
+				}
+				apiEndPoint = location.protocol + '//' + hostname + ':' + apiPort;
+			}
+			return apiEndPoint;
+		}
+
+		const axiosHelper = axios.create({
+			baseURL: loadApiEndPoint(),
+			headers: {
+				"Caller": location.host,
+				"Token": localStorage.Token ? localStorage.Token : ""
+			}
+		});
+
+		const getPathSoid = () => {
+			const url = window.location.href;
+			const urlObj = new URL(url);
+			const searchParams = new URLSearchParams(urlObj.search);
+			const soid = searchParams.get('soid');
+			if (soid)
+				return soid;
+			var params = window.location.pathname.split('/');
+			return params[params.length - 1];
+		}
+
+		const getQuerystringValue = (key) => {
+			const url = window.location.href;
+			const urlObj = new URL(url);
+			const searchParams = new URLSearchParams(urlObj.search);
+			return searchParams.get(key);
+		}
+
+		function activateMenu(e) {
+			switch ($(e).prop('id')) {
+				case "NavHome": window.location = '/Admin'; break;
+				case "NavMembers": window.location = '/Member'; break;
+				case "NavMembersYearChange": window.location = '/Member/YearChange'; break;
+				case "NavMembersProbations": window.location = '/Member/Probation'; break;
+				case "NavMembersLeaves": window.location = '/Member/Leaves'; break;
+				case "NavMembersExpertise": window.location = '/Member/Expertise'; break;
+				case "NavMembersChecks": window.location = '/Member/Checks'; break;
+				case "NavMembersUniversities": window.location = '/Member/Universities'; break;
+				case "NavMembersReports": window.location = '/Member/Reports'; break;
+				case "NavMembersChanges": window.location = '/Member/Changes'; break;
+				case "NavMembersPictures": window.location = '/Member/Pictures'; break;
+				case "NavMembersDirectory": window.location = '/Member/Directory'; break;
+				case "NavNomination": window.location = '/Nomination'; break;
+				case "NavNominationNominations": window.location = '/Nomination/Nominations'; break;
+				case "NavNominationApplications": window.location = '/Nomination/Applications'; break;
+				case "NavNominationSelection": window.location = '/Nomination/SelectionForm'; break;
+				case "NavNominationCandidates": window.location = '/Nomination/Candidates'; break;
+				case "NavNominationDistances": window.location = '/Nomination/CandidateDistance'; break;
+				case "NavNominationTeams": window.location = '/Nomination/InterviewTeams'; break;
+				case "NavNominationSchedule": window.location = '/Nomination/InterviewSchedule'; break;
+				case "NavNominationDecision": window.location = '/Nomination/DecisionForm'; break;
+				case "NavNominationDocuments": window.location = '/Nomination/Documents'; break;
+				case "NavNominationForm": window.location = '/Nomination/ApplicationFormParameters'; break;
+				case "NavNominationSchools": window.location = '/Nomination/Schools'; break;
+				case "NavBanquets": window.location = '/Banquet'; break;
+				case "NavBanquetAreas": window.location = '/Banquet/AreaList'; break;
+				case "NavBanquetData": window.location = '/Banquet/Data'; break;
+				case "NavReports": window.location = '/Reports'; break;
+				case "NavAdmin": window.location = '/Admin'; break;
+				case "NavAdminDocuments": window.location = '/Admin/Documents'; break;
+				case "NavAdminEmails": window.location = '/Admin/EmailsSent'; break;
+				case "NavAdminBackup": window.location = '/Admin/Backup'; break;
+				case "NavAdminRestore": window.location = '/Admin/Restore'; break;
+				case "NavHelp": window.location = '/Help'; break;
+			}
+		}
+
+		function delay(callback, ms) {
+			var timer = 0;
+			return function () {
+				var context = this, args = arguments;
+				clearTimeout(timer);
+				timer = setTimeout(function () {
+					callback.apply(context, args);
+				}, ms || 0);
+			};
+		}
+
+		function displayValue(val, dateFormat) {
+			if (!dateFormat)
+				dateFormat = "MM/DD/YYYY";
+			if (typeof val == undefined || val == null || val == "")
+				return ""
+			if (moment(val, "YYYY-MM-DDTHH:mm:ss.SSS[Z]", true).isValid())
+				return moment(val).format(dateFormat);
+			if (moment(val, "YYYY-MM-DDTHH:mm:ss[Z]", true).isValid())
+				return moment(val).format(dateFormat);
+			if (val === true)
+				return "YES";
+			if (val === false)
+				return "no";
+			else
+				return val;
+		}
+
+		const displayDateString = (date) => {
+			if (date && date.length == 10)
+				return date.replace(/(\d{4})-(\d{2})-(\d{2})/gm, '$2/$3/$1');
+			return '';
+		}
+
+		const displayCurrency = (amount) => {
+			if (amount && !isNaN(parseFloat(amount))) {
+				return '$ ' + amount.formatDecimal();
+			} else {
+				return '$ 0.00';
+			}
+		}
+
+		const displayDateYMD = (date, format) => {
+			if (isNullOrEmpty(date))
+				return '';
+			try {
+				if (format)
+					return moment(date, 'YYYY-MM-DD').format(format);
+				return moment(date, 'YYYY-MM-DD').format('MM/DD/YYYY');
+			} catch {
+				return date;
+			}
+		}
+
+		const displayDateYMDHM = (date, format) => {
+			if (isNullOrEmpty(date))
+				return '';
+			try {
+				if (format)
+					return moment(date, 'YYYY-MM-DDTHH:mm').format(format);
+				return moment(date, 'YYYY-MM-DDTHH:mm').format('MM/DD/YYYY HH:mm');
+			} catch {
+				return date;
+			}
+		}
+
+		Number.prototype.formatDecimal = function (n = 2, x = 3) {
+			var re = '\\d(?=(\\d{' + (x || 3) + '})+' + (n > 0 ? '\\.' : '$') + ')';
+			return (this).toFixed(Math.max(0, ~~n)).replace(new RegExp(re, 'g'), '$&,');
+		};
+
+		function displayDate(d) {
+			if (d)
+				return moment(d).format("MM/DD/YYYY");
+			return '';
+		}
+
+		function displayDateTime(d) {
+			if (d)
+				return moment(d).format("MM/DD/YYYY hh:mm");
+			return '';
+		}
+
+		String.prototype.toPhoneNumber = function () {
+			return (this).replace(/(\d{3})(\d{3})(\d{4})/, '($1)$2-$3');
+		};
+
+		const toMultilines = (str) => {
+			let out = str;
+			if (out) {
+				out = out.replace(/\n/g, '<br/>');
+			} else {
+				out = '';
+			}
+			return out;
+		}
+
+		function toggleTab(e) {
+			$(".Tab").removeClass('Selected');
+			$(e).addClass('Selected');
+			var tabId = $(e).attr('id').substr(3);
+			$(".Panel").hide();
+			$(".Panel").removeClass('Selected');
+			var pnl = $("#Pnl" + tabId);
+			$(pnl).show();
+			$(pnl).addClass('Selected');
+		}
+
+		function isNullOrEmpty(str) {
+			return str == null || str.trim() === "";
+		}
+
+		$.tablesorter.addParser({
+			// set a unique id
+			id: 'thousands',
+			is: function (s) {
+				// return false so this parser is not auto detected
+				return false;
+			},
+			format: function (s) {
+				// format your data for normalization
+				return s.replace('$', '').replace(/,/g, '');
+			},
+			// set type, either numeric or text
+			type: 'numeric'
+		});
+
+		function _showOutcome(ctrl, success) {
+			debugger
+			var id = 'Outcome' + $(ctrl).attr('id');
+			var div = `<div id="${id}" style="margin-left: 205px; margin-top: -20px"></div>`;
+			var outcome = $("#" + id);
+			if (outcome.length == 0) {
+				if ($(ctrl).closest("tr").find("td.Feedback").length > 0)
+					$(ctrl).closest("tr").find("td.Feedback").eq(0).html(div)
+				else
+					$(ctrl).after(div);
+				outcome = $("#" + id);
+			} else {
+				outcome.removeClass('InFormSuccess').removeClass('InFormFailure');
+			}
+			if (success)
+				outcome.addClass('InFormSuccess');
+			else
+				outcome.addClass('InFormFailure');
+			outcome.hide();
+			outcome.fadeIn(200).delay(1000).fadeOut(500);
+		}
+
+		function showOutcomeByButton(ctrl, success) {
+			var id = 'Outcome' + $(ctrl).closest('.Field').attr('id');
+			var div = `<div id="${id}" style="margin-left: 5px;"></div>`;
+			var outcome = $("#" + id);
+			if (outcome.length == 0) {
+				if ($(ctrl).closest("tr").find("td.Feedback").length > 0)
+					$(ctrl).closest("tr").find("td.Feedback").eq(0).html(div)
+				else
+					$(ctrl).parent().append(div);
+				outcome = $("#" + id);
+			} else {
+				outcome.removeClass('InFormSuccess').removeClass('InFormFailure');
+			}
+			if (success)
+				outcome.addClass('InFormSuccess');
+			else
+				outcome.addClass('InFormFailure');
+			outcome.hide();
+			outcome.fadeIn(200).delay(1000).fadeOut(500);
+		}
+
+		const showMessage = (type, content) => {
+			$('#Message').removeClass().addClass('Message').addClass(type);
+			let icon = '';
+			switch (type) {
+				case 'Close': icon = 'circle-xmark'; break;
+				case 'Alert': icon = 'triangle-exclamation'; break;
+				case 'Reminder': icon = 'bell'; break;
+				case 'Question': icon = 'circle-question'; break;
+				case 'Information': icon = 'circle-info'; break;
+			}
+			let div = '';
+			div += `<div class="Icon"><i class="fas fa-${icon}"></i></div>`;
+			div += `<div class="Content">${content}</div>`;
+			div += `<div class="Close"><i class="fas fa-xmark" onclick="$('#MessageContainer').hide();"></i></div>`;
+			$('#Message').html(div);
+			$('#MessageContainer').fadeIn(100).delay(10000); //.fadeOut(1000);
+		}
+
+		const updateField = (e) => {
+			var data = {};
+			if (e.type == 'radio') {
+				data.FieldName = $(e).attr('name');
+				data.Data = $(e).val();
+			}
+			else if(e.type == 'checkbox'){
+				data.FieldName = $(e).attr('id');
+				data.Data = $(e).prop("checked").toString();
+			}
+			else {
+				data.FieldName = $(e).attr('id');
+				data.Data = $(e).val();
+			}
+			data.ObjectSoid = $(e).closest('.Updatable').attr('soid');
+			const url = $(e).closest('.Updatable').attr('action');
+			axiosHelper
+				.post(url, data)
+				.then(() => {
+					displayOutcome(e);
+					bind();
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+
+		const displayOutcome = (e) => {
+			const outcome = $(e).closest('tr').find('td.Outcome');
+			$(outcome).empty();
+			$(outcome).html('<div class="Outcome Success"></div>');
+			$(outcome).find('.Success').fadeIn(500).delay(2000).fadeOut(1000);
+		}
+
+		const clearFormByName = (formName) => {
+			$(`#${formName} input[type="text"]`).val('');
+			$(`#${formName} input[type="date"]`).val('');
+			$(`#${formName} input[type="number"]`).val('');
+			$(`#${formName} input[type="password"]`).val('');
+			$(`#${formName} input[type="checkbox"]`).prop('checked', false);
+			$(`#${formName} input[type="radio"]`).prop('checked', false);
+			$(`#${formName} select`).val('');
+			$(`#${formName} textarea`).val('');
+			$(`#${formName} table.Data tbody`).empty();
+		}
+
+		const handleError = (error => {
+			console.log(error);
+		})
+
+		const copyToClipboard = (text) => {
+			navigator.clipboard.writeText(text);
+		}
+
+		const closePopup = (e) => {
+			$(e).closest('div.Popup').hide();
+		}
+
+		const showPassword = (e) => {
+			$(e).removeClass('fa-eye').addClass('fa-eye-slash');
+			$(e).closest('tr').find('input').prop('type', 'text');
+		}
+
+		const hidePassword = (e) => {
+			$(e).removeClass('fa-eye-slash').addClass('fa-eye');
+			$(e).closest('tr').find('input').prop('type', 'password');
+		}
+
+		const logout = () => {
+			localStorage.clear();
+			location.replace('/');
+		}
+	</script>
+	<script type="text/javascript">
+		const buildForm = (manifest) => {
+			let css = '';
+			if (manifest.class)
+				css = manifest.class;
+			let table = `<table id="${manifest.id}" class="Form ${css}`;
+			if (manifest.editable)
+				table += ' Editable">';
+			manifest.fields.forEach(field => {
+				let value = '';
+				if (field.value)
+					value = field.value;
+				let css = '';
+				if (field.class)
+					css = field.class;
+				table += '<tr>';
+				table += `<td class="Label">${field.label}</td>`;
+				if (manifest.editable)
+					table += '<td class="Outcome"></td>';
+				table += `<td class="Input ${css}">`;
+				switch (field.controlType) {
+					case 'Select':
+						table += `<select name="${field.id}">`;
+						table += '<option value="">-- select --</option>';
+						if (field.options) {
+							field.options.forEach(option => {
+								table += `<option ${(value == option ? 'selected' : '')}>${option}</option>`;
+							})
+						}
+						table += '</select>';
+						break;
+					case 'TextArea':
+						table += `<textarea name="${field.id}" row="4">${value}</textarea>`;
+						break;
+					default:
+						let inputType = 'text';
+						if (field.inputType)
+							inputType = field.inputType;
+						table += `<input type="${inputType}" name="${field.id}" value="${value}" />`;
+						break;
+				}
+				table += '</td>';
+				table += '</tr>';
+			})
+			table += '</table>';
+			return table;
+		}
+	</script>
+	<style>
+		textarea { font-family: inherit; }
+		#MessageContainer { display: none; color: #fff; line-height: unset; padding: 2px; }
+		#Message { border: 1px solid #c0c0c0; border-radius: 4px; padding: 2px 2px; display: block; margin: 0 auto; line-height: unset; }
+		#Message div { display: inline-block; line-height: unset; }
+		#Message div.Icon { padding-right: 5px; margin: 0 3px; }
+		#Message div.Content { padding-right: 5px; margin: 0 3px; }
+		#Message div.Close { padding: 0 5px; margin: 0 3px; }
+		#Message div.Close .fa-xmark { cursor: pointer; }
+		#Message.Close { background-color: darkgrey; }
+		#Message.Alert { background-color: darkred; }
+		#Message.Reminder { background-color: darkorange; }
+		#Message.Question { background-color: rebeccapurple; }
+		#Message.Information { background-color: dodgerblue; }
+		#Message .fas { margin: 2px 0 0 0; color: #fff; font-size: 12pt; }
+		ul.Buckets { margin: 0; padding: 0; list-style: none; }
+		ul.Buckets li { display: inline-block; padding: 1px 0px 0 0px; min-width: 60px; }
+		ul.Buckets li.Bucket { margin: 0 3px 0 0; padding: 1px 10px 0 10px; background-color: lightskyblue; border: 1px solid #c0c0c0; border-radius: 15px; }
+		ul.Buckets li div { display: inline-block; }
+		ul.Buckets li div.InlineValue { background-color: #fff; line-height: 12px; }
+		ul.Flags { margin: 0; padding: 0; list-style: none; }
+		ul.Flags li { display: inline-block; padding: 1px 0px 0 0px; min-width: 60px; }
+		ul.Flags li.Flag { margin: 0 3px 0 0; padding: 1px 10px 0 10px; background-color: #dcdcdc; border: 1px solid #c0c0c0; border-radius: 15px; }
+		ul.Flags li div { display: inline-block; }
+		.AppliedFilter{ padding-left: 0; }
+		.AppliedFilter .Label { display: inline-block; background-color: #f0f0f0; padding: 0 4px; }
+		.AppliedFilter .Value { display: inline-block; padding: 0 4px; }
+		table.Data th { background-color: ivory; }
+		table.Data tbody tr.Selected td { background-color: gold; }
+		table.Data tbody tr.Selected td.RowAction { background-color: transparent !important; }
+		table.Data tbody td.ActionLink { font-size: 10pt; border: none; }
+		table.Data td.Edit, table.Data td.View, table.Data td.Close, table.Data td.Delete { cursor: pointer; }
+		table.Form tr { vertical-align: top; }
+		table.Form td:first-child { width: 150px; }
+		table.Form td.Label.Readonly { padding-top: 1px; color: gray; }
+		table.Form td.Outcome { padding: 8px 3px 0; min-width: 18px; }
+		table.Form div.Outcome { width: 12px; height: 12px; border: 1px solid #c0c0c0; border-radius: 2px; }
+		table.Form div.Outcome.Success { background-color: green; }
+		div.Popup { background-color: #fff; border: 1px solid #c0c0c0; border-radius: 5px; width: unset; right: unset; }
+		div.Popup .PopupClose { color: red; float: right; cursor: pointer; }
+		div.Popup div.PopupHead { background-color: #ddd; padding: 10px; font-size: 12pt; font-weight: 600; }
+		div.Popup div.PopupBody { padding: 10px; }
+		div.Popup div.PopupBody table.Form td:first-child { width: unset; }
+		div.Popup div.PopupFoot { background-color: #eee; padding: 10px; }
+	</style>
+</head>
+<body>
+	<script type="text/javascript">
+		token = localStorage.Token;
+		if (token == undefined)
+			logout();
+		activeUser.ScreenName = localStorage.ScreenName;
+		activeUser.Soid = localStorage.Soid;
+		activeUser.Role = localStorage.Role;
+		activeUser.Token = localStorage.Token;
+	</script>
+	<header style="color: navy; background-color: gold;">
+		<div class="Logo"><i class="fas fa-graduation-cap"></i> Northern California Scholarships Foundation</div>
+		<div id="MessageContainer">
+			<div id="Message" class="Alert">...</div>
+		</div>
+		<div class="Access">
+			<input type="hidden" id="StaffSoid" />
+			<div class="AccountInfo" id="ScreenName"></div>
+			<div class="TopBarIcon"><i class="fas fa-cog"></i></div>
+			<div class="TopBarIcon"><i class="fas fa-comment"></i></div>
+			<div class="TopBarIcon"><i class="fas fa-list-check"></i></div>
+			<div class="TopBarIcon" onclick="logout()"><i class="fas fa-right-from-bracket"></i></div>
+		</div>
+	</header>
+	<div id="Main">
+		<article>
+			<div id="ErrorMessage"></div>
+			@RenderBody()
+		</article>
+		<nav>
+			@Html.Partial("/Views/Shared/Nav.cshtml")
+		</nav>
+	</div>
+	<div id="Popup">
+		<div id="PopupContent"></div>
+	</div>
+	<pre id="ErrorContent" style="display: none;"></pre>
+</body>
+</html>

@@ -1,0 +1,17 @@
+﻿<script type="text/javascript">
+	function bindSchoolEmailAddress(emailAddress) {
+		$("#NewEmailAddressActive").val(emailAddress.Active);
+		$("#NewEmailAddressName").val(emailAddress.Name);
+		$("#NewEmailAddressType").val(emailAddress.Type);
+		$("#NewEmailAddressAddress").val(emailAddress.Address);
+	}
+
+	function readSchoolEmailAddress() {
+		var emailAddress = {};
+		emailAddress.Active = $("#NewEmailAddressActive").is(":checked");
+		emailAddress.Name = $("#NewEmailAddressName").val();
+		emailAddress.Type = $("#NewEmailAddressType").val();
+		emailAddress.Address = $("#NewEmailAddressAddress").val();
+		return emailAddress();
+	}
+</script>

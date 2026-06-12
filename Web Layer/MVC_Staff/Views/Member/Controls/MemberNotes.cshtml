@@ -1,0 +1,76 @@
+﻿<table border="0" cellpadding="0" cellspacing="0" class="Data" id="MemberNotes">
+	<thead>
+		<tr>
+			<th>Created On</th>
+			<th>Content</th>
+		</tr>
+	</thead>
+	<tbody></tbody>
+</table>
+<h4>New note</h4>
+<div style="margin: 10px 0;">
+	<textarea id="NoteContent" style="height: 100px; width: 400px;"></textarea>
+</div>
+<div class="Button BtnAdd" onclick="addNote()">Add</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on("click", "#MemberNotes .Delete", e => { deleteNote(e.target) })
+	})
+
+	const bindNotes = () => {
+		$("#MemberNotes tbody").empty();
+		if (member.NoteSoids && member.NoteSoids.length > 0) {
+			$.each(member.NoteSoids, (index, noteSoid) => {
+				var note = notes.find(n => n.Soid == noteSoid);
+				var tr = `<tr id="${noteSoid}" valign="top">`;
+				tr += `<td>${moment(note.CreatedOn).format("MM/DD/YYYY")}</td>`;
+				if (note.Content == null)
+					tr += `<td><i>No content</i></td>`;
+				else
+					tr += `<td>${note.Content.replaceAll("\n", "<br/>")}</td>`;
+
+				tr += `<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#MemberNotes tbody").append(tr);
+			})
+		}
+		else {
+			var tr = `<tr>`;
+			tr += `	<td colspan="8" class="NoData">No Note</td>`;
+			tr += `</tr>`;
+			$("#MemberNotes tbody").append(tr);
+		}
+	}
+
+	const addNote = () => {
+		const url = `/api/Membership/Notes/${member.Soid}/AddNote/${encodeURI($("#NoteContent").val())}`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await refreshMember();
+				await refreshNotes();
+				bindNotes();
+				$("#NoteContent").val("")
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteNote = (e) => {
+		if (confirm("This item will be deleted")) {
+			var noteSoid = $(e).closest("tr").attr("id");
+			const url = `api/Membership/Notes/${member.Soid}/DeleteMemberNote/${noteSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(result => {
+					$(e).closest("tr").remove();
+					member.notes = member.notes.filter(a => a.Soid !== noteSoid);
+					bindNotes();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+		}
+	}
+</script>

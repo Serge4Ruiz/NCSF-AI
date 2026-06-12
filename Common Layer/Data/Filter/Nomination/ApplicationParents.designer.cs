@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace NCSF.Portal.CommonLayer.Data.Filter.Nomination
+{
+	public partial class ApplicationParents : Model
+	{
+		public string ParentMaritalStatus { set; get; }
+		public string FatherRelationship { set; get; }
+		public string FatherName { set; get; }
+		public string FatherBirthPlace { set; get; }
+		public bool? FatherIsUS { set; get; }
+		public string FatherCitizenship { set; get; }
+		public string FatherAddrStreet { set; get; }
+		public string FatherAddrCity { set; get; }
+		public string FatherAddrState { set; get; }
+		public string FatherAddrZip { set; get; }
+		public string FatherPhoneNumber { set; get; }
+		public string FatherProfession { set; get; }
+		public float? FatherAGI { set; get; }
+		public bool? FatherSupports { set; get; }
+		public string FatherSupportFlag { set; get; }
+		public float? FatherSupportAmount { set; get; }
+		public string MotherRelationship { set; get; }
+		public string MotherName { set; get; }
+		public string MotherBirthPlace { set; get; }
+		public bool? MotherIsUS { set; get; }
+		public string MotherCitizenship { set; get; }
+		public string MotherAddrStreet { set; get; }
+		public string MotherAddrCity { set; get; }
+		public string MotherAddrState { set; get; }
+		public string MotherAddrZip { set; get; }
+		public string MotherPhoneNumber { set; get; }
+		public string MotherProfession { set; get; }
+		public float? MotherAGI { set; get; }
+		public bool? MotherSupports { set; get; }
+		public string MotherSupportFlag { set; get; }
+		public float? MotherSupportAmount { set; get; }
+		public float? JointAGI { set; get; }
+		public float? MoIncWelfare { set; get; }
+		public float? MoIncAFDC { set; get; }
+		public float? MoIncPension { set; get; }
+		public float? MoIncInvestments { set; get; }
+		public float? MoIncWorkerComp { set; get; }
+		public float? MoIncChildSupport { set; get; }
+		public float? MoIncOther { set; get; }
+		public string MoInOtherDetail { set; get; }
+		public string HomeStatus { set; get; }
+		public string RentOrOwn { set; get; }
+		public float? HomeValue { set; get; }
+		public float? Mortgage { set; get; }
+		public float? YearlyContribution { set; get; }
+		public string NeedComment { set; get; }
+		public bool? FatherSigned { set; get; }
+		public string FatherSignFlag { set; get; }
+		public string FatherSignedName { set; get; }
+		public string FatherSignDate { set; get; }
+		public DateTime? FatherDate { set; get; }
+		public bool? MotherSigned { set; get; }
+		public string MotherSignFlag { set; get; }
+		public string MotherSignedName { set; get; }
+		public string MotherSignDate { set; get; }
+		public DateTime? MotherDate { set; get; }
+
+	}
+}

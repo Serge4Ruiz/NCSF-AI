@@ -1,0 +1,95 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutMembership.cshtml";
+}
+<div class="ButtonsPanel" style="float: right;">
+	<button type="button" class="Refresh" onclick="bind()">Refresh</button>
+</div>
+<div>
+	<p>Dear <span id="MemberName"></span>,</p>
+	<p></p>
+	<p>The Northern California Scholarship Foundations is pleased to invite you to the <span id="BanquetYear"></span> <span id="BanquetAreaName"></span> banquet. The details of this year’s event are as follows:</p>
+	<p></p>
+	<ul class="Enum">
+		<li><b>Date</b>: <span id="BanquetDate"></span></li>
+		<li><b>Time</b>: 5:00 PM check in and hors d’œuvres; 6:00 PM dinner</li>
+		<li><b>Place</b>: <span id="BanquetVenue"></span> - <span id="BanquetAddress"></span></li>
+		<li><b>Attire</b>: Business Casual (slacks and dress shirt for men; dress, skirt or dress slacks for women)</li>
+	</ul>
+	<p>As you know, it has been the tradition of the Northern California Scholarship Foundations, since its establishment in 1927, to host an annual banquet for all scholars, Trustees, and Advisors. The purpose of these annual events is to offer an opportunity for you to meet with your scholars face to face.</p>
+	<p>RSVP is required by <span id="RSVPDate"></span></p>
+</div>
+<hr />
+<ul>
+	<li>
+		My meal selection is:
+		<ul id="BanquetMealChoice">
+			<li><input type="radio" name="MealChoice" id="MealChoiseBeef" value="Beef" /> Beef</li>
+			<li><input type="radio" name="MealChoice" id="MealChoiseChicken" value="Chicken" /> Chicken</li>
+			<li><input type="radio" name="MealChoice" id="MealChoiseVegetarian" value="Vegetarian" /> Vegetarian</li>
+		</ul>
+	</li>
+</ul>
+<p id="Driver" style="display: none;">
+	<input type="checkbox" id="IsDriver" />
+	If you are able to take other students to/from the event, please, call the office.
+</p>
+<p id="Guests" style="display: none;">If you wish to invite a guest, contact the office and provide the choice of meal.</p>
+<button type="Button" class="Active" onclick="sendRSVP()">Submit</button>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	let user;
+
+	$(document).ready(() => {
+		bind();
+	});
+
+	const bind = () => {
+		const userSoid = sessionStorage.UserSoid;
+		debugger;
+		const url = `/api/Membership/Member/${userSoid}/Banquet`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const data = result.data;
+				$('#MemberName').text(data['MemberName']);
+				$('#BanquetYear').text(data['BanquetYear']);
+				$('#BanquetAreaName').text(data['BanquetAreaName']);
+				$('#BanquetDate').text(data['BanquetDate']);
+				$('#BanquetVenue').text(data['BanquetVenue']);
+				$('#BanquetAddress').text(data['BanquetAddress']);
+				$('#RSVPDate').text(data['RSVPDate']);
+				$('#Driver').show();
+				$('#Guests').show();
+			})
+			.catch(error => {
+				alert();
+				handleError(error);
+			})
+	}
+
+	const sendRSVP = () => {
+		const userSoid = sessionStorage.UserSoid;
+		let mealChoice = '';
+		if ($('#MealChoiseBeef').prop('checked'))
+			mealChoice = "Beef";
+		if ($('#MealChoiseChicken').prop('checked'))
+			mealChoice = "Chicken";
+		if ($('#MealChoiseVegetarian').prop('checked'))
+			mealChoice = "Vegetarian";
+		const isDriver = $('#IsDriver').prop('checked');
+		let b64Options = btoa(`${mealChoice}|${isDriver}`);
+		const url = `/api/Membership/Member/${userSoid}/Banquet/${b64Options}`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				window.location.replace('/Membership');
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+</script>
+<style>
+	ul.Enum { margin: 5px; list-style: none; }
+	ul.Enum li { }
+</style>

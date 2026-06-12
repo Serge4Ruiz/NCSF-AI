@@ -1,0 +1,13 @@
+﻿<div class="ListContainer" id="ListChecks" objectName="Check"></div>
+<script type="text/javascript">
+	const structureCheck = {
+		title: 'Check',
+		fields: [
+			{ id: 'CheckNumber', label: 'Check Number', align: 'right', required: true, type: 'number' },
+			{ id: 'Amount', required: true, align: 'right', required: true, type: 'number', format: 'currency' },
+			{ id: 'PrintedOn', label: 'Printed On', required: true, type: 'date', format: 'MM/DD/YYYY' }
+		],
+		code: 'Check',
+		userField: 'Checks'
+	}
+</script>

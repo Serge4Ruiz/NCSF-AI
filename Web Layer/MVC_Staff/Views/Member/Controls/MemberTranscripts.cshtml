@@ -1,0 +1,124 @@
+﻿<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="MemberTranscripts">
+		<thead>
+			<tr>
+				<th>GPA</th>
+				<th>University</th>
+				<th>Period Start</th>
+				<th>Period End</th>
+				<th>Reported On</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addTranscript()">Add</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on("click", "#MemberTranscripts .Delete", e => { deleteTranscript(e.target) })
+		$(document).on("click", "#MemberTranscripts .View", e => { editTranscript(e.target) })
+		$(document).on("click", "#MemberTranscripts .Close", e => { closeTranscript(e.target) })
+		$(".DateManual").mask("99/99/9999");
+	})
+
+	const bindTranscripts = () => {
+		$("#MemberTranscripts tbody").empty();
+		if (member.Transcripts && member.Transcripts.length > 0) {
+			$.each(member.Transcripts, (index, transcript) => {
+				var tr = `<tr id="${transcript.Soid}">`;
+				tr += `	<td field="GPA" align="right">${transcript.GPA.formatDecimal()}</td>`;
+				tr += `	<td field="University">${transcript.University}</td>`;
+				tr += `	<td field="PeriodStart">${(transcript.PeriodStart == "0001-01-01T00:00:00Z" ? "" : moment(transcript.PeriodStart).format("MM/DD/YYYY"))}</td>`;
+				tr += `	<td field="PeriodEnd">${(transcript.PeriodEnd == "0001-01-01T00:00:00Z" ? "" : moment(transcript.PeriodEnd).format("MM/DD/YYYY"))}</td>`;
+				tr += `	<td field="ReportedOn">${(transcript.ReportedOn == "0001-01-01T00:00:00Z" ? "" : moment(transcript.ReportedOn).format("MM/DD/YYYY"))}</td>`;
+				tr += `	<td class="RowAction View">edit</td>`;
+				tr += `	<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#MemberTranscripts tbody").append(tr);
+			})
+		} else {
+			var tr = `<tr>`;
+			tr += `	<td colspan="7" style="NoData">No Transcripts</td>`;
+			tr += `</tr>`;
+			$("#MemberTranscripts tbody").append(tr);
+		}
+	}
+
+	const addTranscript = () => {
+		const url = `api/Membership/Member/${member.Soid}/AddTranscript`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await refreshMember();
+				bindTranscripts();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteTranscript = (e) => {
+		if (confirm("This item will be deleted")) {
+			var transcriptSoid = $(e).closest("tr").attr("id");
+			const url = `api/Membership/Member/${member.Soid}/DeleteTranscript/${transcriptSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(result => {
+					$(e).closest("tr").remove();
+					member.Transcripts = member.Transcripts.filter(a => a.Soid !== transcriptSoid);
+					bindTranscripts();
+				})
+			.catch(error => {
+				console.log(error);
+			});
+		}
+	}
+
+	const editTranscript = (e) => {
+		$(e).text("close").removeClass("View").addClass("Close");
+		var transcriptSoid = $(e).closest("tr").attr("id");
+		var transcript = member.Transcripts.find(a => a.Soid == transcriptSoid);
+		var tr = `<tr id="trDetails-${transcript.Soid}" class="NoHighlight"><td colspan="5">`;
+		tr += `<div class="Form">`;
+		tr += `<table border="0" cellpadding="0" cellspacing="0" class="Form Updatable" soid="${member.Soid}|${transcript.Soid}" action="/api/Membership/Members/UpdateTranscript" updateAction="refreshTranscript">`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">GPA</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="GPA" value="${displayValue(transcript.GPA)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">University</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="University" value="${displayValue(transcript.Universit)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Period Start</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="PeriodStart" value="${(transcript.PeriodStart == "0001-01-01T00:00:00Z" ? "" : moment(transcript.PeriodStart).format("MM/DD/YYYY"))}" class="DateManual" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Period End</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="PeriodEnd" value="${(transcript.PeriodEnd == "0001-01-01T00:00:00Z" ? "" : moment(transcript.PeriodEnd).format("MM/DD/YYYY"))}" class="DateManual" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Reported On</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="ReportedOn" value="${(transcript.ReportedOn == "0001-01-01T00:00:00Z" ? "" : moment(transcript.ReportedOn).format("MM/DD/YYYY"))}" class="DateManual" /></td>`;
+		tr += `	</tr>`;
+		tr += `</table>`;
+		tr += `</div>`;
+		tr += `</tr>`;
+		$("#" + transcript.Soid).after(tr)
+		$(".DateManual").mask("99/99/9999");
+	}
+
+	const closeTranscript = (e) => {
+		$(e).text("edit").removeClass("Close").addClass("View");
+		var id = $(e).closest("tr").attr("id");
+		$(`#trDetails-${id}`).remove();
+	}
+
+</script>

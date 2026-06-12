@@ -1,0 +1,584 @@
+﻿<div id="Parents" class="Updatable" action="/api/Nomination/Applications/UpdateApplicationParents">
+	<table class="Form">
+		<tr valign="top">
+			<td class="Label">Marital Status</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<select id="ParentMaritalStatus">
+					<option value="">-- select --</option>
+					<option>Single</option>
+					<option>Married</option>
+					<option>Divorced</option>
+					<option>Separated</option>
+					<option>Widow(er)</option>
+				</select>
+				<i class="fas fa-circle-info" title="What is your marital status?"></i>
+			</td>
+		</tr>
+	</table>
+	<h5>Parent #1</h5>
+	<div>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Relationship</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<select id="FatherRelationship">
+						<option value="">-- select --</option>
+						<option>Yes</option>
+						<option>No</option>
+						<option> Deceased</option>
+					</select>
+					<i class="fas fa-circle-info" title="Are you the father or male legal guardian of the student applying for this scholarship?"></i>
+					<i class="fas fa-circle-check" title="Yes, No or Deceased"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="FatherName" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="Please enter the father or male legal guardian's first and last name."></i>
+					<i class="fas fa-circle-check" title="example: John Smith"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Birth Place</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="FatherBirthPlace" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="Where was the father or male legal guardian born?"></i>
+					<i class="fas fa-circle-check" title="Country, City and State"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Is US Citizen</td>
+				<td class="Outcome"></td>
+				<td class="Input Radio">
+					<input type="radio" id="FatherIsUS" name="FatherCitizenship" value="United States" style="margin: 4px 4px 0 10px; height: unset;">Yes
+					<input type="radio" id="FatherNotUS" name="FatherCitizenship" value="Other" style="margin: 4px 4px 0 10px; height: unset;">No
+					<i class="fas fa-circle-info" title="Is the father or male guardian a United States citizen?"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Address - Street</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="FatherAddrStreet" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="What is the street address of the father or male legal guardian?"></i>
+					<i class="fas fa-circle-check" title="example: 123 Spring St."></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Address - City</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="FatherAddrCity" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="In what city does the father or male legal guardian of this student reside?"></i>
+					<i class="fas fa-circle-check" title="example: Springfield"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Address - State</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="FatherAddrState" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="In what state does the father or male legal guardian of this student reside?"></i>
+					<i class="fas fa-circle-check" title="example: CA"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Address - Zip</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="FatherAddrZip" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="Please enter the zip code of the address at which the father or male legal guardian of this student resides."></i>
+					<i class="fas fa-circle-check" title="example: 98765"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Telephone Number</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="FatherPhoneNumber" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="Please enter the telephone number of the father or male guardian."></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Occupation</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="FatherProfession" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="What does the father or male guardian do for a living?"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Annual Income</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="FatherAGI" style="width: 100px;" maxlength="50">
+					<i class="fas fa-circle-info" title="What is your Annual Income?"></i>
+					<i class="fas fa-circle-check" title="From the most recent IRS tax return"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Supports</td>
+				<td class="Outcome"></td>
+				<td class="Input Radio">
+					<input type="radio" id="FatherSupportsY" name="FatherSupportFlag" value="Yes" style="margin: 4px 4px 0 10px; height: unset;">Yes
+					<input type="radio" id="FatherSupportsN" name="FatherSupportFlag" value="No" style="margin: 4px 4px 0 10px; height: unset;">No
+					<i class="fas fa-circle-info" title="Does the father or male guardian support the student?"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Annual Support of Student</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="FatherSupportAmount" style="width: 100px;" maxlength="50">
+					<i class="fas fa-circle-info" title="What amount does the father contribute to the annual support of the student? (Clothing, Food, etc.)"></i>
+				</td>
+			</tr>
+		</table>
+		<div style="border: 1px dashed #c0c0c0; border-radius: 10px; padding: 10px; background-color: #f0f0f0; margin: 10px 0;">
+			<table class="Form">
+				<tr valign="top">
+					<td class="Label">Electronic Signature</td>
+					<td class="Outcome"></td>
+					<td class="Input Radio">
+						<input type="radio" id="FatherSignedY" name="FatherSignFlag" value="Yes" style="margin: 4px 4px 0 10px; height: unset;">Yes
+						<input type="radio" id="FatherSignedN" name="FatherSignFlag" value="No" style="margin: 4px 4px 0 10px; height: unset;">No
+						<i class="fas fa-circle-info" title="Do you agree to sign this application electronically"></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">Signed Name</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="text" id="FatherSignedName" style="width: 200px;" maxlength="50" />
+						<i class="fas fa-circle-info" title="By typing your name you are signing this application and verifying its accuracy"></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">Date Signed</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="FatherSignDate" style="width: 120px;">
+						<i class="fas fa-circle-info" title="Type today's date'"></i>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+	<h5>Parent #2</h5>
+	<div>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Relationship</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<select id="MotherRelationship">
+						<option value="">-- select --</option>
+						<option>Yes</option>
+						<option>No</option>
+						<option>Deceased</option>
+					</select>
+					<i class="fas fa-circle-info" title="Are you the mother or female legal guardian of the student applying for this scholarship?"></i>
+					<i class="fas fa-circle-check" title="Yes, No or Deceased"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MotherName" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="Please enter the mother or female legal guardian's first and last name."></i>
+					<i class="fas fa-circle-check" title="example: Mary Smith"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Birth Place</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MotherBirthPlace" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="Where was the mother or female legal guardian born?  Country, City and State."></i>
+					<i class="fas fa-circle-check" title="Country, City and State."></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Is US Citizen</td>
+				<td class="Outcome"></td>
+				<td class="Input Radio">
+					<input type="radio" id="MotherIsUS" name="MotherCitizenship" value="United States" style="margin: 4px 4px 0 10px; height: unset;">Yes
+					<input type="radio" id="MotherNotUS" name="MotherCitizenship" value="Other" style="margin: 4px 4px 0 10px; height: unset;">No
+					<i class="fas fa-circle-info" title="Is the mother or female guardian a United States citizen?">
+					</i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Address - Street</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MotherAddrStreet" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="What is the street address of the mother or female legal guardian?"></i>
+					<i class="fas fa-circle-check" title="example: 123 Spring St."></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Address - City</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MotherAddrCity" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="In what city does the mother or female legal guardian of this student reside?"></i>
+					<i class="fas fa-circle-check" title="example: Springfield"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Address - State</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MotherAddrState" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="In what state does the mother or female legal guardian of this student reside?"></i>
+					<i class="fas fa-circle-check" title="example: CA"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Address - Zip</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MotherAddrZip" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="Please enter the zip code of the address at which the mother or female legal guardian of this student resides."></i>
+					<i class="fas fa-circle-check" title="example: 98765"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Telephone Number</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MotherPhoneNumber" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="Please enter the telephone number of the mother or female guardian."></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Occupation</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MotherProfession" style="width: 200px;" maxlength="50">
+					<i class="fas fa-circle-info" title="What does the mother or female guardian do for a living?"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Annual Income</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="MotherAGI" style="width: 100px;" maxlength="50">
+					<i class="fas fa-circle-info" title="What is your Annual Income?"></i>
+					<i class="fas fa-circle-check" title="From the most recent IRS tax return"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Supports</td>
+				<td class="Outcome"></td>
+				<td class="Input Radio">
+					<input type="radio" id="MotherSupportsY" name="MotherSupportFlag" value="Yes" style="margin: 4px 4px 0 10px; height: unset;">Yes
+					<input type="radio" id="MotherSupportsN" name="MotherSupportFlag" value="No" style="margin: 4px 4px 0 10px; height: unset;">No
+					<i class="fas fa-circle-info" title="Does the mother or female guardian support the student?"></i>
+					<i class="fas fa-circle-check" title="Yes or No"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Annual Support of Student</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="MotherSupportAmount" style="width: 100px;" maxlength="50" />
+					<i class="fas fa-circle-info" title="What amount does the mother contribute to the annual support of the student? (Clothing, Food, etc.)"></i>
+				</td>
+			</tr>
+		</table>
+		<div style="border: 1px dashed #c0c0c0; border-radius: 10px; padding: 10px; background-color: #f0f0f0; margin: 10px 0;">
+			<table class="Form">
+				<tr valign="top">
+					<td class="Label">Electronic Signature</td>
+					<td class="Outcome"></td>
+					<td class="Input Radio">
+						<input type="radio" id="MotherSignedY" name="MotherSignFlag" value="Yes" style="margin: 4px 4px 0 10px; height: unset;">Yes
+						<input type="radio" id="MotherSignedN" name="MotherSignFlag" value="No" style="margin: 4px 4px 0 10px; height: unset;">No
+						<i class="fas fa-circle-info" title="Do you agree to sign this application electronically"></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">Signed Name</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="text" id="MotherSignedName" style="width: 200px;" maxlength="50" />
+						<i class="fas fa-circle-info" title="By typing your name you are signing this application and verifying its accuracy"></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">Date Signed</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="MotherSignDate" style="width: 120px;" />
+						<i class="fas fa-circle-info" title="Type today's date'"></i>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+	<h5>Financials</h5>
+	<div>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Joint AGI</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="JointAGI" style="width: 100px;" maxlength="50">
+				</td>
+			</tr>
+		</table>
+		<h6>Monthly Income</h6>
+		<div>
+			<table class="Form">
+				<tr valign="top">
+					<td class="Label">From Welfare</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" id="MoIncWelfare" style="width: 100px;" maxlength="50">
+						<i class="fas fa-circle-info" title="If none, leave blank."></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">From AFDC</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" id="MoIncAFDC" style="width: 100px;" maxlength="50">
+						<i class="fas fa-circle-info" title="If none, leave blank."></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">From Pension</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" id="MoIncPension" style="width: 100px;" maxlength="50">
+						<i class="fas fa-circle-info" title="If none, leave blank."></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">From Investments</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" id="MoIncInvestments" style="width: 100px;" maxlength="50">
+						<i class="fas fa-circle-info" title="If none, leave blank."></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">From Worker Comp</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" id="MoIncWorkerComp" style="width: 100px;" maxlength="50">
+						<i class="fas fa-circle-info" title="If none, leave blank."></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">From Child Support</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" id="MoIncChildSupport" style="width: 100px;" maxlength="50">
+						<i class="fas fa-circle-info" title="If none, leave blank."></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">Other Amount</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" id="MoIncOther" style="width: 100px;" maxlength="50">
+						<i class="fas fa-circle-info" title="Do you receive any other monthly income not listed elsewhere?"></i>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td class="Label">Description of Other Income</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="text" id="MoInOtherDetail" style="width: 200px;" maxlength="50">
+						<i class="fas fa-circle-info" title="Please describe any other monthly income not listed elsewhere"></i>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+	<h5>Household</h5>
+	<div>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Home Status</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="HomeStatus" style="width: 200px;" maxlength="50">
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Rent or Own Home</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<select id="RentOrOwn">
+						<option value="">-- select --</option>
+						<option>Own</option>
+						<option>Rent</option>
+					</select>
+					<i class="fas fa-circle-info" title="Do you own or rent the home in which you live?"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Home Value</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="HomeValue" style="width: 100px;" maxlength="50">
+					<i class="fas fa-circle-info" title="If you own your home, what is its value?"></i>
+					<i class="fas fa-circle-check" title="example.$650,000"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Monthly Mortgage or Rent</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="Mortgage" style="width: 100px;" maxlength="50">
+					<i class="fas fa-circle-info" title="How much do you pay monthly for housing?"></i>
+					<i class="fas fa-circle-check" title="example:  $1,200"></i>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Annual Parental Contribution</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="YearlyContribution" style="width: 100px;" maxlength="50">
+					<i class="fas fa-circle-info" title="What Amount Will the Parents Contribute to the Student's Education Annually?"></i>
+					<i class="fas fa-circle-check" title="example: $10,000"></i>
+				</td>
+			</tr>
+		</table>
+	</div>
+	<h5>Need</h5>
+	<table class="Form">
+		<tr style="height: 74px;">
+			<td class="Label">Need Comment</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="NeedComment" rows="4" style="width: 400px;"></textarea>
+				<i class="fas fa-circle-info" title="Briefly expalin why the student needs our scholarship"></i>
+			</td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	const bindApplicationParents = () => {
+		$('#Parents').attr('Soid', application.Soid);
+		$('#ParentMaritalStatus').val(application.ApplicationParents.ParentMaritalStatus);
+		$('#FatherRelationship').val(application.ApplicationParents.FatherRelationship);
+		$('#FatherName').val(application.ApplicationParents.FatherName);
+		$('#FatherBirthPlace').val(application.ApplicationParents.FatherBirthPlace);
+		$('#FatherIsUS').prop('checked', application.ApplicationParents.FatherCitizenship === 'United States');
+		$('#FatherNotUS').prop('checked', application.ApplicationParents.FatherCitizenship !== 'United States');
+		$('#FatherAddrStreet').val(application.ApplicationParents.FatherAddrStreet);
+		$('#FatherAddrCity').val(application.ApplicationParents.FatherAddrCity);
+		$('#FatherAddrState').val(application.ApplicationParents.FatherAddrState);
+		$('#FatherAddrZip').val(application.ApplicationParents.FatherAddrZip);
+		$('#FatherPhoneNumber').val(application.ApplicationParents.FatherPhoneNumber);
+		$('#FatherProfession').val(application.ApplicationParents.FatherProfession);
+		$('#FatherAGI').val(application.ApplicationParents.FatherAGI);
+		$('#FatherSupportsY').prop('checked', application.ApplicationParents.FatherSupportFlag === 'Yes');
+		$('#FatherSupportsN').prop('checked', application.ApplicationParents.FatherSupportFlag === 'No');
+		$('#FatherSupportAmount').val(application.ApplicationParents.FatherSupportAmount);
+		$('#FatherSignedY').prop('checked', application.ApplicationParents.FatherSignFlag);
+		$('#FatherSignedN').prop('checked', !application.ApplicationParents.FatherSignFlag);
+		$('#FatherSignedName').val(application.ApplicationParents.FatherSignedName);
+		$('#FatherSignDate').val(application.ApplicationParents.FatherSignDate);
+		$('#MotherRelationship').val(application.ApplicationParents.MotherRelationship);
+		$('#MotherName').val(application.ApplicationParents.MotherName);
+		$('#MotherBirthPlace').val(application.ApplicationParents.MotherBirthPlace);
+		$('#MotherIsUS').prop('checked', application.ApplicationParents.MotherCitizenship === 'United States');
+		$('#MotherNotUS').prop('checked', application.ApplicationParents.MotherCitizenship !== 'United States');
+		$('#MotherAddrStreet').val(application.ApplicationParents.MotherAddrStreet);
+		$('#MotherAddrCity').val(application.ApplicationParents.MotherAddrCity);
+		$('#MotherAddrState').val(application.ApplicationParents.MotherAddrState);
+		$('#MotherAddrZip').val(application.ApplicationParents.MotherAddrZip);
+		$('#MotherPhoneNumber').val(application.ApplicationParents.MotherPhoneNumber);
+		$('#MotherProfession').val(application.ApplicationParents.MotherProfession);
+		$('#MotherAGI').val(application.ApplicationParents.MotherAGI);
+		$('#MotherSupportsY').prop('checked', application.ApplicationParents.MotherSupportFlag === 'Yes');
+		$('#MotherSupportsN').prop('checked', application.ApplicationParents.MotherSupportFlag === 'No');
+		$('#MotherSupportAmount').val(application.ApplicationParents.MotherSupportAmount);
+		$('#MotherSignedY').prop('checked', application.ApplicationParents.MotherSignFlag);
+		$('#MotherSignedN').prop('checked', !application.ApplicationParents.MotherSignFlag);
+		$('#MotherSignedName').val(application.ApplicationParents.MotherSignedName);
+		$('#MotherSignDate').val(application.ApplicationParents.MotherSignDate);
+		$('#JointAGI').val(application.ApplicationParents.JointAGI);
+		$('#MoIncWelfare').val(application.ApplicationParents.MoIncWelfare);
+		$('#MoIncAFDC').val(application.ApplicationParents.MoIncAFDC);
+		$('#MoIncPension').val(application.ApplicationParents.MoIncPension);
+		$('#MoIncInvestments').val(application.ApplicationParents.MoIncInvestments);
+		$('#MoIncWorkerComp').val(application.ApplicationParents.MoIncWorkerComp);
+		$('#MoIncChildSupport').val(application.ApplicationParents.MoIncChildSupport);
+		$('#MoIncOther').val(application.ApplicationParents.MoIncOther);
+		$('#MoInOtherDetail').val(application.ApplicationParents.MoInOtherDetail);
+		$('#HomeStatus').val(application.ApplicationParents.HomeStatus);
+		$('#RentOrOwn').val(application.ApplicationParents.RentOrOwn);
+		$('#HomeValue').val(application.ApplicationParents.HomeValue);
+		$('#Mortgage').val(application.ApplicationParents.Mortgage);
+		$('#YearlyContribution').val(application.ApplicationParents.YearlyContribution);
+		$('#NeedComment').val(application.ApplicationParents.NeedComment);
+	}
+
+	const saveApplicationParents = () => {
+		application.ApplicationParents.ParentMaritalStatus = $('#ParentMaritalStatus').val();
+		application.ApplicationParents.FatherRelationship = $('#FatherRelationship').val();
+		application.ApplicationParents.FatherName = $('#FatherName').val();
+		application.ApplicationParents.FatherBirthPlace = $('#FatherBirthPlace').val();
+		application.ApplicationParents.FatherIsUS = $('#FatherIsUS').prop('checked');
+		application.ApplicationParents.FatherAddrStreet = $('#FatherAddrStreet').val();
+		application.ApplicationParents.FatherAddrCity = $('#FatherAddrCity').val();
+		application.ApplicationParents.FatherAddrState = $('#FatherAddrState').val();
+		application.ApplicationParents.FatherAddrZip = $('#FatherAddrZip').val();
+		application.ApplicationParents.FatherPhoneNumber = $('#FatherPhoneNumber').val();
+		application.ApplicationParents.FatherProfession = $('#FatherProfession').val();
+		application.ApplicationParents.FatherAGI = $('#FatherAGI').val();
+		application.ApplicationParents.FatherSupports = $('#FatherSupportsY').prop('checked');
+		application.ApplicationParents.FatherSupportAmount = $('#FatherSupportAmount').val();
+		application.ApplicationParents.FatherSigned = $('#FatherSignedY').prop('checked');
+		application.ApplicationParents.FatherSignedName = $('#FatherSignedName').val();
+		application.ApplicationParents.FatherSignDate = $('#FatherSignDate').val();
+		if (application.ApplicationParents.FatherDate.length < 1)
+			application.ApplicationParents.FatherDate = null;
+		application.ApplicationParents.MotherRelationship = $('#MotherRelationship').val();
+		application.ApplicationParents.MotherName = $('#MotherName').val();
+		application.ApplicationParents.MotherBirthPlace = $('#MotherBirthPlace').val();
+		application.ApplicationParents.MotherIsUS = $('#MotherIsUS').prop('checked');
+		application.ApplicationParents.MotherAddrStreet = $('#MotherAddrStreet').val();
+		application.ApplicationParents.MotherAddrCity = $('#MotherAddrCity').val();
+		application.ApplicationParents.MotherAddrState = $('#MotherAddrState').val();
+		application.ApplicationParents.MotherAddrZip = $('#MotherAddrZip').val();
+		application.ApplicationParents.MotherPhoneNumber = $('#MotherPhoneNumber').val();
+		application.ApplicationParents.MotherProfession = $('#MotherProfession').val();
+		application.ApplicationParents.MotherAGI = $('#MotherAGI').val();
+		application.ApplicationParents.MotherSupports = $('#MotherSupportsY').prop('checked');
+		application.ApplicationParents.MotherSupportAmount = $('#MotherSupportAmount').val();
+		application.ApplicationParents.MotherSigned = $('#MotherSignedY').prop('checked');
+		application.ApplicationParents.MotherSignedName = $('#MotherSignedName').val();
+		application.ApplicationParents.MotherSignDate = $('#MotherSignDate').val();
+		if (application.ApplicationParents.MotherDate.length < 1)
+			application.ApplicationParents.MotherDate = null;
+		application.ApplicationParents.JointAGI = $('#JointAGI').val();
+		application.ApplicationParents.MoIncWelfare = $('#MoIncWelfare').val();
+		application.ApplicationParents.MoIncAFDC = $('#MoIncAFDC').val();
+		application.ApplicationParents.MoIncPension = $('#MoIncPension').val();
+		application.ApplicationParents.MoIncInvestments = $('#MoIncInvestments').val();
+		application.ApplicationParents.MoIncWorkerComp = $('#MoIncWorkerComp').val();
+		application.ApplicationParents.MoIncChildSupport = $('#MoIncChildSupport').val();
+		application.ApplicationParents.MoIncOther = $('#MoIncOther').val();
+		application.ApplicationParents.MoInOtherDetail = $('#MoInOtherDetail').val();
+		application.ApplicationParents.HomeStatus = $('#HomeStatus').val();
+		application.ApplicationParents.RentOrOwn = $('#RentOrOwn').val();
+		application.ApplicationParents.HomeValue = $('#HomeValue').val();
+		application.ApplicationParents.Mortgage = $('#Mortgage').val();
+		application.ApplicationParents.YearlyContribution = $('#YearlyContribution').val();
+		application.ApplicationParents.NeedComment = $('#NeedComment').val();
+	}
+</script>

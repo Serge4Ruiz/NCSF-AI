@@ -1,0 +1,144 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Member";
+}
+<button type="button" id="BtnRefresh" class="Active" style="float: right;" onclick="bindMember()">
+	<i class="fas fa-refresh"></i> Refresh
+</button>
+<table>
+	<tr valign="top">
+		<td>
+			<div class="ProfilePicture"></div>
+			<div style="height: 10px; border-right: 1px solid #c0c0c0; margin-top: 10px;"></div>
+			<div id="Tabs">
+				<div class="Tab Selected" id="TabMemberInfo">Information</div>
+				<div class="Tab" id="TabAddresses">Addresses</div>
+				<div class="Tab" id="TabPhoneNumbers">Phone Numbers</div>
+				<div class="Tab" id="TabEmailAddresses">Email Addresses</div>
+				<div class="Tab" id="TabTranscripts">Transcripts</div>
+				<div class="Tab" id="TabChecks">Checks</div>
+				<div class="Tab HasStudents" id="TabStudents" style="display:none;">Students</div>
+				<div class="Tab" id="TabDocuments">Documents</div>
+				<div class="Tab" id="TabBanquets">Banquets</div>
+				<div class="Tab" id="TabProbations">Probations</div>
+				<div class="Tab" id="TabLeaves">Leaves</div>
+				<div class="Tab" id="TabNotes">Notes</div>
+				<div class="Tab" id="TabCredentials">Credentials</div>
+				<div class="Tab" id="TabEdit">Edit</div>
+				<div class="Tab" id="TabPictures">Pictures</div>
+			</div>
+			<div style="height: 10px; border-right: 1px solid #c0c0c0;"></div>
+		</td>
+		<td style="padding-left: 10px;">
+			<h1><span id="NameFull"></span> - <span id="Type"></span> - <span id="Status"></span></h1>
+			<div id="Panels" style="display: inline-block;">
+				<div class="Panel Selected" id="PnlMemberInfo">
+					@Html.Partial("/Views/Member/Controls/MemberInfo.cshtml")
+				</div>
+				<div class="Panel" id="PnlAddresses">
+					@Html.Partial("/Views/Member/Controls/MemberAddresses.cshtml")
+				</div>
+				<div class="Panel" id="PnlPhoneNumbers">
+					@Html.Partial("/Views/Member/Controls/MemberPhoneNumbers.cshtml")
+				</div>
+				<div class="Panel" id="PnlEmailAddresses">
+					@Html.Partial("/Views/Member/Controls/MemberEmailAddresses.cshtml")
+				</div>
+				<div class="Panel" id="PnlTranscripts">
+					@Html.Partial("/Views/Member/Controls/MemberTranscripts.cshtml")
+				</div>
+				<div class="Panel" id="PnlChecks">
+					@Html.Partial("/Views/Member/Controls/MemberChecks.cshtml")
+				</div>
+				<div class="Panel HasStudents" id="PnlStudents" style="display:none;">
+					@Html.Partial("/Views/Member/Controls/MemberStudents.cshtml")
+				</div>
+				<div class="Panel" id="PnlDocuments">
+					@Html.Partial("/Views/Member/Controls/MemberDocuments.cshtml")
+				</div>
+				<div class="Panel" id="PnlBanquets">
+					@Html.Partial("/Views/Member/Controls/MemberBanquets.cshtml")
+				</div>
+				<div class="Panel" id="PnlProbations">
+					@Html.Partial("/Views/Member/Controls/MemberProbations.cshtml")
+				</div>
+				<div class="Panel" id="PnlLeaves">
+					@Html.Partial("/Views/Member/Controls/MemberLeaves.cshtml")
+				</div>
+				<div class="Panel" id="PnlNotes">
+					@Html.Partial("/Views/Member/Controls/MemberNotes.cshtml")
+				</div>
+				<div class="Panel" id="PnlCredentials">
+					@Html.Partial("/Views/Member/Controls/MemberCredentials.cshtml")
+				</div>
+				<div class="Panel" id="PnlEdit">
+					@Html.Partial("/Views/Member/Controls/MemberEdit.cshtml")
+				</div>
+				<div class="Panel" id="PnlPictures">
+					@Html.Partial("/Views/Member/Controls/MemberPictures.cshtml")
+				</div>
+			</div>
+		</td>
+	</tr>
+</table>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	var member;
+	var notes;
+	var user;
+	var advisors;
+
+	$(document).ready(() => {
+		bindMember();
+	})
+
+	const bindMember = () => {
+		var memberSoid = window.location.pathname.split("/").pop();
+		const url = `/api/Membership/Member/${memberSoid}`;
+		axiosHelper(url)
+			.then((result) => {
+				member = result.data;
+				$("#NameFull").text(member.NameFull);
+				$("#Type").text(member.Type);
+				$("#Status").text(member.Status);
+				if (member.Students != null && member.Students.length > 0)
+					$(".HasStudents").show();
+				const url = `/api/Membership/Notes/GetAllNotes/${memberSoid}`;
+				axiosHelper
+					.get(url)
+					.then(result => {
+						notes = result.data;
+						user = '';
+						const url = `/api/Membership/Members/AdvisorList`
+						axiosHelper(url)
+							.then((result) => {
+								advisors = result.data;
+								bindInfo();
+								bindAddresses();
+								bindPhoneNumbers();
+								bindEmailAddresses();
+								bindTranscripts();
+								bindChecks();
+								bindStudents();
+								bindDocuments();
+								bindBanquets();
+								bindProbations();
+								bindLeaves();
+								bindNotes();
+								bindCredentials();
+								bindMemberEdit();
+								bindPictures();
+							})
+					})
+					.catch(error => {
+						handleError(error);
+					})
+			})
+	}
+
+	const refreshNotes = async () => {
+		var memberSoid = window.location.pathname.split("/").pop();
+		var response = await axiosHelper(`/api/Membership/Notes/GetAllNotes/${memberSoid}`)
+		notes = response.data;
+	}
+</script>

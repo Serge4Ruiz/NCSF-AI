@@ -1,0 +1,185 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Process";
+}
+<h2>Nomination Process Dates</h2>
+<div class="Form">
+	<table border="0" cellpadding="0" cellspacing="0" class="Form Editable" id="Process">
+		<colgroup>
+			<col style="width: 28px;" />
+			<col style="width: 160px;" />
+		</colgroup>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Nomination Start On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="NominationStartOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Nomination End On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="NominationEndOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Application Start On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="ApplicationStartOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Application End On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="ApplicationEndOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Selection Package Due On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="SelectionPkgDueOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Selection Meeting On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="SelectionMtgOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Interview Package Due On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="InterviewPkgDueOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Invitations Due On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="InvitationsDueOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Interview On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="InterviewOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Decision Meeting On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="DecisionMtgOn" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Notification Due On</td>
+			<td class="Input">
+				<input type="text" class="Date" id="NotificationDueOn" />
+			</td>
+		</tr>
+	</table>
+</div>
+<h2>Interview Parameters</h2>
+<div class="Form">
+	<table border="0" cellpadding="0" cellspacing="0" class="Form Editable" id="Interview">
+		<colgroup>
+			<col style="width: 28px;" />
+			<col style="width: 160px;" />
+			<col style="width: 100px;" />
+		</colgroup>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Miles per Gallon</td>
+			<td class="Input">
+				<input type="text" class="Num" id="MPG" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Fuel price</td>
+			<td class="Input">
+				<input type="text" class="Num" id="FuelPrice" />
+			</td>
+			<td class="Result" id="PricePerMile">$ / mile : @Model.Interview.PricePerMile</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Number of Teams</td>
+			<td class="Input">
+				<input type="text" class="Num" id="TeamCount" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Meal Choices</td>
+			<td class="Input">
+				<input type="text" id="MealChoices" style="width: 200px;" />
+			</td>
+			<td class="Result">no space, separate with ;</td>
+		</tr>
+		<tr>
+			<td class="Feedback"></td>
+			<td class="Label">Notes</td>
+			<td class="Input" colspan="2">
+				<textarea id="Notes" style="width:400px; height: 60px;" itemid="Interview.Notes"></textarea>
+			</td>
+		</tr>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript" src="/Scripts/ncsf.nominationProcess.js"></script>
+<script type="text/javascript">
+	var model;
+
+	const bind = () => {
+		model = {};
+		$("#NominationStartOn").val(model.NominationStartOn);
+		$("#NominationEndOn").val(model.NominationEndOn);
+		$("#ApplicationStartOn").val(model.ApplicationStartOn);
+		$("#ApplicationEndOn").val(model.ApplicationEndOn);
+		$("#SelectionPkgDueOn").val(model.SelectionPkgDueOn);
+		$("#SelectionMtgOn").val(model.SelectionMtgOn);
+		$("#InterviewPkgDueOn").val(model.InterviewPkgDueOn);
+		$("#InvitationsDueOn").val(model.InvitationsDueOn);
+		$("#InterviewOn").val(model.InterviewOn);
+		$("#DecisionMtgOn").val(model.DecisionMtgOn);
+		$("#NotificationDueOn").val(model.NotificationDueOn);
+		$("#MPG").val(model.MPG);
+		$("#FuelPrice").val(model.FuelPrice);
+		$("#PricePerMile").val(model.PricePerMile);
+		$("#TeamCount").val(model.TeamCount);
+		$("#MealChoices").val(model.MealChoices);
+		$("#Notes").val(model.Notes);
+	}
+
+	const read = () => {
+		model = {};
+		model.NominationStartOn = $("#NominationStartOn").val();
+		model.NominationEndOn = $("#NominationEndOn").val();
+		model.ApplicationStartOn = $("#ApplicationStartOn").val();
+		model.ApplicationEndOn = $("#ApplicationEndOn").val();
+		model.SelectionPkgDueOn = $("#SelectionPkgDueOn").val();
+		model.SelectionMtgOn = $("#SelectionMtgOn").val();
+		model.InterviewPkgDueOn = $("#InterviewPkgDueOn").val();
+		model.InvitationsDueOn = $("#InvitationsDueOn").val();
+		model.InterviewOn = $("#InterviewOn").val();
+		model.DecisionMtgOn = $("#DecisionMtgOn").val();
+		model.NotificationDueOn = $("#NotificationDueOn").val();
+		model.MPG = $("#MPG").val();
+		model.FuelPrice = $("#FuelPrice").val();
+		model.PricePerMile = $("#PricePerMile").val();
+		model.TeamCount = $("#TeamCount").val();
+		model.MealChoices = $("#MealChoices").val();
+		model.Notes = $("#Notes").val();
+	}
+</script>
+

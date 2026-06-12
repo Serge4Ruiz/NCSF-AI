@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "Docker Compose": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "LaunchBrowser",
+      "composeLaunchServiceName": "ncsf.portal.weblayer.mvc_site",
+      "composeLaunchUrl": "{Scheme}://localhost:{ServicePort}",
+      "serviceActions": {
+        "ncsf.portal.weblayer.mvc_site": "StartDebugging",
+        "ncsf.portal.weblayer.rest_api": "StartDebugging"
+      }
+    }
+  }
+}

@@ -1,0 +1,246 @@
+﻿<div class="ListContainer" id="BanquetsList">
+	<table class="Data Highlight Tablesorter">
+		<thead>
+			<tr>
+				<th>Banque Date</th>
+				<th>Banque Name</th>
+				<th>RSVP</th>
+				<th>Year In College</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot></tfoot>
+	</table>
+</div>
+<div id="RSVP" class="Popup">
+	<i class="fas fa-xmark" style="color: red;" title="Close"></i>
+	<div>
+		<h5><span id="BanquetYear"></span> <span id="BanquetAreaName"></span> Banquet</h5>
+		<p></p>
+		<ul class="Enum">
+			<li><b>Date</b>: <span id="BanquetDate"></span></li>
+			<li><b>Time</b>: 5:00 PM check in and hors d’œuvres; 6:00 PM dinner</li>
+			<li><b>Place</b>: <span id="BanquetVenue"></span></li>
+			<li><b>Address</b>: <span id="BanquetAddress"></span> <i id="BanquetMap" class="fas fa-location-dot" style="cursor: pointer; margin-left: 5px;" onclick="showMap()"></i></li>
+			<li><b>Attire</b>: Business Casual (slacks and dress shirt for men; dress, skirt or dress slacks for women)</li>
+		</ul>
+		<ul id="BanquetData" class="Enum"></ul>
+		<div id="AreaDriversView" style="display: none; margin-left: 20px;">
+			<div>The following students have offered to drive and might be able to take you to and from the banquet:</div>
+			<ul id="DriversListView"></ul>
+		</div>
+		<p class="RSVP">RSVP is required by <span id="RSVPDate"></span></p>
+	</div>
+	<div class="RSVP">
+		<hr />
+		<ul>
+			<li id="Attendance" style="display: none;">
+				Attendance:
+				<ul id="BanquetAttendance" style="list-style: none;">
+					<li><input type="radio" name="Attendance" id="AttendanceYes" value="true" checked /> I will attend</li>
+					<li><input type="radio" name="Attendance" id="AttendanceNo" value="false" /> I will not attend</li>
+				</ul>
+			</li>
+			<li>
+				My meal selection is:
+				<ul id="BanquetMealChoice" style="list-style: none;">
+					<li><input type="radio" name="MealChoice" id="MealChoiseBeef" value="Beef" /> Beef</li>
+					<li><input type="radio" name="MealChoice" id="MealChoiseChicken" value="Chicken" /> Chicken</li>
+					<li><input type="radio" name="MealChoice" id="MealChoiseVegetarian" value="Vegetarian" /> Vegetarian</li>
+				</ul>
+			</li>
+			<li id="DriverList" style="display: none;">
+				If you are able to take other students to/from the event, please, call the office.
+				<ul id="BanquetMealChoice" style="list-style: none;">
+					<li><input type="checkbox" id="IsDriver" /> I offer to drive</li>
+				</ul>
+				<div id="AreaDrivers" style="display: none; margin-left: 20px;">
+					<div>The following students have offered to drive and might be able to take you to and from the banquet:</div>
+					<ul id="DriversList"></ul>
+				</div>
+			</li>
+			<li id="Guests" style="display: none;">
+				If you wish to invite a guest, contact the office and provide the choice of meal.
+			</li>
+		</ul>
+		<button type="Button" class="Active" onclick="sendRSVP()">Submit</button>
+	</div>
+</div>
+<script type="text/javascript">
+	let banquetSoid = '';
+
+	$(document).ready(() => {
+		$(document).on('click', '#BanquetsList .Edit', e => showRSVP(e.target));
+		$(document).on('click', '#BanquetsList .View', e => showInfo(e.target));
+		$(document).on('click', '.Popup .fa-xmark', e => closePopup(e.target));
+	})
+
+	const bindBanquets = () => {
+		$('#BanquetsList tbody').empty();
+		if (user.Banquets && user.Banquets.length > 0) {
+			user.Banquets.forEach(banquet => {
+				let tr = `<tr soid="${banquet.BanquetSoid}">`;
+				let banquetDate = moment(banquet.BanquetDateTime);
+				if (banquetDate.year() > 2000)
+					tr += `<td align="right">${banquetDate.format('MM/DD/YYYY hh:mm')}</td>`;
+				else
+					tr += '<td></td>';
+				tr += `<td>${banquet.BanquetName}</td>`;
+				tr += `<td align="center">${banquet.RSVP ? icnCheckTrue : icnCheckFalse}</td>`;
+				tr += `<td>${banquet.YearInCollege ?? ''}</td>`;
+				if (banquetDate.year() == moment().year()) {
+					if (banquet.RSVP)
+						tr += '<td class="RowAction View">view</td>';
+					else
+						tr += '<td class="RowAction Edit">rsvp</td>';
+				} else {
+					tr += '<td class="RowAction"></td>';
+				}
+				tr += '</tr>';
+				$('#BanquetsList tbody').append(tr);
+			})
+		}
+	}
+
+	const showRSVP = (e) => {
+		banquetSoid = $(e).closest('tr').attr('soid');
+		const memberSoid = user.Soid;
+		const url = `/api/Banquet/BanquetProcess/${banquetSoid}/Member/${memberSoid}/Info`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const banquet = result.data;
+				const banquetDateTime = moment(banquet.BanquetDate);
+				$('#RSVP #BanquetYear').text(banquetDateTime.year());
+				$('#RSVP #BanquetAreaName').text(banquet.BanquetAreaName);
+				$('#RSVP #BanquetDate').text(banquetDateTime.format('dddd, D MMMM'));
+				$('#RSVP #BanquetVenue').text(banquet.BanquetVenue);
+				$('#RSVP #BanquetAddress').text(banquet.BanquetAddress);
+				$('#RSVP #RSVPDate').text(banquet.BanquetRSVPDate);
+				$('#RSVP #MealChoise').text(banquet.Preferrence);
+				$('#RSVP #IsDriver').text(banquet.IsDriver);
+				$('#RSVP #BanquetData').empty();
+				if (user.IsStudent) {
+					$('#RSVP #Attendance').hide();
+					$('#RSVP #DriverList').show();
+					$('#RSVP #Guests').hide();
+					const urlDrivers = `/api/Banquet/BanquetProcess/${banquetSoid}/Member/${memberSoid}/Drivers`;
+					axiosHelper
+						.get(urlDrivers)
+						.then(result => {
+							const drivers = result.data;
+							if (drivers && drivers.length > 0) {
+								$('#AreaDrivers').show();
+								drivers.forEach(driver => {
+									$('#DriversList').append(`<li>${driver.Name} [${driver.University}] - ${driver.PhoneNumber ?? ''} - ${driver.EmailAddress ?? ''}</li>`);
+								})
+							}
+						})
+				}
+				if (user.IsAdvisor) {
+					$('#RSVP #Attendance').show();
+					$('#RSVP #Driver').hide();
+					$('#RSVP #Guests').hide();
+				}
+				if (user.IsTrustee) {
+					$('#RSVP #Attendance').show();
+					$('#RSVP #Driver').hide();
+					$('#RSVP #Guests').show();
+				}
+			})
+			.catch(error => {
+				handleError(error);
+			})
+			.finally(() => {
+				$('#RSVP').show();
+			})
+	}
+
+	const sendRSVP = () => {
+		const userSoid = sessionStorage.UserSoid;
+		const data = {};
+		data.Attendance = ($('#AttendanceNo').prop('checked') ? 'no' : 'yes');
+		if ($('#MealChoiseBeef').prop('checked'))
+			data.MealChoice = "Beef";
+		if ($('#MealChoiseChicken').prop('checked'))
+			data.MealChoice = "Chicken";
+		if ($('#MealChoiseVegetarian').prop('checked'))
+			data.MealChoice = "Vegetarian";
+		data.Driver = ($('#IsDriver').prop('checked') ? 'yes' : 'no');
+		const url = `/api/Membership/Member/${userSoid}/Banquet/${banquetSoid}/RSVP`;
+		axiosHelper
+			.post(url, data)
+			.then(() => {
+				window.location.replace('/Membership');
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const showInfo = (e) => {
+		const banquetSoid = $(e).closest('tr').attr('soid');
+		const memberSoid = user.Soid;
+		const url = `/api/Banquet/BanquetProcess/${banquetSoid}/Member/${memberSoid}/Info`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const banquet = result.data;
+				const banquetDateTime = moment(banquet.BanquetDate);
+				$('#RSVP #BanquetYear').text(banquetDateTime.year());
+				$('#RSVP #BanquetAreaName').text(banquet.BanquetAreaName);
+				$('#RSVP #BanquetDate').text(banquetDateTime.format('dddd, D MMMM'));
+				$('#RSVP #BanquetVenue').text(banquet.BanquetVenue);
+				$('#RSVP #BanquetAddress').text(banquet.BanquetAddress);
+				$('#RSVP #BanquetMap').attr('url', banquet.BanquetMap);
+				$('#RSVP #RSVPDate').text(banquet.RSVPDate);
+				$('#RSVP #MealChoise').text(banquet.Preferrence);
+				$('#RSVP #BanquetData').empty();
+				if (banquet.ParticipantRSVPDate) {
+					const rsvpDate = moment(banquet.ParticipantRSVPDate);
+					$('#RSVP #BanquetData').append(`<li><b>RSVP</b>: on ${rsvpDate.format('M/D/YYYY')}, I replied that I will ${banquet.WillAttend ? '' : 'not'} attend</li>`);
+					$('#RSVP #BanquetData').append(`<li><b>Meal selection</b>: ${banquet.MealChoice}</li>`);
+					if (banquet.IsDriver)
+						$('#RSVP #BanquetData').append(`<li><b>Driver</b>: I offered to drive</li>`);
+					if (banquet.Guest)
+						$('#RSVP #BanquetData').append(`<li><b>Guest</b>: ${banquet.Guest}</li>`);
+					if (user.Type == 'Student') {
+						const urlDrivers = `/api/Banquet/BanquetProcess/${banquetSoid}/Member/${memberSoid}/Drivers`;
+						axiosHelper
+							.get(urlDrivers)
+							.then(result => {
+								const drivers = result.data;
+								if (drivers && drivers.length > 0) {
+									$('#AreaDrivers').show();
+									$('#AreaDriversView').show();
+									drivers.forEach(driver => {
+										$('#DriversList').append(`<li>${driver.Name} [${driver.University}] - ${driver.PhoneNumber ?? ''} - ${driver.EmailAddress ?? ''}</li>`);
+										$('#DriversListView').append(`<li>${driver.Name} [${driver.University}] - ${driver.PhoneNumber ?? ''} - ${driver.EmailAddress ?? ''}</li>`);
+									})
+								}
+							})
+					}
+					$('#RSVP .RSVP').hide();
+				}
+			})
+			.catch(error => {
+				handleError(error);
+			})
+			.finally(() => {
+				$('#RSVP').show();
+			})
+	}
+
+	const showMap = () => {
+		const locator = $('#BanquetMap').attr('url');
+		window.open(locator, '_blank');
+	}
+
+	const closePopup = (e) => {
+		$(e).closest('.Popup').hide();
+	}
+</script>
+<style>
+	div.Popup { top: 200px; right: unset; bottom: unset; left: 200px; width: unset; height: unset; }
+	div.Popup .fa-xmark { color: red; float: right; cursor: pointer; }
+</style>

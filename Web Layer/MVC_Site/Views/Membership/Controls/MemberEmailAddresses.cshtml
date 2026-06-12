@@ -1,0 +1,77 @@
+﻿<div class="ListContainer" id="ListEmailAddresses" objectName="EmailAddress"></div>
+<div class="modal fade" id="EditEmailModal" tabindex="-1" aria-labelledby="editEmailLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="editEmailLabel">Edit Email Address</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body" id="ModalEmailForm">
+			</div>
+		</div>
+	</div>
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addEmailAddress()">Add</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '#ListEmailAddresses .Data .Edit', e => editEmailAddress(e.target));
+	});
+
+	const structureEmailAddress = {
+		title: 'Email Address',
+		fields: [
+			{ id: 'Active', type: 'checkbox' },
+			{ id: 'Primary', type: 'checkbox' },
+			{ id: 'Verified', type: 'checkbox', inform: false },
+			{ id: 'Type', required: true, type: 'select', options: ['Home', 'School', 'Work', 'NCSF', 'Other'] },
+			{ id: 'Address', required: true, type: 'text' }
+		],
+		code: 'EmailAddress',
+		userField: 'EmailAddresses',
+		insertable: true,
+		editable: true
+	}
+
+	const renderEmailForm = (emailSoid) => {
+		const email = user.EmailAddresses.find(a => a.Soid === emailSoid);
+		let html = `<div class="Form"><table class="Form Updatable" soid="${user.Soid}|${email.Soid}" action="/api/Membership/Members/UpdateEmailAddress" updateAction="refreshEmailAddress">`;
+		html += `<tr><td class="Label">Active</td><td class="Outcome"></td><td><input type="checkbox" id="Active" ${email.Active ? 'checked' : ''} /></td></tr>`;
+		html += `<tr style="display:none;"><td class="Label">Primary</td><td class="Outcome"></td><td><input type="checkbox" id="Primary" ${email.Primary ? 'checked' : ''} /></td></tr>`;
+		html += `<tr><td class="Label">Verified</td><td class="Outcome"></td><td><input type="checkbox" id="Verified" ${email.Verified ? 'checked' : ''} /></td></tr>`;
+		html += `<tr><td class="Label">Type</td><td class="Outcome"></td><td><input type="text" id="Type" value="${email.Type || ''}" /></td></tr>`;
+		html += `<tr><td class="Label">Address</td><td class="Outcome"></td><td><input type="text" id="Address" value="${email.Address || ''}" /></td></tr>`;
+		html += `<tr><td class="Label">Notes</td><td class="Outcome"></td><td><input type="text" id="Notes" value="${email.Notes || ''}" style="width: 400px;" /></td></tr>`;
+		html += `</table></div>`;
+		$('#ModalEmailForm').html(html);
+		$('#EditEmailModal').modal('show');
+		$('#EditEmailModal').css('opacity', 1);
+	};
+
+	const editEmailAddress = (e) => {
+		const emailSoid = $(e).closest('tr').attr('soid');
+		renderEmailForm(emailSoid);
+	};
+
+	const addEmailAddress = () => {
+		const url = `/api/Membership/Member/${user.Soid}/AddEmailAddress`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await bind();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	};
+	
+	$('#EditEmailModal .btn-close').on('click', () => {
+		$('#ModalEmailForm').html('');
+		$('#EditEmailModal').modal('hide');
+		$('#EditEmailModal').css('opacity', 0);
+	});
+</script>
+<style>
+	#EditEmailModal { opacity : 1; }
+</style>

@@ -1,0 +1,201 @@
+﻿<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="MemberAddresses">
+		<thead>
+			<tr>
+				<th>Active</th>
+				<th>Primary</th>
+				<th>Verified</th>
+				<th>Type</th>
+				<th>Street</th>
+				<th>Line 2</th>
+				<th>City</th>
+				<th>State</th>
+				<th>Zip</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addAddress()">Add</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on("click", "#MemberAddresses .Delete", e => { deleteAddress(e.target) })
+		$(document).on("click", "#MemberAddresses .View", e => { editAddress(e.target) })
+		$(document).on("click", "#MemberAddresses .Close", e => { closeAddress(e.target) })
+	})
+
+	const bindAddresses = () => {
+		$(`#MemberAddresses tbody`).empty();
+		if (member.Addresses && member.Addresses.length > 0) {
+			$.each(member.Addresses, (index, address) => {
+				var tr = `<tr id="${address.Soid}">`;
+				tr += `	<td field="Active" align="center"><i class="fas fa-${address.Active ? 'check' : 'xmark'}"></i></td>`;
+				tr += `	<td field="Primary" align="center"><i class="fas fa-${address.Primary ? 'check' : 'xmark'}" onclick="setPrimaryAddress('${address.Soid}')"></i></td>`;
+				tr += `	<td field="Verified" align="center"><i class="fas fa-${address.Verified ? 'check' : 'xmark'}"></i</td>`;
+				tr += `	<td field="Type">${displayValue(address.Type)}</td>`;
+				tr += `	<td field="Street">${displayValue(address.Street)}</td>`;
+				tr += `	<td field="Line2">${displayValue(address.Line2)}</td>`;
+				tr += `	<td field="City">${displayValue(address.City)}</td>`;
+				tr += `	<td field="State">${displayValue(address.State)}</td>`;
+				tr += `	<td field="ZipCode">${displayValue(address.ZipCode)}</td>`;
+				tr += `	<td class="RowAction View">edit</td>`;
+				tr += `	<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$(`#MemberAddresses tbody`).append(tr);
+			})
+		} else {
+			var tr = `<tr>`;
+			tr += `	<td colspan="10" style="NoData">No Address</td>`;
+			tr += `</tr>`;
+			$("#MemberAddresses tbody").append(tr);
+		}
+	}
+
+	const addAddress = () => {
+		const url = `api/Membership/Member/${member.Soid}/AddAddress`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await refreshMember();
+				bindAddresses();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteAddress = (e) => {
+		if (confirm("This item will be deleted")) {
+			var addressSoid = $(e).closest("tr").attr("id");
+			const url = `api/Membership/Member/${member.Soid}/DeleteAddress/${addressSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(result => {
+					$(e).closest("tr").remove();
+					member.Addresses = member.Addresses.filter(a => a.Soid !== addressSoid);
+					bindAddresses();
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const editAddress = (e) => {
+		$(e).text("close").removeClass("View").addClass("Close");
+		var addressSoid = $(e).closest("tr").attr("id");
+		var address = member.Addresses.find(a => a.Soid == addressSoid);
+		var tr = `<tr id="trDetails-${address.Soid}" class="NoHighlight"><td colspan="9">`;
+		tr += `<div class="Form">`;
+		tr += `<table border="0" cellpadding="0" cellspacing="0" class="Form Updatable" soid="${member.Soid}|${address.Soid}" action="/api/Membership/Members/UpdateAddress"  updateAction="Addresses">`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Active</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Active" ${(address.Active ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr style="display: none;">`;
+		tr += `		<td class="Label">Primary</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Primary" ${(address.Primary ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Verified</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Verified" ${(address.Verified ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Type</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Type" value="${displayValue(address.Type)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Street</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Street" value="${displayValue(address.Street)}" style="width: 200px;" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Line 2</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Line2" value="${displayValue(address.Line2)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">City</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="City" value="${displayValue(address.City)}" style="width: 200px;" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">State</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="State" value="${displayValue(address.State)}" style="width: 40px;" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Zip Code</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="ZipCode" value="${displayValue(address.ZipCode)}" class="Zip" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Notes</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input">`;
+		tr += `			<input type="text" id="Notes" value="${displayValue(address.Notes)}" style="width: 400px;" />`;
+		tr += `		</td>`;
+		tr += `	</tr>`;
+		tr += `</table>`;
+		tr += `</div>`;
+		tr += `</tr>`;
+		$("#" + address.Soid).after(tr)
+	}
+
+	const refreshAddress = () => {
+		bindAddresses();
+	}
+
+	const closeAddress = (e) => {
+		$(e).text("edit").removeClass("Close").addClass("View");
+		var id = $(e).closest("tr").attr("id");
+		$(`#trDetails-${id}`).remove();
+	}
+
+	const editAddressField = (e) => {
+		var id = $(e).closest("tr.NoHighlight").attr("soid");
+		var data = {}
+		data.FieldName = $(e).attr("fieldname");
+		if ($(e).attr("type") == "checkbox")
+			data.Data = $(e).is(":checked").toString();
+		else
+			data.Data = $(e).val();
+		data.ObjectSoid = id;
+		const url = `api/Membership/Member/${member.Soid}/Addresses/${id}`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					var tr = $(e).closest('tr');
+					var feedback = tr.children('.Feedback');
+					if (feedback.length == 0) {
+						tr.append("<td class='Feedback'></td>");
+						feedback = tr.children('.Feedback');
+					}
+					if (feedback.html().indexOf('InFormSuccess') < 0) {
+						feedback.append('<div class="InFormSuccess"></div>');
+					}
+					var outcome = feedback.children('.InFormSuccess');
+					outcome.fadeIn(300).delay(1000).fadeOut(200);
+					switch (data.FieldName) {
+						case "Active":
+						case "Primary":
+						case "Verified":
+							$(`#${id}`).find(`td[field='${data.FieldName}']`).html(`<i class="fas fa-${result.data.Display}.png" />`)
+							break;
+						default:
+							$(`#${id}`).find(`td[field='${data.FieldName}']`).text(result.data.Display)
+					}
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

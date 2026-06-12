@@ -1,0 +1,229 @@
+﻿<div id="MemberInfoBody">
+	<div class="ViewPanel">
+		<div class="Section">
+			<div>
+				<div class="Caption">First Name</div>
+				<div class="Value" id="NameFirst"></div>
+				<div class="Caption">Middle Name</div>
+				<div class="Value" id="NameMiddle"></div>
+				<div class="Caption">Last Name</div>
+				<div class="Value" id="NameLast"></div>
+
+			</div>
+		</div>
+		<div class="Section">
+			<div>
+				<div class="Caption">Date of Birth</div>
+				<div class="Value" id="BirthdayDate"></div>
+				<div class="Caption">Birth Place</div>
+				<div class="Value" id="BirthPlace"></div>
+				<div class="Caption">Citizenship</div>
+				<div class="Value" id="Citizenship"></div>
+				<div class="Caption">Marital Status</div>
+				<div class="Value" id="MaritalStatus"></div>
+				<div class="Caption">Spouse</div>
+				<div class="Value" id="SpouseName"></div>
+
+			</div>
+		</div>
+		<div class="Section">
+			<div>
+				<div class="Caption">Foundation</div>
+				<div class="Value" id="Foundation"></div>
+				<div class="Caption">since</div>
+				<div class="Value" id="AwardedDate"></div>
+				<div class="Caption">Banquet</div>
+				<div class="Value" id="BanquetAreaName"></div>
+				<div class="Caption">High School</div>
+				<div class="Value" id="HighSchool"></div>
+				<div class="Link" id="LinkGoToHighSchool"></div>
+			</div>
+		</div>
+		<div class="Section">
+			<div>
+				<div class="Caption">University</div>
+				<div class="Value" id="University"></div>
+				<div class="Caption">Major</div>
+				<div class="Value" id="Major"></div>
+				<div class="Caption">Year</div>
+				<div class="Value" id="YearInCollege"></div>
+				<div class="Caption">GPA</div>
+				<div class="Value" id="GPA"></div>
+				<div class="Caption">School Status</div>
+				<div class="Value" id="SchoolStatus"></div>
+			</div>
+		</div>
+		<div class="Section">
+			<div>
+				<div class="Caption">Banquet</div>
+				<div class="Value" id="BanquetAreaName"></div>
+				<div class="Caption">Attendance</div>
+				<div class="Value" id="BanquetAttendance"></div>
+				<div class="Caption">Last Attendance</div>
+				<div class="Value" id="BanquetLastAttendance"></div>
+				<div class="Caption">Next Scheduled</div>
+				<div class="Value" id="BanquetNextScheduled"></div>
+
+			</div>
+		</div>
+		<div class="Section">
+			<div>
+				<div class="Caption">Last Check</div>
+				<div class="Value" id="LastCheckOn"></div>
+				<div class="Caption">Amount</div>
+				<div class="Value" id="LastCheckAmount"></div>
+				<div class="Caption">Check Count</div>
+				<div class="Value" id="CheckCount"></div>
+				<div class="Caption">Total to Date</div>
+				<div class="Value" id="CheckTotalToDate"></div>
+			</div>
+		</div>
+		<div class="Section">
+			<div>
+				<div class="Caption">Occupation</div>
+				<div class="Value" id="Occupation"></div>
+				<div class="Caption">Expertise</div>
+				<div class="Value" id="Expertise"></div>
+				<div class="Caption">Company</div>
+				<div class="Value" id="Company"></div>
+			</div>
+		</div>
+		<div class="Section">
+			<div class="DashedBox" style="display: flex;">
+				<div class="Caption">Advisor</div>
+				<div class="Value" id="AdvisorName"></div>
+				<div class="Caption">Phone #</div>
+				<div class="Value" id="AdvisorPhoneNumber"></div>
+				<div class="Caption">Email Address</div>
+				<div class="Value" id="LinkEmailAdvisor"></div>
+				<div class="Link" id="LinkSeeAdvisor"></div>
+			</div>
+		</div>
+		<div class="Section">
+			<div class="Caption">Addresses</div>
+			<ul id="AddressList"></ul>
+		</div>
+		<div class="Section">
+			<div class="Caption">Phone Numbers</div>
+			<ul id="PhoneNumberList"></ul>
+		</div>
+		<div class="Section">
+			<div class="Caption">Email Addresses</div>
+			<ul id="EmailAddressList"></ul>
+		</div>
+	</div>
+	<div class="ButtonsPanel">
+		<button type="button" class="Button BtnActive" onclick="refreshMemberInfo()">Refresh Personal Info</button>
+	</div>
+</div>
+<script type="text/javascript">
+	const bindInfo = () => {
+		$('#NameFirst').text(displayValue(member.NameFirst));
+		$('#NameMiddle').text(displayValue(member.NameMiddle));
+		$('#NameLast').text(displayValue(member.NameLast));
+		$('#BirthdayDate').text(displayDateString(member.BirthdayDate));
+		$('#BirthPlace').text(displayValue(member.BirthPlace));
+		$('#Citizenship').text(displayValue(member.Citizenship));
+		$('#MaritalStatus').text(displayValue(member.MaritalStatus));
+		$('#SpouseName').text(displayValue(member.SpouseName));
+		if (member.Foundation) {
+			$('#Foundation').text(displayValue(member.Foundation));
+			$('#AwardedDate').text(displayDateString(member.AwardedDate));
+		}
+		displayValue(displayValue(member.BanquetAreaName));
+		if (member.HighSchool) {
+			$('#HighSchool').text(displayValue(member.HighSchool));
+			$('#LinkGoToHighSchool').html(`<a href="/Nomination/School/${member.HighSchool}" target="_blank">Go</a>`);
+		}
+		$('#University').text(displayValue(member.University));
+		$('#Major').text(displayValue(member.Major));
+		$('#YearInCollege').text(displayValue(member.YearInCollege));
+		$('#GPA').text(displayValue(member.GPA));
+		$('#SchoolStatus').text(displayValue(member.SchoolStatus));
+		if ((member.Banquets && member.Banquets.length > 0) || member.BanquetAreaSoid) {
+			$('#BanquetAreaName').text(displayValue(member.BanquetAreaName));
+			$('#BanquetAttendance').text(displayValue(member.BanquetAttendance));
+			$('#BanquetLastAttendance').text(displayValue(member.BanquetLastAttendance));
+			$('#BanquetNextScheduled').text(displayValue(member.BanquetNextScheduled));
+		}
+		if (member.IsStudent || member.IsCandidate || (member.Checks && member.Checks.length > 0)) {
+			$('#LastCheckOn').text(displayValue(member.LastCheckOn));
+			$('#LastCheckAmount').text(displayValue(member.LastCheckAmount));
+			$('#CheckCount').text(displayValue(member.CheckCount));
+			$('#CheckTotalToDate').text(displayValue(member.CheckTotalToDate));
+		}
+		$('#Occupation').text(displayValue(member.Occupation));
+		$('#Expertise').text(displayValue(member.Expertise));
+		$('#Company').text(displayValue(member.Company));
+		if (member.AdvisorSoid != null) {
+			$('#AdvisorName').text(displayValue(member.AdvisorName));
+			$('#AdvisorPhoneNumber').text(displayValue(member.AdvisorPhoneNumber));
+			$('#LinkEmailAdvisor').html(`<a href="mailto:${member.AdvisorEmailAddress}">${displayValue(member.AdvisorEmailAddress)}</a>`);
+			$('#LinkSeeAdvisor').html(`<a href="/Member/Member/${member.AdvisorSoid}">See Advisor</a>`);
+		}
+		member.Addresses.forEach(x => {
+			if (x.ZipCode == null && x.City == null)
+				return;
+			let li = '<li>';
+			li += `<div class="Value">`;
+			li += `<div class="Primary ${(x.Primary ? "Prim" : "Sec")}" title="${(x.Primary ? "Main" : "Secondary")}"></div>`;
+			li += `<div class="Verified ${x.Verified ? "OK" : "KO"}" title="${x.Verified ? "Verified" : "Not verified"}"></div>`;
+			li += `<div class="Type">${displayValue(x.Type)}</div>`;
+			li += `${displayValue(x.Street)} - ${displayValue(x.City)}, ${displayValue(x.State)} ${displayValue(x.ZipCode)}`;
+			if (x.Notes && x.Notes.length > 0) {
+				li += `<div class="Caption">Notes</div>`;
+				li += `<div class="Value Notes">${displayValue(x.Notes)}</div>`;
+			}
+			if (x.Notes && x.Notes.length > 0) {
+				li += `<div class="Caption">Error</div>`;
+				li += `<div class="Value Error">${displayValue(x.Error)}</div>`;
+			}
+			li += '</li>';
+			$('#AddressList').append(li);
+		})
+		member.PhoneNumbers.forEach(x => {
+			if (x.Number == null)
+				return;
+			let li = '<li>';
+			li += '<div class="Value">';
+			li += `<div class="Primary ${(x.Primary ? "Prim" : "Sec")}" title="${(x.Primary ? "Main" : "Secondary")}"></div>`;
+			li += `<div class="Verified ${x.Verified ? "OK" : "KO"}" title="${x.Verified ? "Verified" : "Not verified"}"></div>`;
+			li += `<div class="Type">${displayValue(x.Type)}</div>`;
+			li += `${displayValue(x.Number)}`;
+			if (x.Notes && x.Notes.length > 0) {
+				li += `<div class="Caption">Notes</div>`;
+				li += `<div class="Value Notes">${displayValue(x.Note)}</div>`;
+			}
+			if (x.Notes && x.Notes.length > 0) {
+				li += `<div class="Caption">Error</div>`;
+				li += `<div class="Value Error">${displayValue(x.Error)}</div>`;
+			}
+			li += '</li>';
+			$('#PhoneNumberList').append(li);
+		})
+		member.EmailAddresses.forEach(x => {
+			if (x.Active == false && x.Name == null)
+				return;
+			let li = '<li>';
+			li += `<div class="Value">`;
+			li += `<div class="Primary ${(x.Primary ? "Prim" : "Sec")}" title="${(x.Primary ? "Main" : "Secondary")}"></div>`;
+			li += `<div class="Verified ${x.Verified ? "OK" : "KO"}" title="${x.Verified ? "Verified" : "Not verified"}"></div>`;
+			li += `<div class="Type">${displayValue(x.Type)}</div>`;
+			li += `${displayValue(x.Address)}`;
+			if (x.Notes && x.Notes.length > 0) {
+				li += `<div class="Caption">Notes</div>`;
+				li += `<div class="Value Notes">${displayValue(x.Notes)}</div>`;
+			}
+			if (x.Notes && x.Notes.length > 0) {
+				li += `<div class="Caption">Error</div>`;
+				li += `<div class="Value Error">${displayValue(x.Error)}</div>`;
+			}
+			li += '</li>';
+			$('#EmailAddressList').append(li);
+		})
+	}
+</script>
+<style>
+	.Section ul { list-style: none; margin: 0; padding: 0; }
+	.Section li .Type { background-color: dodgerblue; color: white; border-radius: 4px; margin: 0 3px 0 0; padding: 0 4px; font-size: 8pt; display: inline-block; }
+</style>

@@ -1,0 +1,360 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+}
+<h2>Candidates</h2>
+<div class="Legend">
+	<div style="margin-bottom: 3px;">
+		Summary
+		<div class="InlineValue" id="CountCandidates">...</div> Candidates
+		<div class="InlineValue" id="CountApproved">...</div> Approved
+		<div class="InlineValue" id="CountRejected">...</div> Rejected
+	</div>
+	<div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="compute()"><i class="fa-solid fa-dollar-sign"></i> Compute</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="downloadInterview()"><i class="fa-solid fa-cloud-arrow-down"></i> Interview Mail Merge</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="downloadCandidates()"><i class="fa-solid fa-file-excel"></i> Export</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="downloadMeals()"><i class="fa-solid fa-file-excel"></i> Meals</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="downloadCosts()"><i class="fa-solid fa-file-excel"></i> Cost</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="downloadGroups()"><i class="fa-solid fa-file-excel"></i> Teams</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px; background-color: red;" onclick="downloadInterviewSheets()"><i class="fa-solid fa-file-pdf"></i> Interview Sheets</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="downloadInterviewTeams()"><i class="fa-solid fa-file-excel"></i> List per Team</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="downloadInterviewCheckIn()"><i class="fa-solid fa-file-excel"></i> Check In</div>
+		<div class="Button BtnActive" style="float: left; height: 20px; padding: 0 5px; margin-right: 5px;" onclick="downloadMailMerge()"><i class="fa-solid fa-cloud-arrow-down"></i> Decision Mail Merge</div>
+	</div>
+</div>
+<div>
+	<table border="0" cellpadding="0" cellspacing="0" class="Data HIghlight TableSorter" id="List">
+		<thead>
+			<tr>
+				<th>Rank</th>
+				<th>Name</th>
+				<th>GPA (nw)</th>
+				<th>GPA (w)</th>
+				<th>Status</th>
+				<th>Distance</th>
+				<th>Travel Cost</th>
+				<th>Tolls</th>
+				<th>Hotel</th>
+				<th>Total Cost</th>
+				<th>Payment</th>
+				<th>Meals</th>
+				<th>Interviewer Names</th>
+				<th>Time</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="14">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	var year = moment(new Date()).add(2, 'M').format("YYYY");
+	var candidates;
+
+	$(document).ready(() => {
+		bind();
+		$(document).on("click", ".Print", () => { printApplication($(this)) })
+		$("#NavNominationCandidates").addClass("Selected");
+	})
+
+	const bind = () => {
+		$("#List tbody").empty();
+		$("#List tfoot").html('<tr><td colspan="14">loading ...</td></tr>');
+		const url = "/api/Nomination/Candidates/Current";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				candidates = result.data;
+				var countApproved = 0;
+				var countRejected = 0;
+				if (candidates.length > 0) {
+					$("#Summary").html(`${candidates.length} candidates, ${candidates.filter(c => c.Status == "Approved").length} approved, ${candidates.filter(c => c.Status == "Rejected").length} rejected`);
+					var tr = "";
+					$.each(candidates.sort((a, b) => { return a.Rank - b.Rank; }), (index, candidate) => {
+						tr += `<tr id="tr-${candidate.Soid}" application="${candidate.ApplicationSoid}">`;
+						tr += `<td align="right">${candidate.Rank}</td>`;
+						tr += `<td><a href="/Nomination/Candidate/${candidate.Soid}">${candidate.FullName}</a></td>`;
+						tr += `<td align="right">${candidate.GPANonWeighted.formatDecimal()}</td>`;
+						tr += `<td align="right">${candidate.GPAWeighted.formatDecimal()}</td>`;
+						tr += `<td>${candidate.Status}</td>`;
+						tr += `<td align="right">${candidate.Distance.formatDecimal()}</td>`;
+						tr += `<td align="right">$ ${candidate.TravelCost.formatDecimal()}</td>`;
+						tr += `<td align="right">$ ${candidate.Tolls.formatDecimal()}</td>`;
+						tr += `<td align="right">$ ${candidate.Hotel.formatDecimal()}</td>`;
+						tr += `<td align="right">$ ${candidate.Total.formatDecimal()}</td>`;
+						tr += `<td align="right">$ ${candidate.Payment.formatDecimal()}</td>`;
+						tr += `<td>${displayValue(candidate.Meal)}</td>`;
+						tr += `<td>${displayValue(candidate.InterviewerNames)}</td>`;
+						tr += `<td>${(candidate.InterviewTime != "0001-01-01T00:00:00Z" ? candidate.InterviewTime.substr(11, 5) : "")}</td>`;
+						//tr += `<td class="Print">sheet</td>`;
+						tr += `</tr>`;
+						$("#List tbody").html(tr);
+						if (candidate.Status == "Approved") countApproved++;
+						if (candidate.Status == "Rejected") countRejected++;
+					});
+					$("#List tfoot").empty();
+				} else {
+					$("#List tfoot").html('<tr><td colspan="14">No Candidate found</td></tr>');
+				}
+				$("#CountCandidates").text(candidates.length);
+				$("#CountApproved").text(countApproved);
+				$("#CountRejected").text(countRejected);
+				$("#List").tablesorter({
+					headers: {
+						2: { sorter: '' }
+					}
+				});
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const printApplication = (e) => {
+		var tr = $(e).closest('tr');
+		var soid = tr.attr('application');
+		var config = { responseType: 'blob' };
+		const url = `api/Nomination/Applications/DownloadApplicantSheet/${soid}`;
+		axiosHelper
+			.get(url, config)
+			.then(response => {
+				const contentDisposition = response.headers['content-disposition']
+				const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+				const matches = filenameRegex.exec(contentDisposition);
+				const filename = matches != null && matches[1] ? matches[1].replace(/['"]/g, '') : 'untitled.pdf';
+				const blob = new Blob([response.data], { type: 'application/pdf' });
+				const url = window.URL.createObjectURL(blob);
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', filename);
+				document.body.appendChild(link);
+				link.click();
+				document.body.removeChild(link);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const compute = () => {
+		var url = `api/Nomination/Candidate/${year}/AdjustTravelCost`;
+		axiosHelper
+			.patch(url)
+			.then(result => {
+				Swal.fire(
+					'Success!',
+					'Compute succeded',
+					'success'
+				)
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	//var compute = function () {
+	//	var mpg = $("#MPG").val();
+	//	var fuelPrice = parseFloat($("#FuelPrice").val());
+	//	var distance = parseFloat($(".Distance").val());
+	//	var travel = parseFloat($(".Travel").val());
+	//	var tolls = parseFloat($(".Tolls").val());
+	//	var hotel = parseFloat($(".Hotel").val());
+	//	var travel = parseFloat(fuelPrice / mpg * distance * 2);
+	//	var payment = parseFloat(travel + tolls + hotel);
+	//	$(".Travel").val(travel.toFixed(2));
+	//	$(".Payment").val(payment.toFixed(2));
+	//}
+
+	var downloadInterview = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/ExportCandidates4Interview`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				const contentDispositionHeader = result.headers['content-disposition'];
+				const fileName = contentDispositionHeader.split(';')[1].trim().split('=')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var downloadMailMerge = () => {
+		var config = { responseType: 'blob' };
+		//const url = `/api/Nomination/Candidates/ExportCandidates4MailMerge`;
+		const url = `/api/Nomination/Candidates/DownloadCandidatesDecisions`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				const contentDispositionHeader = result.headers['content-disposition'];
+				const fileName = contentDispositionHeader.split(';')[1].trim().split('=')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var downloadCandidates = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/ExportCandidatesReport`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				const contentDispositionHeader = result.headers['content-disposition'];
+				const fileName = contentDispositionHeader.split(';')[1].trim().split('=')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var downloadMeals = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/ExportCandidatesMeals`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				const contentDispositionHeader = result.headers['content-disposition'];
+				const fileName = contentDispositionHeader.split(';')[1].trim().split('=')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var downloadCosts = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/ExportCandidatesCostSheet`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				const contentDispositionHeader = result.headers['content-disposition'];
+				const fileName = contentDispositionHeader.split(';')[1].trim().split('=')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var downloadGroups = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/ExportCandidatesGroups`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				const contentDispositionHeader = result.headers['content-disposition'];
+				const fileName = contentDispositionHeader.split(';')[1].trim().split('=')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var downloadInterviewSheets = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/ExportInterviewSheets`;
+		axiosHelper
+			.get(url, config)
+			.then(response => {
+				const contentDisposition = response.headers['content-disposition']
+				const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+				const matches = filenameRegex.exec(contentDisposition);
+				const filename = matches != null && matches[1] ? matches[1].replace(/['"]/g, '') : 'untitled.pdf';
+				const blob = new Blob([response.data], { type: 'application/pdf' });
+				const url = window.URL.createObjectURL(blob);
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', filename);
+				document.body.appendChild(link);
+				link.click();
+				document.body.removeChild(link);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var downloadInterviewTeams = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/ExportCandidatesList`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				const contentDispositionHeader = result.headers['content-disposition'];
+				const fileName = contentDispositionHeader.split(';')[1].trim().split('=')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var downloadInterviewCheckIn = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/ExportInterviewCheckIn`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				const contentDispositionHeader = result.headers['content-disposition'];
+				const fileName = contentDispositionHeader.split(';')[1].trim().split('=')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<style>
+	.Print { cursor: pointer; font-size: 12px; }
+	#List tr { white-space: nowrap; }
+</style>

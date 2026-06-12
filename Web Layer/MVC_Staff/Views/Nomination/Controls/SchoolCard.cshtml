@@ -1,0 +1,52 @@
+﻿<div class="Box">
+	<table border="0" cellpadding="0" cellspacing="0" class="Form">
+		<tr>
+			<td class="Caption">School Name</td>
+			<td class="Value">@Model.Name</td>
+		</tr>
+		<tr>
+			<td class="Caption">Main Contact</td>
+			<td class="Value">@Model.Contact</td>
+		</tr>
+		<tr>
+			<td class="Caption">Address</td>
+			<td class="Value">
+@*	@foreach (var address in Model.Addresses)
+	{
+				<div>@address.FullAddressWithType</div>
+	}*@
+			</td>
+		</tr>
+		<tr>
+			<td class="Caption">Phone Number</td>
+			<td class="Value">
+@*	@foreach (var phoneNumber in Model.PhoneNumbers)
+	{
+				<div>@phoneNumber.FullPhoneNumberWithType</div>
+	}*@
+			</td>
+		</tr>
+		<tr>
+			<td class="Caption">Email Address</td>
+			<td class="Value">
+@*	@foreach (var emailAddress in Model.EmailAddresses)
+	{
+				<div>@emailAddress.FullEmailAddressWithType</div>
+	}*@
+			</td>
+		</tr>
+		<tr>
+			<td class="Caption">District</td>
+			<td class="Value">@Model.District</td>
+		</tr>
+		<tr>
+			<td class="Caption">Students in the program</td>
+			<td class="Value">
+@*	@foreach (var student in Model.Students)
+	{
+				<div>@string.Format("{0} - {1} - {2}", student.YearInNCSF, student.FullName, student.Status)</div>
+	}*@
+			</td>
+		</tr>
+	</table>
+</div>

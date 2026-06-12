@@ -1,0 +1,60 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>NCSF.Portal.WebLayer.MVC_Nomination</AssemblyName>
+		<RootNamespace>NCSF.Portal.WebLayer.MVC_Nomination</RootNamespace>
+		<IsTransformWebConfigDisabled>false</IsTransformWebConfigDisabled>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>e6bc1e34-58a6-498b-a0f7-5e86cb73bb87</UserSecretsId>
+		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+		<DockerfileContext>..\..</DockerfileContext>
+		<DockerfileTag>ncsf-nomination</DockerfileTag>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="Publish\**" />
+		<Content Remove="Publish\**" />
+		<EmbeddedResource Remove="Publish\**" />
+		<None Remove="Publish\**" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Remove="Controllers\AjaxController.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Remove="Views\Application\Application.cshtml" />
+		<Content Remove="Views\Application\ApplicationFormEdit.cshtml" />
+		<Content Remove="Views\Application\ApplicationFormParameters.cshtml" />
+		<Content Remove="Views\Application\ApplicationFormPreview.cshtml" />
+		<Content Remove="Views\Application\ApplicationSummary.cshtml" />
+		<Content Remove="Views\Application\Nomination.cshtml" />
+		<Content Remove="Views\Application\NominationSummary.cshtml" />
+		<Content Remove="Views\Application\SchoolAddress.cshtml" />
+		<Content Remove="Views\Application\SchoolEmailAddress.cshtml" />
+		<Content Remove="Views\Application\SchoolPhoneNumber.cshtml" />
+		<Content Remove="Views\Application\SchoolSummary.cshtml" />
+		<Content Remove="Views\Home\AccessDenied.cshtml" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.17.0" />
+		<PackageReference Include="RestSharp" Version="106.12.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="6.0.1" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Data\NCSF.Portal.CommonLayer.Data.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<Folder Include="wwwroot\Content\Pictures\Deleted\" />
+		<Folder Include="wwwroot\Content\Pictures\Orphans\" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Views\Application\Controls\Dependents.cshtml" />
+		<None Include="Views\Help\Index.cshtml" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Update="Views\School\Controls\SchoolSummary.cshtml">
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</Content>
+	</ItemGroup>
+</Project>

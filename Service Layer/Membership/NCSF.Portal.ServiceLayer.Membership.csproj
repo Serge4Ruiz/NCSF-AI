@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<AssemblyName>NCSF.Portal.ServiceLayer.Membership</AssemblyName>
+		<RootNamespace>NCSF.Portal.ServiceLayer.Membership</RootNamespace>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Data\NCSF.Portal.CommonLayer.Data.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Analytics\NCSF.Portal.DataAccessLayer.Analytics.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Admin\NCSF.Portal.DataAccessLayer.Admin.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Membership\NCSF.Portal.DataAccessLayer.Membership.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Banquets\NCSF.Portal.DataAccessLayer.Banquets.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Communication\NCSF.Portal.DataAccessLayer.Communication.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\NominationProcess\NCSF.Portal.DataAccessLayer.NominationProcess.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Nomination\NCSF.Portal.DataAccessLayer.Nomination.csproj" />
+	</ItemGroup>
+</Project>

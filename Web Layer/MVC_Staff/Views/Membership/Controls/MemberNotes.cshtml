@@ -1,0 +1,58 @@
+﻿<div>
+	<table class="Data" id="Notes" style="max-width: 100%;">
+		<thead>
+			<tr>
+				<th>From</th>
+				<th>Sent On</th>
+				<th>Message</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$(document).on('click', '.NoteContent', e => showContent(e.target));
+		$(document).on('click', '.Open', e => hideContent(e.target));
+	})
+
+	const bindNotes = () => {
+		var url = `/api/Membership/MemberNotes/${user.Soid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var data = result.data;
+				if (data && data.length > 0) {
+					$.each(data, (index, note) => {
+						var tr = `<tr id="${note.Soid}" valign="top">`;
+						tr += `	<td>${note.AdvisorName}</td>`;
+						tr += `	<td>${(note.CreatedOn != '0001-01-01T00:00:00Z' ? moment(note.CreatedOn).format('MM/DD/YYYY') : '')}</td>`;
+						tr += `	<td><div class="NoteContent">${note.Content.replace(/\n/g, '<br />').replace(/_x00B_/g, '<br />')}</div></td>`;
+						tr += `</tr>`;
+						$("#Notes tbody").append(tr);
+					})
+				} else {
+					var tr = `<tr>`;
+					tr += `	<td colspan="2" style="NoData">No Notes</td>`;
+					tr += `</tr>`;
+					$("#Notes tbody").append(tr);
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const showContent = (e) => {
+		$(e).addClass('Open');
+	}
+
+	const hideContent = (e) => {
+		$(e).removeClass('Open');
+	}
+</script>
+<style>
+	#Notes td { white-space: nowrap; }
+	.NoteContent { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; width: 1200px; height: 20px; cursor: pointer; }
+	.NoteContent.Open { white-space: normal; height: unset; }
+</style>

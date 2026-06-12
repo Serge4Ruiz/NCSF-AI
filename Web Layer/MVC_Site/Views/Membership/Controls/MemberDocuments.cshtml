@@ -1,0 +1,22 @@
+﻿<div class="ListContainer" id="ListDocuments" objectName="Document"></div>
+<div class="PopupForm" id="FormDocument"></div>
+<script type="text/javascript">
+	const structureDocument = {
+		title: 'Document',
+		fields: [
+			{ id: 'Name', required: true, type: 'text' },
+			{ id: 'Emailed', type: 'checkbox' },
+			{ id: 'Mailed', type: 'checkbox' },
+			{ id: 'Replied', type: 'date' }
+		],
+		code: 'Document',
+		userField: 'Documents'
+	}
+
+	const bindDocument = () => {
+		const documents = user.Documents;
+		if (documents && documents.length > 0) {
+
+		}
+	}
+</script>

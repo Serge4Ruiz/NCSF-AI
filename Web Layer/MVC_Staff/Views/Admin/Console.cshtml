@@ -1,0 +1,75 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Console";
+}
+<div style="margin: 10px;">
+	<textarea id="Source" style="min-width: 450px; min-height: 500px; font-family: monospace; font-size: 8pt;"></textarea>
+	<div>
+		<button type="button" class="Active" onclick="fixPasswords()">Fix Passwords</button>
+		<button type="button" class="Active" onclick="deleteMembers()">Delete Members</button>
+	</div>
+	<pre id="Output"></pre>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$("#NavHome").addClass('Selected');
+	});
+
+	/*
+	 * Provide a list of Soid|Username|Password for the Users that should be updated
+	 * The Username is not used
+	 * The Password should not be encoded
+	 */
+	const fixPasswords = () => {
+		const lines = $('#Source').val().split('\n');
+		lines.forEach(line => {
+			if (line.length > 0) {
+				const bits = line.split('|');
+				const soid = bits[0];
+				const username = bits[1];
+				const password = bits[2];
+				const data = {};
+				data.FieldUpdates = ['Password'];
+				data.Item = {};
+				data.Item.Soid = soid;
+				data.Item.Username = username;
+				data.Item.Password = password;
+				const url = `/api/Admin/User/${soid}/Update`;
+				$('#Output').text(`${url}\n${JSON.stringify(data, null, 4)}`);
+				axiosHelper
+					.patch(url, data)
+					.then(result => {
+						$('#Output').append(result.data);
+					})
+					.catch(error => {
+						$('#Output').text(JSON.stringify(error, null, 4));
+					})
+			}
+		})
+	}
+
+	/*
+	 * Provide the Soid of the User/Member that should be deleted
+	 */
+	const deleteMembers = () => {
+		const lines = $('#Source').val().split('\n');
+		lines.forEach(soid => {
+			if (soid.length > 0) {
+				deleteMember(`/api/Admin/User/${soid}`);
+				deleteMember(`/api/Membership/Member/${soid}`);
+			}
+		})
+	}
+
+	const deleteMember = (url) => {
+		axiosHelper
+			.delete(url)
+			.then(() => {
+			})
+			.catch(error => {
+				$('#Output').text(JSON.stringify(error, null, 4));
+			})
+	}
+</script>
+<style>
+</style>

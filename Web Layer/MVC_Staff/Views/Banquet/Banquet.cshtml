@@ -1,0 +1,166 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Banquet";
+}
+<h2>Banquet: <span id="BanquetAreaName"></span></h2>
+<div class="Legend" id="QuickSummary">
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnActive" onclick="resetAttendance()">Reset Participants</div>
+	<div class="Button BtnActive" onclick="createDocument()">Build Documents</div>
+	<div class="Button BtnActive" onclick="sendEmailBanquetTest()">Test Emails</div>
+	<div class="Button BtnActive" onclick="sendEmailBanquetInvitation()">Send Emails</div>
+	<div class="Button BtnActive" onclick="downloadReport()">
+		<i class="fas fa-download "></i>
+		Report
+	</div>
+	<div style="display: inline-block;"><div id="ResultSuccess" style="color: #009000; display: none; margin: 0 10px 0 4px;"></div></div>
+	<div style="display: inline-block;"><div id="ResultError" style="color: #cc0000; display: none; margin: 0 10px 0 4px;"></div></div>
+	<div style="display: inline-block;"><div id="Wait" style="display: none;"><img src="/Content/Icons/ajax-loader.gif" /></div></div>
+</div>
+<div class="Tabs">
+	<div class="Tab Selected" id="TabParameters">Parameters</div>
+	<div class="Tab" id="TabParticipants">Participants</div>
+	<div class="Tab" id="TabTables">Tables</div>
+	<div class="Tab" id="TabReports">Reports</div>
+	<div class="Tab" id="TabAttendance">Attendance</div>
+</div>
+<div class="Panels">
+	<div class="Panel Selected" id="PnlParameters" style="display: block;">
+		@Html.Partial("/Views/Banquet/Controls/BanquetEdit.cshtml")
+	</div>
+	<div class="Panel" id="PnlParticipants">
+		@Html.Partial("/Views/Banquet/Controls/BanquetParticipants.cshtml")
+	</div>
+	<div class="Panel" id="PnlTables">
+		@Html.Partial("/Views/Banquet/Controls/BanquetTables.cshtml")
+	</div>
+	<div class="Panel" id="PnlReports">
+		@Html.Partial("/Views/Banquet/Controls/BanquetReports.cshtml")
+	</div>
+	<div class="Panel" id="PnlAttendance">
+		@Html.Partial("/Views/Banquet/Controls/BanquetAttendance.cshtml")
+	</div>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	var banquet;
+	var memberList;
+	$(document).ready(() => {
+		bindBanquet();
+	})
+
+	const bindBanquet = () => {
+		var banquetSoid = window.location.pathname.split("/").pop();
+		const url = `api/Banquets/BanquetProcess/${banquetSoid}/GetBanquet`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				banquet = result.data;
+				$(document).attr('title', `${$(document).attr('title')} - ${banquet.BanquetAreaName}`);
+				bindSummary()
+				bindParameters();
+				var filter = {};
+				const url = '/api/Membership/Members/SearchSummary';
+				axiosHelper
+					.post(url, filter)
+					.then(result => {
+						memberList = result.data
+						bindParticipants();
+						bindTables();
+						bindReports();
+						bindAttendanceStatus();
+					})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const bindSummary = () => {
+		$("#BanquetAreaName").text(banquet.BanquetAreaName);
+		var div = `<div>${banquet.CountStudents} Students, ${banquet.CountAdvisors} Advisors, ${banquet.CountTrustees} Trustees, ${banquet.CountGuests} Guests, ${banquet.CountOther} Others, ${banquet.CountTotal} Total, ${banquet.CountRSVP} RSVP, ${banquet.CountAttending} Participants</div>`;
+		div += `<div>${banquet.MealStatus}</div>`;
+		$("#QuickSummary").html(div);
+	}
+
+	const createDocument = () => {
+		const url = `/api/Communication/DocumentType/${banquet.Soid}/CreateBanquetInvitationDocuments`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				alert("Done");
+			})
+			.catch(error => {
+				alert("Error");
+			})
+	}
+
+	const sendEmailBanquetTest = () => {
+		if (confirm('Confirm that you want to send the invitation email to the administrator, to confirm that the emails are properly written.')) {
+			const url = `/api/Banquets/BanquetProcess/${banquet.Soid}/TestBanquetEmails`;
+			axiosHelper
+				.post(url)
+				.then(result => {
+					const message = result.data;
+					if (message) {
+						alert(message);
+					} else {
+						alert("Test e-Mails Sent");
+					}
+				})
+				.catch(error => {
+					alert("Error sending test e-Mail");
+				})
+		}
+	}
+
+	const sendEmailBanquetInvitation = () => {
+		if (confirm('Confirm that you want to send the invitation email to all members included in the list, with the exception of those who have already replied.')) {
+		const url = `/api/Banquets/BanquetProcess/${banquet.Soid}/SendEmailBanquetInvitation`;
+			axiosHelper
+				.post(url)
+				.then(result => {
+					alert("e-Mails Sent");
+				})
+				.catch(error => {
+					alert("Error sending e-Mails");
+				})
+		}
+	}
+
+	const resetAttendance = () => {
+		if (confirm('This will delete all the participants to the banquet. Are you sure?')) {
+			const url = `/api/Banquets/BanquetProcess/${banquet.Soid}/ResetAttendance`;
+			axiosHelper
+				.patch(url)
+				.then(() => {
+					bindBanquet()
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const downloadReport = () => {
+		//const url = `/api/Banquet/DownloadBanquetMeals/${banquet.Soid}`;
+		var config = { responseType: 'blob' };
+		const url = `/api/Banquets/BanquetProcess/${banquet.Soid}/ExportBanquetMeals`
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				//var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const fileName = result.headers['content-disposition'].split(';')[1].replace(' filename="', '').replace('"', '');
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

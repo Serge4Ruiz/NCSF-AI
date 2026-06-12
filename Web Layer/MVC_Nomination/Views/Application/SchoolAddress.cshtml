@@ -1,0 +1,61 @@
+﻿<table border="0" cellpadding="0" cellspacing="0" class="Form Editable" id="SchoolAddress" style="display: none;">
+	<tr>
+		<td class="Label">Active</td>
+		<td class="Outcome"></td>
+		<td class="Input" align="center"><input type="checkbox" id="NewAddressActive" /></td>
+	</tr>
+	<tr>
+		<td class="Label">Type</td>
+		<td class="Outcome"></td>
+		<td class="Input"><input type="text" id="NewAddressType" /></td>
+	</tr>
+	<tr>
+		<td class="Label">Street</td>
+		<td class="Outcome"></td>
+		<td class="Input"><input type="text" id="NewAddressStreet" /></td>
+	</tr>
+	<tr>
+		<td class="Label">Line 2</td>
+		<td class="Outcome"></td>
+		<td class="Input"><input type="text" id="NewAddressLine2" /></td>
+	</tr>
+	<tr>
+		<td class="Label">City</td>
+		<td class="Outcome"></td>
+		<td class="Input"><input type="text" id="NewAddressCity" /></td>
+	</tr>
+	<tr>
+		<td class="Label">State</td>
+		<td class="Outcome"></td>
+		<td class="Input"><input type="text" id="NewAddressState" /></td>
+	</tr>
+	<tr>
+		<td class="Label">Zip</td>
+		<td class="Outcome"></td>
+		<td class="Input"><input type="text" id="NewAddressZip" /></td>
+	</tr>
+</table>
+<script type="text/javascript">
+	function bindSchoolAddress(address) {
+		$("#NewAddressActive").val(address.Active);
+		$("#NewAddressType").val(address.Type);
+		$("#NewAddressStreet").val(address.Street);
+		$("#NewAddressLine2").val(address.Line2);
+		$("#NewAddressCity").val(address.City);
+		$("#NewAddressState").val(address.State);
+		$("#NewAddressZip").val(address.Zip);
+	}
+
+	function readSchoolAddress() {
+		address = {};
+		address.Active = $("#NewAddressActive").val();
+		address.Type = $("#NewAddressType").val();
+		address.Street = $("#NewAddressStreet").val();
+		address.Line2 = $("#NewAddressLine2").val();
+		address.City = $("#NewAddressCity").val();
+		address.State = $("#NewAddressState").val();
+		address.Zip = $("#NewAddressZip").val();
+		return readSchoolAddress;
+	}
+
+</script>

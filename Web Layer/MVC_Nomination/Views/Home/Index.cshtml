@@ -1,0 +1,145 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutCredentials.cshtml";
+	ViewBag.Title = "Nomination";
+}
+<div id="AccessPanel">
+	<h2><span id="CurrentActor"></span> Access</h2>
+	<div id="InfoSchool" style="display: none;">Welcome to the School Nomination site, which will guide you through the steps necessary for you to successfully submit your nomination to NCSF.</div>
+	<div id="InfoApplication" style="display: none;">Welcome to the Application site, which will guide you through the steps necessary for you to successfully submit your application to NCSF.</div>
+	<div class="Box">
+		<table id="Credentials" class="Form">
+			<tr>
+				<td class="Label">Username</td>
+				<td class="Input">
+					<input type="text" id="Username" style="width: 200px" value="" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Password</td>
+				<td class="Input">
+					<input type="password" id="Password" style="width: 200px" />
+				</td>
+				<td class="Label">
+					<i class="fas fa-eye Password"></i>
+				</td>
+			</tr>
+			<tr>
+				<td></td>
+				<td>
+					<button type="button" id="Active" class="Active" style="padding: 2px 10px;" onclick="login()">Login</button>
+					<a href="/Credentials/PasswordRecovery">Forgot password?</a>
+				</td>
+			</tr>
+			<tr>
+				<td></td>
+				<td>
+					<div id="Wait"></div>
+				</td>
+			</tr>
+			<tr>
+				<td></td>
+				<td>
+					<div id="ErrorMessage" class="Error"></div>
+					<pre id="ErrorObject" class="Error" style="display: none;"></pre>
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	let state = '';
+
+	$(document).ready(function () {
+		bind();
+		$("#Username").focus();
+		$("#Username").keyup(function (e) {
+			$("#ErrorMessage").text('');
+			//$("#Password").val('');
+		});
+		$("#Password").keyup(function (e) {
+			$("#ErrorMessage").text('');
+			if (e.keyCode == 13) {
+				login();
+			}
+		});
+		$("#BtnLogin").click(function () { login(); });
+		if (location.search.indexOf('?k=') >= 0) {
+			$('#Username').val(atob(location.search.substr(3)).split('|')[0]);
+			$('#Password').val(atob(location.search.substr(3)).split('|')[1]);
+		}
+	});
+
+	const bind = () => {
+		const url = '/api/Nomination/NominationProcesses/CurrentState';
+		axiosHelper
+			.get(url)
+			.then(result => {
+				state = result.data;
+				$(document).attr('title', `${state} site`);
+				switch (state) {
+					case 'Nomination':
+						$('#CurrentActor').text('School');
+						$('#InfoSchool').show();
+						break;
+					case 'Application':
+						$('#CurrentActor').text('Applicant');
+						$('#InfoApplication').show();
+						break;
+					default:
+						$('#AccessPanel').html('<h2>The access window is closed.</h2>');
+						break;
+				}
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const login = () => {
+		if (state === '') {
+			alert('The login window is not active.');
+			return;
+		}
+		$("#ErrorMessage").text('').hide();
+		$("#ErrorObject").text('').hide();
+		$("#Wait").html(hourglass.replace('loading', 'retrieving your information'));
+		$("#BtnLogin").removeClass('BtnActive').prop('disabled', true);
+		const data = {};
+		data.Username = $("#Username").val();
+		data.Password = $("#Password").val();
+		data.Source = location.host;
+		const url = `/api/Credentials/Login`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				const memberInfo = result.data;
+				localStorage.Soid = memberInfo.Soid;
+				localStorage.ScreenName = memberInfo.ScreenName;
+				localStorage.Role = memberInfo.Role;
+				localStorage.Token = memberInfo.Token;
+				switch (memberInfo.Role) {
+					case 'School':
+						location.assign('/School');
+						break;
+					case 'Applicant':
+						location.assign('/Application');
+						break;
+				}
+			})
+			.catch(error => {
+				$("#ErrorMessage").text('Invalid Credentials').show();
+				$("#BtnLogin").addClass('BtnActive');
+				//if (error && error.resonse && error.response.data)
+				//	$("#ErrorMessage").text(error.response.data).show();
+				//else
+				//	$("#ErrorObject").text(JSON.stringify(error, null, 4)).show();
+			})
+			.finally(() => {
+				$("#Wait").html('');
+				$("#BtnLogin").addClass('BtnActive').prop('disabled', false);
+			})
+	}
+</script>
+<style>
+	header { background-color: #f8f8f8; }
+</style>

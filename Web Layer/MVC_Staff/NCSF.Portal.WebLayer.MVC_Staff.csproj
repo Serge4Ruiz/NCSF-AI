@@ -1,0 +1,77 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>NCSF.Portal.WebLayer.MVC_Staff</AssemblyName>
+		<RootNamespace>NCSF.Portal.WebLayer.MVC_Staff</RootNamespace>
+		<IsTransformWebConfigDisabled>false</IsTransformWebConfigDisabled>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>e6bc1e34-58a6-498b-a0f7-5e86cb73bb86</UserSecretsId>
+		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+		<DockerfileContext>..\..</DockerfileContext>
+		<DockerfileTag>ncsf-staff</DockerfileTag>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="Publish\**" />
+		<Compile Remove="Views\Application\**" />
+		<Compile Remove="Views\Help\**" />
+		<Compile Remove="Views\Membership\**" />
+		<Content Remove="Publish\**" />
+		<Content Remove="Views\Application\**" />
+		<Content Remove="Views\Help\**" />
+		<Content Remove="Views\Membership\**" />
+		<EmbeddedResource Remove="Publish\**" />
+		<EmbeddedResource Remove="Views\Application\**" />
+		<EmbeddedResource Remove="Views\Help\**" />
+		<EmbeddedResource Remove="Views\Membership\**" />
+		<None Remove="Publish\**" />
+		<None Remove="Views\Application\**" />
+		<None Remove="Views\Help\**" />
+		<None Remove="Views\Membership\**" />
+		<Content Remove="Views\Home\AccessDenied.cshtml" />
+		<Content Remove="Views\Nomination\ApplicationFormEdit.cshtml" />
+		<Content Remove="Views\Nomination\ApplicationFormParameters.cshtml" />
+		<Content Remove="Views\Nomination\ApplicationFormPreview.cshtml" />
+		<Content Remove="Views\Nomination\ApplicationSummary.cshtml" />
+		<Content Remove="Views\Nomination\NominationSummary.cshtml" />
+		<Content Remove="Views\Nomination\SchoolAddress.cshtml" />
+		<Content Remove="Views\Nomination\SchoolAddresses.cshtml" />
+		<Content Remove="Views\Nomination\SchoolEmailAddress.cshtml" />
+		<Content Remove="Views\Nomination\SchoolEmailAddresses.cshtml" />
+		<Content Remove="Views\Nomination\SchoolPhoneNumber.cshtml" />
+		<Content Remove="Views\Nomination\SchoolPhoneNumbers.cshtml" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Remove="Controllers\AjaxController.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.17.0" />
+		<PackageReference Include="RestSharp" Version="106.12.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="6.0.1" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Business Layer\Admin\NCSF.Portal.BusinessLayer.Admin.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Analytics\NCSF.Portal.BusinessLayer.Analytics.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Banquets\NCSF.Portal.BusinessLayer.Banquets.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Communication\NCSF.Portal.BusinessLayer.Communication.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Membership\NCSF.Portal.BusinessLayer.Membership.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Nomination\NCSF.Portal.BusinessLayer.Nomination.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Data\NCSF.Portal.CommonLayer.Data.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<Folder Include="Properties\PublishProfiles\" />
+		<Folder Include="Views\NewFolder\" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Views\Help\Index.cshtml" />
+		<None Include="Views\Nomination\Controls\ApplicationDependents.cshtml" />
+		<None Include="Views\Reports\Index.cshtml" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Update="Views\Nomination\Members.cshtml">
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</Content>
+	</ItemGroup>
+</Project>

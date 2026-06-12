@@ -1,0 +1,471 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Documents";
+}
+<h1>Nominations</h1>
+<h2>Nomination Process Documents and Screens</h2>
+<table border="0" cellpadding="0" cellspacing="0" class="DocumentList">
+	<colgroup>
+		<col style="color: Black; background-color: #dcdcdc; font-size: 12pt; padding: 1px 4px;" />
+	</colgroup>
+	<tr>
+		<th>Activity</th>
+		<th>Timing</th>
+		<th>Due Date</th>
+		<th style="width: 128px;">Last Version</th>
+		<th>Refresh</th>
+		<th>Type</th>
+		<th>Document</th>
+		<th>Description</th>
+	</tr>
+	<tr>
+		<td>Nomination</td>
+		<td></td>
+		<td>see schedule</td>
+		<td>
+			<span id="spnLastNominationForm"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgNominationForm" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshNominationForm" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a href="/Documents/2015/Nomination/Nomination%20Form.pdf" target="_blank">Nomination form</a>
+		</td>
+		<td>nomination form for the school</td>
+	</tr>
+	<tr><td colspan="8"></td></tr>
+	<tr>
+		<td>Application</td>
+		<td></td>
+		<td>see schedule</td>
+		<td>
+			<span id="spnLastApplicationForm" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgApplicationForm" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshApplicationForm" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a href="/Documents/2015/Nomination/Application%20Form.pdf" target="_blank">Application form</a>
+		</td>
+		<td>application form for the prospective senior</td>
+	</tr>
+	<tr><td colspan="8"></td></tr>
+	<tr>
+		<td rowspan="4">
+			Selection
+		</td>
+		<td>
+			Before
+		</td>
+		<td>
+			see schedule
+		</td>
+		<td>
+			<span id="spnLastSelectionSheet" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgSelectionSheet" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshSelectionSheet" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoExcel_24.gif" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkSelectionSheet" href="/Documents/2015/Nomination/Selection%20Applications%20Summary.xlsx" target="_blank">Applicants List</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			During
+		</td>
+		<td>
+			&nbsp;
+		</td>
+		<td>
+			&nbsp;
+		</td>
+		<td align="center">
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoHTML_24.png" />
+		</td>
+		<td>
+			<a href="/NominationProcess.aspx?v=SelectionForm">Selection screen</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="2">
+			After
+		</td>
+		<td rowspan="2">
+			see schedule
+		</td>
+		<td>
+			<span id="spnLastInvitationLabels" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgInvitationLabels" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshInvitationLabels" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoExcel_24.gif" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkInvitationLabels" href="/Documents/2015/Nomination/Interview%20Invitations%20Labels.xlsx" target="_blank">Labels</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastInvitationLetters" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgInvitationLetters" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshInvitationLetters" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkInvitationLetters" href="/Documents/2015/Nomination/Interview%20Invitations.pdf" target="_blank">Invitations for the Interview</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="8">
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="7">
+			Interview
+		</td>
+		<td rowspan="5">
+			Before
+		</td>
+		<td rowspan="5">
+			see schedule
+		</td>
+		<td>
+			<span id="spnLastInterviewCost" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgInterviewCost" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshInterviewCost" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoExcel_24.gif" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkInterviewCost" href="/Documents/2015/Nomination/Interview%20Cost%20Sheet.xlsx" target="_blank">Cost for Student Attendance</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastInterviewFood" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgInterviewFood" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshInterviewFood" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoExcel_24.gif" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkInterviewFood" href="/Documents/2015/Nomination/Interview%20Meals.xlsx" target="_blank">Food Required</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastInterviewEvaluation" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgInterviewEvaluation" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshInterviewEvaluation" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkInterviewEvaluation" href="/Documents/2015/Nomination/Interview%20Evaluation%20Form.pdf" target="_blank">Interview Evaluation forms</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastInterviewTeams" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgInterviewTeams" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshInterviewTeams" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoExcel_24.gif" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkInterviewTeams" href="/Documents/2015/Nomination/Interview%20Schedule.xlsx" target="_blank">Candidate List per Team</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastInterviewCandidatesSummary" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgInterviewCandidatesSummary" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshInterviewCandidatesSummary" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoExcel_24.gif" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkInterviewCandidatesSummary" href="/Documents/2015/Nomination/Interview%20Candidates%20Summary.xlsx" target="_blank">Candidate Sumary per Team</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="2">
+			During
+		</td>
+		<td rowspan="2">
+			see schedule
+		</td>
+		<td>
+			<span id="spnLastInterviewCheckIn" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgInterviewCheckIn" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshInterviewCheckIn" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoExcel_24.gif" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkInterviewCheckIn" href="/Documents/2015/Nomination/Interview%20CheckIn.xlsx" target="_blank">Check-In Sheet</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			&nbsp;
+		</td>
+		<td align="center">
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoHTML_24.png" />
+		</td>
+		<td>
+			<a href="/NominationProcess.aspx?v=InterviewCheckIn">Check-In screen</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="8">
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="7">
+			Decision
+		</td>
+		<td>
+			During
+		</td>
+		<td>
+			&nbsp;
+		</td>
+		<td>
+			&nbsp;
+		</td>
+		<td align="center">
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoHTML_24.png" />
+		</td>
+		<td>
+			<a href="/NominationProcess.aspx?v=DecisionForm">Selection screen</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="6">
+			After
+		</td>
+		<td rowspan="6">
+			see schedule
+		</td>
+		<td>
+			<span id="spnLastDecisionLabels" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgDecisionLabels" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshDecisionLabels" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkDecisionLabels" href="/Documents/2015/Nomination/Labels%20Notifications.pdf" target="_blank">Labels</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastDecisionLettersYes" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgDecisionLettersYes" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshDecisionLettersYes" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkDecisionLettersYes" href="/Documents/2015/Nomination/Decision%20Yes.pdf" target="_blank">Yes Letters</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastDecisionLettersNo" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgDecisionLettersNo" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshDecisionLettersNo" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkDecisionLettersNo" href="/Documents/2015/Nomination/Decision%20No.pdf" target="_blank">No Letters</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastDecisionLettersAlt" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgDecisionLettersAlt" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshDecisionLettersAlt" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkDecisionLettersAlt" href="/Documents/2015/Nomination/Decision%20Alternate.pdf" target="_blank">Alternate Letters</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastDecisionLettersSchool" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgDecisionLettersSchool" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshDecisionLettersSchool" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkDecisionLettersSchool" href="/Documents/2015/Nomination/Schools%20Notification%20Letters.pdf" target="_blank">High School Notifications</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastDecisionLettersNews" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgDecisionLettersNews" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshDecisionLettersNews" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkDecisionLettersNews" href="/Documents/2015/Nomination/Newspapers%20Notification%20Letters.pdf" target="_blank">Newspaper Notifications</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="8">
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="2">
+			Alumni
+		</td>
+		<td rowspan="2">
+		</td>
+		<td rowspan="2">
+			see schedule
+		</td>
+		<td>
+			<span id="spnLastAlumniLettersYes" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgAlumniLettersYes" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshAlumniLettersYes" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkAlumniLettersYes" href="/Documents/2015/Nomination/Alumni%20Yes%20Letters.pdf" target="_blank">Alumni Yes Letters</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			<span id="spnLastAlumniLettersNo" style="display: none;"></span>
+			<img src="/Content/Icons/hourglass_bar.gif" style="display: none; cursor: pointer;" id="hgAlumniLettersNo" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoRefresh_24.png" style="cursor: pointer;" id="btnRefreshAlumniLettersNo" />
+		</td>
+		<td align="center">
+			<img src="/Content/Icons/icoPDF_24.png" />
+		</td>
+		<td>
+			<a id="MainContent_ctl00_lnkAlumniLettersNo" href="/Documents/2015/Nomination/Alumni%20No%20Letters.pdf" target="_blank">Alumni No Letters</a>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$("#NavNominationDocuments").addClass("Selected");
+	});
+</script>

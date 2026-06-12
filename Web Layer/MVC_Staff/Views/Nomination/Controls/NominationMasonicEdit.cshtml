@@ -1,0 +1,169 @@
+﻿<div>
+	<div id="Nomination" class="Form Updatable" action="/api/Nomination/NominationProcesses/UpdateNomination" updateAction="refreshNomination">
+		<h4>Nomination Progress</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Submitted On</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="datetime-local" id="SubmittedOn" />
+					<button type="button" class="Timestamp Inline Active">Set</button>
+					<button type="button" class="Timestamp Inline Delete">Unset</button>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Completed On</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="datetime-local" id="CompletedOn" />
+					<button type="button" class="Timestamp Inline Active">Set</button>
+					<button type="button" class="Timestamp Inline Delete">Unset</button>
+				</td>
+			</tr>
+		</table>
+		<h4>Name</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">First Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameFirst" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Middle Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameMiddle" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Last Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameLast" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+		</table>
+		<h4>Address</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Street</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrStreet" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Line 2</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrLine2" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">City</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrCity" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">State</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrState" style="width: 50px;" value="CA" readonly1="readonly1" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Zip Code</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrZip" style="width: 50px;" class="Zip" />
+				</td>
+			</tr>
+		</table>
+		<h4>Contact</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Phone Number</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="PhoneNumber" class="Phone" style="width: 100px;" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Phone Type</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<select id="PhoneType">
+						<option value="">-- select --</option>
+						<option value="Home">Home</option>
+						<option value="Cell">Cell</option>
+						<option value="Other">Other</option>
+					</select>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Email Address</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="EmailAddress" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+		</table>
+		<h4>Academics</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">GPA non-Weighted</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="GPANonWeighted" class="Num" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">GPA Weighted</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="number" id="GPAWeighted" class="Num" />
+				</td>
+			</tr>
+		</table>
+		<h4>Sponsor</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Recommended By</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="MasonName" style="width: 200px;" />
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on("blur", ".Editable input[type='text']", e => { updateField(e.target); })
+	})
+
+	const bindMasonicSponsor = () => {
+		model = nomination;
+		$('#Nomination').attr('Soid', model.Soid);
+		$("#Nomination #SubmittedOn").val(displayValue(model.SubmittedOn, "YYYY-MM-DDTHH:mm"));
+		$("#Nomination #CompletedOn").val(displayValue(model.CompletedOn, "YYYY-MM-DDTHH:mm"));
+		$("#Nomination #NameFirst").val(model.NameFirst);
+		$("#Nomination #NameMiddle").val(model.NameMiddle);
+		$("#Nomination #NameLast").val(model.NameLast);
+		$("#Nomination #AddrStreet").val(model.AddrStreet);
+		$("#Nomination #AddrLine2").val(model.AddrLine2);
+		$("#Nomination #AddrCity").val(model.AddrCity);
+		$("#Nomination #AddrState").val(model.AddrState);
+		$("#Nomination #AddrZip").val(model.AddrZip);
+		$("#Nomination #PhoneNumber").val(model.PhoneNumber);
+		$("#Nomination #PhoneType").val(model.PhoneType);
+		$("#Nomination #EmailAddress").val(model.EmailAddress);
+		$("#Nomination #GPANonWeighted").val(model.GPANonWeighted.formatDecimal(4));
+		$("#Nomination #GPAWeighted").val(model.GPAWeighted.formatDecimal(4));
+		$("#Nomination #MasonName").val(model.MasonName);
+	}
+</script>

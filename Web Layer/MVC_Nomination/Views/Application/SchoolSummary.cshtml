@@ -1,0 +1,87 @@
+﻿<div class="ViewPanel">
+	<div class="Section">
+		<div style="display: flex;">
+			<div class="Caption">District</div>
+			<div class="Value" id="District"></div>
+			<div class="Caption">User Name</div>
+			<div class="Value" id="UserName"></div>
+			<div class="Caption">Password</div>
+			<div class="Value" id="Password"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<table border="0" cellpadding="0" cellspacing="0" class="NoBorder">
+			<tr valign="top">
+				<td>
+					<div class="Caption">Addresses</div>
+				</td>
+				<td>
+@foreach (var address in Model.Addresses)
+{
+	string cssClass = address.Active ? "Active" : "Inactive";
+	string primary = address.Primary ? "<span class='Primary'>P</span>" : "";
+					<div class="@cssClass">@Html.Raw(string.Format("{0}[{1}] {2} - {3}, {4} {5}", primary, address.Type, address.Street, address.City, address.State, address.Zip))</div>
+}
+				</td>
+			</tr>
+			<tr valign="top">
+				<td>
+					<div class="Caption">Phone Numbers</div>
+				</td>
+				<td>
+@foreach (var phoneNumber in Model.PhoneNumbers)
+{
+	string cssClass = phoneNumber.Active ? "Active" : "Inactive";
+	string primary = phoneNumber.Primary ? "<span class='Primary'>P</span>" : "";
+	string name = phoneNumber.Name.IsNullOrEmpty() ? "" : "<span class='Name'>" + phoneNumber.Name + "</span>";
+					<div class="@cssClass">@Html.Raw(string.Format("{0}{1}[{2}] {3}", primary, name, phoneNumber.Type, phoneNumber.Number))</div>
+}
+				</td>
+			</tr>
+			<tr valign="top">
+				<td>
+					<div class="Caption">Email Addresses</div>
+				</td>
+				<td>
+@foreach (var emailAddress in Model.EmailAddresses)
+{
+	string cssClass = emailAddress.Active ? "Active" : "Inactive";
+	string primary = emailAddress.Primary ? "<span class='Primary'>P</span>" : "";
+	string name = emailAddress.Name.IsNullOrEmpty() ? "" : "<span class='Name'>" + emailAddress.Name + "</span>";
+					<div class="@cssClass">@Html.Raw(string.Format("{0}{1}[{2}] {3}", primary, name, emailAddress.Type, emailAddress.Address))</div>
+}
+				</td>
+			</tr>
+			<tr valign="top">
+				<td>
+					<div class="Caption">Students</div>
+				</td>
+				<td>
+@foreach (var student in Model.Students.OrderByDescending(s => s.YearInNCSF))
+{
+					<div>@Html.Raw(string.Format("{0} - <a href='/Nomination/Nominee/{2}'>{1}</a> - {3}", student.YearInNCSF, student.FullName, student.Soid, student.Status))</div>
+}
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	var model;
+
+	function bindAppCtrlSchSumm() {
+		model = {};
+		$("#District").val(model.District);
+		$("#UserName").val(model.UserName);
+		$("#Password").val(model.Password);
+	}
+
+	function readAppSchSumm() {
+		model = {};
+		model.District=$("#District").val();
+		model.UserName=$("#UserName").val();
+		model.Password=$("#Password").val();
+	}
+</script>
+
+

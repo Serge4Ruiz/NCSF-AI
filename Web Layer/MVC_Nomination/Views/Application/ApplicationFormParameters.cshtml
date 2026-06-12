@@ -1,0 +1,73 @@
+﻿@{
+	ViewBag.Title = "Application Form";
+	Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<h2>Application Form</h2>
+<div class="Link"><a href="/Nomination/ApplicationFormPreview">Preview</a></div>
+<div class="Data Editable" id="ApplicationFields">
+</div>
+<div onclick="importFields()" class="Link" style="display: none;">Import</div>
+<div onclick="adjustFields()" class="Link" style="display: none;">Adjust</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript" src="/Scripts/ncsf.nominationApplicationFields.js"></script>
+<script type="text/javascript">
+	const bind = () => {
+		const url = "/api/Nomination/Applications/All";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				applications = result.data;
+				var html = '';
+				$.each(sections, (index, section) => {
+					html += '<h3>sectionName</h3>';
+					html += '<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight">';
+					html += '<thead>';
+					html += '<tr>';
+					html += '<th>Order</th>';
+					html += '<th>Field Name</th>';
+					html += '<th>Data Type</th>';
+					html += '<th>Input Type</th>';
+					html += '<th>Size</th>';
+					html += '<th>Mandatory</th>';
+					html += '<th>Label</th>';
+					html += '<th>Width</th>';
+					html += '<th>Show</th>';
+					html += '<th>Category 1</th>';
+					html += '<th>Category 2</th>';
+					html += '<th>Validation</th>';
+					html += '</tr>';
+					html += '</thead>';
+					html += '<tbody>';
+					$.each (section, (index, field) =>  { // in fields.Where(f => f.Section == sectionName).OrderBy(f => f.Order))
+						html += `<tr id="tr-${field.Soid}">`;
+						html += `<td id="tdOrder-${field.Soid}" align="right">${field.Order}</td>`;
+						html += `<td id="tdName-${field.Soid}">${field.Name}</td>`;
+						html += `<td id="tdDataType-${field.Soid}">${field.DataType}</td>`;
+						html += `<td id="tdInputType-${field.Soid}">${field.InputType}</td>`;
+						html += `<td id="tdSize-${field.Soid}" align="right">${field.Size}</td>`;
+						html += `<td id="tdMandatory-${field.Soid}" align="center">${field.Mandatory ? "YES" : ""}</td>`;
+						html += `<td id="tdLabel-${field.Soid}">${field.Label}</td>`;
+						html += `<td id="tdWidth-${field.Soid}" align="right">${field.Width}</td>`;
+						html += `<td id="tdVisible-${field.Soid}" align="center">${field.Visible ? "YES" : ""}</td>`;
+						html += `<td id="tdCategory1-${field.Soid}">${field.Category1}</td>`;
+						html += `<td id="tdCategory2-${field.Soid}">${field.Category2}</td>`;
+						html += `<td id="tdValidation-${field.Soid}">${field.Validation}</td>`;
+						html += '<td class="View">edit</td>';
+						html += '<td class="Delete">delete</td>';
+						html += '</tr>';
+					});
+					html += '</tbody>';
+					html += '</table>';
+				});
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	};
+	//var mgrApplicationFields = new NCSF.Portal.BusinessLayer.Nomination.ApplicationFieldManager();
+	//var fields = mgrApplicationFields.GetApplicationFieldList();
+	//List<string> sections = new List<string>() { "ApplicationSelf", "ApplicationParent", "ApplicationDependent" };
+	//var user = Session["User"] as NCSF.Portal.BusinessLayer.Admin.Model.User;
+	//if (user == null) { user = new NCSF.Portal.BusinessLayer.Admin.Model.User(); }
+	//}
+</script>

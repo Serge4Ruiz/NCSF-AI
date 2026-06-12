@@ -1,0 +1,330 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Schools";
+}
+<div class="ButtonsPanel">
+	<button type="button" id="BtnActiveArchiveToggle" class="Menu">Archived</button>
+	<button type="button" class="Active" onclick="addSchool()">Add School</button>
+	<button type="button" class="Active" onclick="resetSchools()" title="Creates new Access Code and Password for all Schools">Reset School</button>
+	<button type="button" class="Active" onclick="download()">Download</button>
+	<button type="button" id="BtnRebuild" class="Active" onclick="rebuild()">Rebuild</button>
+	<div id="Wait"></div>
+</div>
+<div>Found: <span id="Count"></span></div>
+<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="List">
+		<colgroup>
+			<col />
+			<col />
+			<col style="white-space: nowrap;" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Contact</th>
+				<th>Students</th>
+				<th>Phone Number</th>
+				<th>City</th>
+				<th>Zip Code</th>
+				<th>Verified</th>
+				<th>User Name</th>
+				<th>Password</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<div id="ReportPanel" style="display: none; margin-top: 10px; padding: 10px; border: 1px solid #999;">
+	<div class="Link" onclick="clearReport()">clear</div>
+	<pre id="RebuildReport"></pre>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		bindSchools();
+		$('#RightBar').hide();
+		$(document).on('click', '.Edit', e => { editSchool(e.target) })
+		$(document).on('click', '.Access', e => { accessSchool(e.target) })
+		$(document).on('click', '#BtnActiveArchiveToggle', e => { toggleActive(e.target) })
+		$(document).on('click', '.Delete', e => { deleteSchool(e.target) })
+		$(document).on('click', '.View', e => { viewSchool(e.target) })
+		$(document).on('click', '.Close', e => { closeSchool(e.target) })
+		$(document).on('click', '.Action', e => { toggleSchool(e.target) })
+		$('#NavNominationSchools').addClass('Selected');
+	});
+
+	const bindSchools = () => {
+		const url = "/api/Nomination/Schools/AllSchoolsList";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var schools = result.data;
+				$(`#Count`).text(schools.length);
+				schools.forEach(school => {
+					var tr = `<tr id="tr-${school.Soid}" class="${(school.Active ? "Active" : "Archived")}" soid="${school.Soid}" name="${school.Name}" username="${school.UserName}" password="${school.Password}">`;
+					tr += `<td class="Edit" title="Edit School">${displayValue(school.Name)}</td>`
+					if (school.EmailAddress != null) {
+						tr += `<td><a href="mailto:${school.EmailAddress}" target="_blank">${displayValue(school.Contact)}</a></td>`
+					} else {
+						tr += `<td>${school.Contact ?? ''}</td>`;
+					}
+					tr += `<td align="right">${school.StudentsCount}</td>`;
+					tr += `<td>${school.PhoneNumber ?? ''}</td>`;
+					tr += `<td>${school.City ?? ''}</td>`;
+					tr += `<td>${school.ZipCode ?? ''}</td>`;
+					tr += `<td align="center"><i class="far fa-${(school.Verified ? 'square-check' : 'square')}"></i></td>`;
+					tr += `<td class="Access Mono" title="Jump to School login">${displayValue(school.UserName)}</td>`
+					tr += `<td style="font-family: monospace; font-size: 9pt;">${displayValue(school.Password)}</td>`
+					tr += `<td class="RowAction View">view</td>`
+					if (school.Active) {
+						tr += `<td class="RowAction Action">archive</td>`;
+					} else {
+						tr += `<td class="RowAction Action">restore</td>`;
+					}
+					tr += `<td class="RowAction Delete">delete</td>`;
+					tr += `</tr>`;
+					$("#List tbody").append(tr);
+				})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const toggleActive = (e) => {
+		var current = $(e).text();
+		var dest = "Archived";
+		if (current == dest)
+			dest = "Active"
+		$(`.${dest}`).hide();
+		$(`.${current}`).show();
+		$(e).text(dest);
+	}
+
+	const toggleSchool = (e) => {
+		const active = $(e).closest('tr').hasClass('Active');
+		const name = $(e).closest('tr').attr('name');
+		if (confirm(`Are you sure that you want to ${(active ? 'archive' : 'unarchive')} the school [${name}]?`)) {
+			var schoolSoid = $(e).closest("tr").attr("id").replace("tr-", "");
+			const url = `/api/Nomination/School/${schoolSoid}/ToggleSchool`;
+			axiosHelper
+				.patch(url)
+				.then(() => {
+					if (active)
+						$(e).text('restore');
+					else
+						$(e).text('archive');
+					$(e).closest('tr').hide();
+					$(e).closest('tr').toggleClass('Active Archived')
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const deleteSchool = (e) => {
+		if (confirm('Do you want to delete this School?')) {
+			const id = $(e).closest("tr").attr("id").replace("tr-", "");
+			const url = `/api/Nomination/School/${id}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					$(e).closest("tr").remove();
+					$(`#trD-${id}`).remove();
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const closeSchool = (e) => {
+		var id = $(e).closest("tr").attr("id").replace("tr-", "");
+		$(e).text("view").toggleClass("View Close");
+		$(`#trD-${id}`).remove();
+	}
+
+	const accessSchool = (e) => {
+		const $schoolData = $(e).closest('tr');
+		const username = $schoolData.attr('username');
+		const password = $schoolData.attr('password');
+		const host = location.host;
+		let target = '';
+		switch (host) {
+			case 'localhost:27025':
+				target = 'localhost:27015';
+				break;
+			case 'staff-staging.ncsfscholarships.org':
+				target = 'nomination-staging.ncsfscholarships.org';
+				break;
+			case 'staff.ncsfscholarships.org':
+				target = 'nomination.ncsfscholarships.org';
+				break;
+		}
+		const token = `${username}|${password}`;
+		const url = `${location.protocol}//${target}?k=${btoa(token)}`;
+		window.open(url, '_blank');
+	}
+
+	const editSchool = (e) => {
+		const $schoolData = $(e).closest('tr');
+		const schoolSoid = $schoolData.attr('soid');
+		const url = `/Nomination/School/${schoolSoid}`;
+		window.open(url, '_blank');
+	}
+
+	const viewSchool = (e) => {
+		$(e).text("close").toggleClass("View Close");
+		const id = $(e).closest("tr").attr("id").replace("tr-", "");
+		const url = `/api/Nomination/School/${id}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var school = result.data;
+				var tr = `<tr id="trD-${id}" class="Details">`;
+				tr += `<td class="Details" colspan="8">`;
+				tr += `<div class="ViewPanel">`;
+				tr += `<div class="Section">`;
+				tr += `<div style="display: flex;">`;
+				tr += `<div class="Caption">District</div>`;
+				tr += `<div class="Value">${displayValue(school.District)}</div>`;
+				tr += `<div class="Caption">User Name</div>`;
+				tr += `<div class="Value">${school.UserName}</div>`;
+				tr += `<div class="Caption">Password</div>`;
+				tr += `<div class="Value">${school.Password}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<table border="0" cellpadding="0" cellspacing="0" class="NoBorder">`;
+				tr += `<tr valign="top">`;
+				tr += `<td>`;
+				tr += `<div class="Caption">Addresses</div>`;
+				tr += `</td>`;
+				tr += `<td>`;
+				school.Addresses.forEach(address => {
+					var cssClass = address.Active ? 'Active' : 'Inactive';
+					let primary = address.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
+					tr += `<div class="${cssClass}"><span class="Monotype"></span> ${primary}[${address.Type}] ${address.Street} - ${address.City}, ${address.State} ${address.Zip}</div>`;
+				})
+				tr += `</td>`;
+				tr += `</tr>`;
+				tr += `<tr valign="top">`;
+				tr += `<td>`;
+				tr += `<div class="Caption">Phone Numbers</div>`;
+				tr += `</td>`;
+				tr += `<td>`;
+				school.PhoneNumbers.forEach(phoneNumber => {
+					var cssClass = phoneNumber.Active ? 'Active' : 'Inactive';
+					let primary = phoneNumber.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
+					var name = isNullOrEmpty(phoneNumber.Name) ? '' : `<span class="Name">${phoneNumber.Name}</span>`;
+					tr += `<div class="${cssClass}">${primary}${name}[${phoneNumber.Type}] ${phoneNumber.Number}</div>`;
+				})
+				tr += `</td>`;
+				tr += `</tr>`;
+				tr += `<tr valign="top">`;
+				tr += `<td>`;
+				tr += `<div class="Caption">Email Addresses</div>`;
+				tr += `</td>`;
+				tr += `<td>`;
+				school.EmailAddresses.forEach(emailAddress => {
+					var cssClass = emailAddress.Active ? 'Active' : 'Inactive';
+					let primary = emailAddress.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
+					var name = isNullOrEmpty(emailAddress.Name) ? '' : `<span class="Name">${emailAddress.Name}</span>`;
+					tr += `<div class="${cssClass}">${primary}${name}[${emailAddress.Type}] ${emailAddress.Address}</div>`;
+				})
+				tr += `</td>`;
+				tr += `</tr>`;
+				tr += `<tr valign="top">`;
+				tr += `<td>`;
+				tr += `<div class="Caption">Students</div>`;
+				tr += `</td>`;
+				tr += `<td>`;
+				tr += '<table>';
+				tr += '<tbody>';
+				school.Students.sort((a, b) => b.YearInNCSF - a.YearInNCSF).forEach(student => {
+					tr += '<tr>';
+					tr += `<td class="Mono">${student.Soid}</td>`;
+					tr += `<td class="Mono">${student.NominationSoid}</td>`;
+					tr += `<td>${student.YearInNCSF}</td>`;
+					tr += `<td><a href='/Nomination/Nomination/${student.NominationSoid}'>${displayValue(student.FullName)}</a></td>`;
+					tr += `<td>${student.Status}</td>`;
+					tr += '</tr>';
+				})
+				tr += '</tbody>';
+				tr += '</table>';
+				tr += `</td>`;
+				tr += `</tr>`;
+				tr += `</table>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `</td>`;
+				tr += `</tr>`;
+				$(`#tr-${id}`).after(tr);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const addSchool = () => {
+		const url = "/api/Nomination/Schools/AddSchool";
+		axiosHelper
+			.post(url)
+			.then(result => {
+				open(`/Nomination/School/${result.data}`, "_blank");
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const download = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Schools/ExportSchoolList`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = `Schools-${moment(new Date()).format("YYYY-MM-DD")}.xlsx`;
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const rebuild = () => {
+		$('#ReportPanel').show();
+		$('#BtnRebuild').addClass('BtnDelete').prop('disabled', true);
+		$('#RebuildReport').text('working...');
+		const url = '/api/Nomination/Schools/Rebuild';
+		axiosHelper
+			.patch(url)
+			.then(result => {
+				$('#RebuildReport').text(result.data);
+			})
+			.catch(error => {
+				$('#RebuildReport').text(JSON.stringify(error));
+			})
+			.finally(() => {
+				$('#BtnRebuild').removeClass('BtnDelete').prop('disabled', false);
+			})
+	}
+
+	const clearReport = () => {
+		$('#ReportPanel').hide();
+		$('#RebuildReport').text('');
+	}
+</script>
+<style>
+	.Access { cursor: pointer; color: blue; }
+	.Access.Mono { font-family: monospace; font-size: 9pt; }
+	#ActiveArchiveToggle { cursor: pointer; color: Blue }
+	.Archived { display: none; }
+	div.Link { color: blue; text-decoration: underline; cursor: pointer; }
+</style>

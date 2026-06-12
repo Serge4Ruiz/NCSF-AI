@@ -1,0 +1,80 @@
+﻿<div class="ViewPanel">
+	<div class="Section">
+		<div>
+			<div class="Caption">First Name</div>
+			<div class="Value" id="SummaryNameFirst"></div>
+			<div class="Caption">Middle Name</div>
+			<div class="Value" id="SummaryNameMiddle"></div>
+			<div class="Caption">Last Name</div>
+			<div class="Value" id="SummaryNameLast"></div>
+		</div>
+		<div>
+			<div class="Caption">Email Address</div>
+			<div class="Value" id="SummaryEmailAddress"></div>
+		</div>
+		<div>
+			<div class="Caption">Phone Number</div>
+			<div class="Value" id="SummaryPhoneType"></div>
+			<div class="Value" id="SummaryPhoneNumber"></div>
+		</div>
+		<div>
+			<div class="Caption">Address</div>
+			<div class="Value" id="SummaryAddress"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">GPA, non-weighted</div>
+			<div class="Value" id="SummaryGPANonWeighted"></div>
+			<div class="Caption">GPA, weighted</div>
+			<div class="Value" id="SummaryGPAWeighted"></div>
+		</div>
+		<div>
+			<div class="Caption">SAT English Reading/Writing</div>
+			<div class="Value" id="SummarySATCriticalReading"></div>
+			<div class="Caption">SAT Math</div>
+			<div class="Value" id="SummarySATMath"></div>
+			<div class="Caption">SAT Total</div>
+			<div class="Value" id="SummarySATTotal"></div>
+			<div class="Caption">Composite Act</div>
+			<div class="Value" id="SummaryCompositeAct"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Recommended By</div>
+			<div class="Value" id="SummaryRecommendedBy"></div>
+			<div class="Caption">Phone Number</div>
+			<div class="Value" id="SummaryCounselorPhoneNumber"></div>
+			<div class="Caption">Email Address</div>
+			<div class="Value" id="SummaryCounselorEmailAddress"></div>
+			<div class="Caption">Job Title</div>
+			<div class="Value" id="SummarySchoolTitle"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Status</div>
+			<div class="Value" id="SummaryStatus"></div>
+		</div>
+		<div style="display: none;">
+			<div class="Caption">Recommendation</div>
+			<div class="Value" id="SummaryHasRecommendation"></div>
+			<div class="Caption">SAT Score</div>
+			<div class="Value" id="SummaryHasSATScore"></div>
+			<div class="Caption">Transcript</div>
+			<div class="Value" id="SummaryHasTranscript"></div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	const bindSummary = () => {
+		if (nomination) {
+			$.each(Object.keys(nomination), (index, key) => {
+				$(`#Summary${key}`).text(nomination[key])
+			})
+		}
+		$("#NominationSummary").show();
+		$("#ApplicationForm").hide();
+	}
+</script>

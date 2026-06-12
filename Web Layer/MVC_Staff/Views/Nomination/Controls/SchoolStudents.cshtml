@@ -1,0 +1,40 @@
+﻿<div class="Data" id="Student">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Hightlight" id="SchoolStudents">
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Status</th>
+				<th>Year</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="3">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<script type="text/javascript">
+	const bindSchoolStudents = () => {
+		$("#SchoolStudents tbody").empty();
+		$("#SchoolStudents tfoot").html('<tr><td colspan="3">Loading...</td></tr>');
+		if (school.Students.length > 0) {
+			$.each(school.Students, (index, student) => {
+				var tr = `<tr id="tr-${student.Soid}">`;
+				tr += `<td><a href="/Nomination/Nomination/${student.NominationSoid}">${displayValue(student.FullName)}</a></td>`;
+				tr += `<td>${displayValue(student.Status)}</td>`;
+				tr += `<td>${displayValue(student.YearInNCSF)}</td>`;
+				tr += '<td class="RowAction Delete">delete</td>';
+				tr += '</tr>';
+				$("#SchoolStudents tbody").append(tr);
+			})
+			$("#SchoolStudents tfoot").empty();
+		} else {
+			var tr = '<tr>';
+			tr += '<td colspan="3">No Data</td>';
+			tr += '</tr>';
+			$("#SchoolStudents tfoot").html(tr);
+		}
+	}
+</script>

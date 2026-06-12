@@ -1,0 +1,53 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "EmailsSent";
+	var mgrEmailsSent = new NCSF.Portal.BusinessLayer.Communication.EmailSentManager();
+	var mgrMembers = new NCSF.Portal.BusinessLayer.Membership.MemberManager();
+}
+<h1>Emails Sent</h1>
+<div class="ButtonsPanel">
+	<div class="Button BtnActive" onclick="sendOneTimeBonusEmail()">One Time Bonus</div>
+	<div style="display: inline-block;">
+		<div id="ResultSuccess" style="color: #009000; display: none; margin: 0 10px 0 4px;"></div>
+	</div>
+	<div style="display: inline-block;">
+		<div id="ResultError" style="color: #cc0000; display: none; margin: 0 10px 0 4px;"></div>
+	</div>
+	<div style="display: inline-block;">
+		<div id="Wait" style="display: none;"><img src="/Content/Icons/ajax-loader.gif"/></div>
+	</div>
+</div>
+<div class="Data" style="margin-bottom: 40px;">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter">
+		<thead>
+		<tr>
+			<th>To</th>
+			<th>Subject</th>
+			<th>Sent</th>
+			<th>Sent On</th>
+			<th>Member</th>
+			<th>Error</th>
+			<th>Receipt</th>
+		</tr>
+		</thead>
+		<tbody>
+		@foreach (var email in mgrEmailsSent.GetEmailSentList())
+		{
+			var member = mgrMembers.GetMember(email.Soid);
+			<tr id="tr-@email.Soid">
+				<td>@email.To</td>
+				<td>@email.Subject</td>
+				<td>@(email.Sent ? "Y" : "N")</td>
+				<td>@string.Format("{0:MM/dd/yyyy HH:mm:ss}", email.SentOn)</td>
+				<td>@member.NameFull</td>
+				<td>@email.Error</td>
+				<td>@email.Receipt</td>
+			</tr>
+			<tr>
+				<td colspan="7">@Html.Raw(email.Body)</td>
+			</tr>
+		}
+		</tbody>
+	</table>
+</div>
+<script type="text/javascript" src="/Scripts/ncsf.adminEmailsSent.js"></script>

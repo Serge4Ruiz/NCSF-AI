@@ -1,0 +1,91 @@
+﻿<div>
+	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="Banquets">
+		<thead>
+			<tr>
+				<th>Banquet Name</th>
+				<th>Banquet Date</th>
+				<th>Year in College</th>
+				<th>RSVP Timestamp</th>
+				<th>RSVP</th>
+				<th>Attending</th>
+				<th>Meal Choice</th>
+				<th>Driver</th>
+				<th>Present</th>
+				<th>Comment</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData">
+				<td colspan="10">No Data</td>
+			</tr>
+			<tr class="Hourglass">
+				<td colspan="10">
+					<i class="fa-eye-slash fa-spinner fa-spin"></i> loading...
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '#Banquets .Edit', e => editBanquet(e.target));
+		$(document).on('click', '#Banquets .View', e => refreshBanquet(e.target));
+		$(document).on('click', '#Banquets .Delete', e => deleteBanquet(e.target));
+	})
+
+	const bindBanquets = () => {
+		$('#Banquets tbody').empty();
+		$('#Banquets .NoData').hide();
+		$('#Banquets .Hourglass').show();
+		if (member.Banquets && member.Banquets.length > 0) {
+			member.Banquets.forEach(banquet => {
+				var tr = `<tr id="tr-${banquet.Soid}">`;
+				tr += `<td>${banquet.BanquetName}</td>`;
+				const banquetDate = moment(banquet.BanquetDateTime);
+				if (banquetDate.year() > 2000)
+					tr += `<td>${banquetDate.format('MM/DD/YYYY')}</td>`;
+				else
+					tr += '<td></td>';
+				tr += `<td>${banquet.YearInCollege ?? ''}</td>`;
+				tr += `<td>${banquet.RSVPTimestamp ?? ''}</td>`;
+				tr += `<td align="center">${(banquet.RSVP ? icnCheckTrue : icnCheckFalse) }</td>`;
+				tr += `<td align="center">${(banquet.Attending ? icnCheckTrue : icnCheckFalse)}</td>`;
+				tr += `<td>${banquet.MealChoice ?? ''}</td>`;
+				tr += `<td align="center">${(banquet.IsDriver ? icnCheckTrue : icnCheckFalse)}</td>`;
+				tr += `<td align="center">${(banquet.Present ? icnCheckTrue : icnCheckFalse) }</td>`;
+				tr += `<td>${banquet.Comment ?? ''}</td>`;
+				tr += `<td class="RowAction Edit">edit</td>`;
+				tr += `<td class="RowAction View">refresh</td>`;
+				tr += `<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#Banquets tbody").append(tr);
+			})
+		} else {
+			$('#Banquets .NoData').show();
+		}
+		$('#Banquets .Hourglass').hide();
+	}
+
+	const refreshBanquet = (e) => {
+		if (confirm("Are you sure that you want to refresh this banquet for the Member?")) {
+			const memberSoid = member.Soid;
+			const banquetSoid = $(e).closest('tr').prop('id').replace('tr-', '');
+			const url = `/api/Membership/Member/${memberSoid}/Banquet/${banquetSoid}`;
+			axiosHelper
+				.patch(url)
+				.then(() => {
+					bindMember();
+				})
+				.catch(error => {
+					handleError(error);
+				});
+		}
+	}
+
+	const deleteBanquet = (e) => {
+		if (confirm("Are you sure that you want to delete this document from the Member?")) {
+			var key = $(e).closest('tr').prop('id');
+		}
+	}
+</script>

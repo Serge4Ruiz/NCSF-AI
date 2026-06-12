@@ -1,0 +1,253 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Documents";
+}
+<h1>Documents</h1>
+<div>
+	<div><span id="CountDocumentTypes">...</span> Document Types</div>
+	<table id="DocumentTypeList" class="Data Highlight TableSorter">
+		<thead>
+			<tr>
+				<th>Soid</th>
+				<th>Category</th>
+				<th>Document Name</th>
+				<th>Description</th>
+				<th>For Student</th>
+				<th>For Advisor</th>
+				<th>For Trustee</th>
+				<th>For Graduates</th>
+				<th>Batches</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData" style="display: none;">
+				<td colspan="9">No Data</td>
+			</tr>
+			<tr class="Hourglass">
+				<td colspan="9">
+					<i class="fas fa-spinner fa-spin"></i>
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div>
+	<h5 style="border-bottom: none; margin-top: 10px;">Batches</h5>
+	<div><span id="CountBatches">...</span> Batches</div>
+	<table id="BatchList" class="Data Highlight TableSorter">
+		<thead>
+			<tr>
+				<th>Soid</th>
+				<th>Year</th>
+				<th>Batch Name</th>
+				<th>Scheduled On</th>
+				<th>Handled On</th>
+				<th>Notes</th>
+				<th>Documents</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData">
+				<td colspan="7">No Data</td>
+			</tr>
+			<tr class="Hourglass" style="display: none;">
+				<td colspan="7">
+					<i class="fas fa-spinner fa-spin"></i>
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div>
+	<h6 style="margin-top: 10px;">Documents</h6>
+	<div><span id="CountDocuments">...</span> Documents</div>
+	<table id="DocumentList" class="Data Highlight TableSorter">
+		<thead>
+			<tr>
+				<th>Soid</th>
+				<th>Member</th>
+				<th>Year</th>
+				<th>Year In College</th>
+				<th>Advisor</th>
+				<th>Document Name</th>
+				<th>Mailed On</th>
+				<th>Emailed On</th>
+				<th>Content</th>
+				<th>Email Sent</th>
+				<th>Viewed On</th>
+				<th>Completed On</th>
+				<th>Replied On</th>
+				<th>Due On</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData">
+				<td colspan="14">No Data</td>
+			</tr>
+			<tr class="Hourglass" style="display: none;">
+				<td colspan="14">
+					<i class="fas fa-spinner fa-spin"></i>
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<script type="text/javascript">
+	let documentTypeSoid = '';
+	let batchSoid = '';
+
+	$(document).ready(function () {
+		bindDocumentTypes();
+		$(document).on('click', '#DocumentTypeList .View', e => bindBatchList(e.target));
+		$(document).on('click', '#BatchList .View', e => bindBatchDocumentList(e.target));
+		$(document).on('click', '#DocumentList .Delete', e => deleteDocument(e.target));
+		$(document).on('click', 'span.Soid', e => navigator.clipboard.writeText($(e.target).attr('soid')));
+		$(document).on('click', 'td.Soid', e => navigator.clipboard.writeText($(e.target).attr('soid')));
+	})
+
+	const bindDocumentTypes = () => {
+		$('#DocumentTypeList tbody').empty();
+		$('#DocumentTypeList .NoData').hide();
+		$('#DocumentTypeList .Hourglass').show();
+		$('#BatchList tbody').empty();
+		$('#BatchList .NoData').show();
+		$('#BatchList .Hourglass').hide();
+		$('#DocumentList tbody').empty();
+		$('#DocumentList .NoData').show();
+		$('#DocumentList .Hourglass').hide();
+		const url = '/api/Communication/DocumentTypesList';
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const list = result.data;
+				if (list && list.length > 0) {
+					list.forEach(item => {
+						let tr = `<tr soid="${item.Soid}">`;
+						tr += `<td class="Soid" soid="${item.Soid}">${item.Soid.substr(20)}</td>`;
+						tr += `<td>${item.Category ?? ''}</td>`;
+						tr += `<td>${item.DocumentName}</td>`;
+						tr += `<td>${item.Description}</td>`;
+						tr += `<td align="center">${(item.ForStudent ? icnCheckTrue : icnCheckFalse)}</td>`;
+						tr += `<td align="center">${(item.ForAdvisor ? icnCheckTrue : icnCheckFalse)}</td>`;
+						tr += `<td align="center">${(item.ForTrustee ? icnCheckTrue : icnCheckFalse)}</td>`;
+						tr += `<td align="center">${(item.ForGraduates ? icnCheckTrue : icnCheckFalse)}</td>`;
+						tr += `<td align="center">${item.BatchesCount}</td>`;
+						tr += '<td class="RowAction View">view</td>';
+						tr += '</tr>';
+						$('#DocumentTypeList tbody').append(tr);
+					})
+				} else {
+					$('#DocumentTypeList .NoData').show();
+				}
+				$('#DocumentTypeList .Hourglass').hide();
+				$('#CountDocumentTypes').text($('#DocumentTypeList tbody tr').length);
+			})
+	}
+
+	const bindBatchList = (e) => {
+		$('#BatchList tbody').empty();
+		$('#BatchList .NoData').hide();
+		$('#BatchList .Hourglass').show();
+		$('#DocumentList tbody').empty();
+		$('#DocumentList .NoData').show();
+		$('#DocumentList .Hourglass').hide();
+		$('#DocumentTypeList tbody tr').removeClass('Selected');
+		documentTypeSoid = $(e).closest('tr').attr('soid');
+		$(`[soid="${documentTypeSoid}"]`).addClass('Selected');
+		const url = `/api/Communication/DocumentType/${documentTypeSoid}/BatchList`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const list = result.data;
+				if (list && list.length > 0) {
+					list.forEach(item => {
+						let tr = `<tr soid="${item.Soid}">`;
+						tr += `<td class="Soid" soid="${item.Soid}">${item.Soid.substr(20)}</td>`;
+						tr += `<td>${item.Year}</td>`;
+						tr += `<td>${item.BatchName}</td>`;
+						const scheduledOn = moment(item.ScheduledOn);
+						if (scheduledOn.year() > 2000)
+							tr += `<td>${scheduledOn.format("MM/DD/YYYY HH:mm")}</td>`;
+						else
+							tr += '<td></td>';
+						tr += `<td>${moment(item.HandledOn).format("MM/DD/YYYY HH:mm")}</td>`;
+						tr += `<td>${item.Notes ?? ''}</td>`;
+						tr += `<td align="right">${item.DocumentsCount}</td>`;
+						tr += '<td class="RowAction View">view</td>';
+						tr += '</tr>';
+						$('#BatchList tbody').append(tr);
+					})
+				} else {
+					$('#BatchList .NoData').show();
+				}
+				$('#BatchList .Hourglass').hide();
+				$('#CountBatches').text($('#BatchList tbody tr').length);
+			})
+	}
+
+	const bindBatchDocumentList = (e) => {
+		$('#DocumentList tbody').empty();
+		$('#DocumentList .NoData').hide();
+		$('#DocumentList .Hourglass').show();
+		$('#BatchList tbody tr').removeClass('Selected');
+		batchSoid = $(e).closest('tr').attr('soid');
+		$(`[soid="${batchSoid}"]`).addClass('Selected');
+		const url = `/api/Communication/DocumentType/${documentTypeSoid}/Batch/${batchSoid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const list = result.data;
+				if (list && list.length > 0) {
+					list.forEach(item => {
+						let tr = `<tr soid="${item.Soid}">`;
+						tr += `<td class="Soid" soid="${item.Soid}">${item.Soid.substr(20)}</td>`;
+						tr += `<td title="${item.MemberSoid}">${item.MemberName}</td>`;
+						tr += `<td>${item.Year}</td>`;
+						tr += `<td>${item.YearInCollege ?? ''}</td>`;
+						tr += `<td title="${item.AdvisorSoid}">${item.AdvisorName ?? ''}</td>`;
+						tr += `<td>${item.DocumentName}</td>`;
+						tr += `<td>${(item.MailedOn ?? '')}</td>`;
+						tr += `<td>${(item.EmailedOn ?? '')}</td>`;
+						tr += `<td>${(item.Content ?? '')}</td>`;
+						tr += `<td>${(item.EmailSentSoid ?? '')}</td>`;
+						tr += `<td>${(item.ViewedOn ?? '')}</td>`;
+						tr += `<td>${(item.CompletedOn ?? '')}</td>`;
+						tr += `<td>${(item.RepliedOn ?? '')}</td>`;
+						const dueOn = moment(item.DueOn);
+						if (dueOn.year() > 2000)
+							tr += `<td>${dueOn.format('MM/DD/YYYY HH:mm')}</td>`;
+						else
+							tr += '<td></td>';
+						tr += '<td class="RowAction View">view</td>';
+						tr += '<td class="RowAction Delete">delete</td>';
+						tr += '</tr>';
+						$('#DocumentList tbody').append(tr);
+					})
+				} else {
+					$('#DocumentList .NoData').show();
+				}
+				$('#DocumentList .Hourglass').hide();
+				$('#CountDocuments').text($('#DocumentList tbody tr').length);
+			})
+	}
+
+	const deleteDocument = (e) => {
+		if (confirm('Are you sure that you want to delete this document?')) {
+			const documentSoid = $(e).closest('tr').attr('soid');
+			const url = `/api/Communication/DocumentType/${documentTypeSoid}/Batch/${batchSoid}/Document/${documentSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					$(e).closest('tr').remove();
+					$('#CountDocuments').text($('#DocumentList tbody tr').length);
+				})
+		}
+	}
+</script>
+<style>
+	.Soid { font-family: monospace; background-color: #f0f0f0; border: 1px solid #c0c0c0; padding: 0 2px; margin-right: 5px; cursor: copy; }
+	table.Data td { white-space: nowrap; }
+</style>

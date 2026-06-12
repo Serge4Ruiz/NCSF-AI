@@ -1,0 +1,15 @@
+﻿<div class="ListContainer" id="ListTranscripts" objectName="Transcript"></div>
+<script type="text/javascript">
+	const structureTranscript = {
+		title: 'Transcript',
+		fields: [
+			{ id: 'GPA', required: true, type: 'number', format: 'formatDDecimal', decimals: 4 },
+			{ id: 'University', required: true, type: 'text' },
+			{ id: 'PeriodStart', label: 'Period Start', required: true, type: 'date', format: 'MM/DD/YYYY' },
+			{ id: 'PeriodEnd', label: 'Period End', required: true, type: 'date', format: 'MM/DD/YYYY' },
+			{ id: 'ReportedOn', label: 'Reported On', required: true, type: 'date', format: 'MM/DD/YYYY' }
+		],
+		code: 'Transcript',
+		userField: 'Transcripts'
+	}
+</script>

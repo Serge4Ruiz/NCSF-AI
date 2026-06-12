@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<AssemblyName>NCSF.Portal.BusinessLayer.Communication</AssemblyName>
+		<RootNamespace>NCSF.Portal.BusinessLayer.Communication</RootNamespace>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Data\NCSF.Portal.CommonLayer.Data.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Analytics\NCSF.Portal.ServiceLayer.Analytics.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Admin\NCSF.Portal.ServiceLayer.Admin.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Membership\NCSF.Portal.ServiceLayer.Membership.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Banquets\NCSF.Portal.ServiceLayer.Banquets.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Communication\NCSF.Portal.ServiceLayer.Communication.csproj" />
+		<ProjectReference Include="..\..\Service Layer\NominationProcess\NCSF.Portal.ServiceLayer.NominationProcess.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Nomination\NCSF.Portal.ServiceLayer.Nomination.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Exporters\NCSF.Portal.ServiceLayer.Exporters.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Importers\NCSF.Portal.ServiceLayer.Importers.csproj" />
+		<ProjectReference Include="..\..\Service Layer\MailClient\NCSF.Portal.ServiceLayer.MailClient.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Serialization\NCSF.Portal.ServiceLayer.Serialization.csproj" />
+	</ItemGroup>
+</Project>

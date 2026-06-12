@@ -1,0 +1,114 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Probations";
+}
+<h1>Probations</h1>
+<div>
+	<div>
+		<div><span id="RecordCount">...</span> records found</div>
+		<input type="checkbox" id="ShowAll"/><label>Show all</label>
+	</div>
+	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="List">
+		<thead>
+			<tr>
+				<th>Student</th>
+				<th>Start Date</th>
+				<th>End Date</th>
+				<th>Reason</th>
+				<th>Comments</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="5">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+	<div class="NoData" style="display: none;" id="Empty">No one is on probation at this time.</div>
+</div>
+<script type="text/javascript">
+	var i = 0;
+	var h = 0
+	var members;
+	var probations;
+	$(document).ready(() => {
+		$("#NavMembersProbations").addClass("Selected");
+		$(document).on("change", "#ShowAll", e => {
+			if ($(e.target).is(":checked")) {
+				$(".Hidden").show()
+				$("#RecordCount").text(i+h)
+			}
+			else {
+				$(".Hidden").hide()
+				$("#RecordCount").text(i)
+			}
+		})
+		bind();
+	})
+
+	const bind = () => {
+		var filter = {};
+		const url = "/api/Membership/Members/SearchSummary";
+		axiosHelper
+			.post(url, filter)
+			.then(result => {
+				members = result.data;
+				const url = `/api/Membership/Members/GetProbations`;
+				axiosHelper
+					.get(url)
+					.then(result => {
+						probations = result.data;
+						if (probations.length > 0) {
+							var trs;
+							$.each(probations, (index, probation) => {
+								var color = getColor(probation.StartedOn);
+								var member = members.find(m => m.Soid == probation.StudentSoid);
+								if (typeof member === "undefined")
+									return;
+								if (probation.FinishedOn !== null)
+									i++
+								else
+									h++
+								trs += `<tr class="${(probation.FinishedOn === null ? "Hidden" : "")} ${color}" id="${probation.Soid}">`;
+								trs += `<td><a href="/Member/Member/${member.Soid}">${member.NameFull}</a></td>`;
+								trs += `<td>${moment(probation.StartedOn).format("MM/DD/YYYY")}</td>`;
+								trs += `<td>${moment(probation.FinishedOn).format("MM/DD/YYYY")}</td>`;
+								trs += `<td>${displayValue(probation.Reason)}</td>`;
+								trs += `<td>${displayValue(probation.Comments)}</td>`;
+								trs += `</tr>`;
+							})
+							$("#List tbody").append(trs);
+							$("#List").tablesorter();
+						} else {
+							$("#Empty").show()
+							$("#List").hide()
+						}
+						$("#RecordCount").text(i)
+					}).finally(() => { $("#List tfoot").hide() })
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const getColor = (startedOn) => {
+		const currentDate = moment();
+		const diffMonths = currentDate.diff(moment(startedOn), 'months');
+
+		if (diffMonths >= 23 && diffMonths < 24) {
+			return "Red";
+		} else if (diffMonths >= 22 && diffMonths < 23) {
+			return "Orange";
+		} else if (diffMonths >= 21 && diffMonths < 22) {
+			return "Yellow";
+		}
+		return "";
+	};
+</script>
+<style>
+	tr.Hidden { display: none }
+	tr.Red td { background-color: #fa4374 }
+	tr.Orange td { background-color: #fa9f43 }
+	tr.Yellow td { background-color: #faee43 }
+</style>

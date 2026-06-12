@@ -1,0 +1,199 @@
+﻿<div class="Button BtnActive" onclick="addDependent()">Add Dependent</div>
+<div class="Form">
+	<table class="Data Highlight TableSorter" id="Dependents">
+		<thead>
+			<tr>
+				<th>Full Name</th>
+				<th>Relationship</th>
+				<th>Birth Year</th>
+				<th>Parent #1 Degree</th>
+				<th>Parent #2 Degree</th>
+				<th>Comment</th>
+			</tr>
+		</thead>
+		<tbody class="Dependents"></tbody>
+		<tfoot>
+			<tr class="Hourglass">
+				<td colspan="6"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td>
+			</tr>
+			<tr class="NoData">
+				<td colspan="6">No Dependent</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '#Dependents .View', e => { buildEditDependentPanel(e.target) })
+		$(document).on('click', '#Dependents .Close', e => { closeEditPanel(e.target) })
+		$(document).on('click', '#Dependents .Delete', e => { deleteDependent(e.target) })
+		$(document).on('blur', '#Dependents input', e => { editDependentField(e.target); })
+		$(document).on('change', '.DependentForm .Percentage', e => { adjustPercentage(e.target); })
+		$(document).on('change', '#Dependents select', e => { editDependentField(e.target); })
+	})
+
+	const bindApplicationDependents = () => {
+		$("#Dependents tbody").empty();
+		$("#Dependents tfoot .NoData").hide();
+		$("#Dependents tfoot .Hourglass").show();
+		if (application.ApplicationDependents.length > 0) {
+			$.each(application.ApplicationDependents, (index, dependent) => {
+				var tr = `<tr id="tr-${dependent.Soid}">`;
+				tr += `<td>${dependent.FullName ?? ''}</td>`;
+				tr += `<td>${dependent.Relationship ?? ''}</td>`;
+				tr += `<td align="right">${dependent.BirthYear}</td>`;
+				tr += `<td align="right">${dependent.FatherDegree}%</td>`;
+				tr += `<td align="right">${dependent.MotherDegree}%</td>`;
+				tr += `<td>${displayValue(dependent.Comment ?? '')}</td>`;
+				tr += `<td class="ActionLink View">edit</td>`;
+				tr += `<td class="ActionLink Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#Dependents tbody").append(tr);
+			});
+			$("#Dependents tfoot .NoData").hide();
+		} else {
+			$("#Dependents tfoot .NoData").show();
+		}
+		$("#Dependents tfoot .Hourglass").hide();
+	}
+
+	const addDependent = () => {
+		const url = `api/Nomination/Application/${application.Soid}/AddDependent`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				var tr = `<tr id="tr-${result.data.Soid}">`;
+				tr += `<td class="FullName"></td>`;
+				tr += `<td class="Relationship"></td>`;
+				tr += `<td class="BirthYear" align="right">${moment().year() - 17}</td>`;
+				tr += `<td class="FatherDegree" align="right">50%</td>`;
+				tr += `<td class="MotherDegree" align="right">50%</td>`;
+				tr += `<td class="Comment"></td>`;
+				tr += `<td class="View">edit</td>`;
+				tr += `<td class="Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#Dependents tbody.Dependents").append(tr);
+				debugger
+				application.ApplicationDependents.push(result.data);
+				$(`#tr-${result.data.Soid}`).find(".View").click();
+			})
+	}
+
+	const buildEditDependentPanel = (e) => {
+		$(e).text("close").toggleClass("View Close");
+		var dependentSoid = $(e).closest("tr").attr("id").replace("tr-", "");
+		var dependent = application.ApplicationDependents.find(d => d.Soid == dependentSoid);
+		if (!dependent)
+			return;
+		const manifest = {
+			id: `Form-${dependentSoid}`,
+			class: 'DependentForm',
+			editable: true,
+			fields: [
+				{
+					id: 'FullName',
+					label: 'Full Name',
+					value: dependent.FullName
+				},
+				{
+					id: 'Relationship',
+					label: 'Relationship',
+					value: dependent.Relationship
+				},
+				{
+					id: 'BirthYear',
+					label: 'Birth Year',
+					inputType: 'number',
+					value: dependent.BirthYear
+				},
+				{
+					id: 'FatherDegree',
+					label: 'Parent #1 Degree (%)',
+					class: 'Percentage',
+					inputType: 'number',
+					value: dependent.FatherDegree
+				},
+				{
+					id: 'MotherDegree',
+					label: 'Parent #2 Degree (%)',
+					class: 'Percentage',
+					inputType: 'number',
+					value: dependent.MotherDegree
+				},
+				{
+					id: 'Comment',
+					label: 'Comment',
+					value: dependent.Comment
+				},
+			]
+		};
+		var tr = `<tr id="trD-${dependentSoid}">`;
+		tr += '<td colspan="6">';
+		tr += buildForm(manifest);
+		tr += '</td>';
+		tr += '</tr>';
+		$(e).closest("tr").after(tr);
+	}
+
+	const adjustPercentage = (e) => {
+		let fatherDegree = 0;
+		let motherDegree = 0;
+		let pct = parseInt($(e).val());
+		if (pct > 100)
+			pct = 100;
+		if ($(e).attr('name') === 'FatherDegree') {
+			fatherDegree = pct;
+			motherDegree = 100 - pct;
+		} else {
+			fatherDegree = 100 - pct;
+			motherDegree = pct;
+		}
+		$(e).closest('.DependentForm').find('input[name="FatherDegree"]').val(fatherDegree);
+		$(e).closest('.DependentForm').find('input[name="MotherDegree"]').val(motherDegree);
+	}
+
+	const editDependentField = (e) => {
+		var dependentSoid = $(e).closest('table.DependentForm').attr('id').split('-')[1];
+		var data = {};
+		data.FieldName = $(e).attr('name');
+		data.Data = $(e).val();
+		const url = `/api/Nomination/${application.Soid}/Applications/${dependentSoid}/UpdateApplicationDependent`;
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+				const dependent = result.data;
+				let tr = `<td>${dependent.FullName ?? ''}</td>`;
+				tr += `<td>${dependent.Relationship ?? ''}</td>`;
+				tr += `<td align="right">${dependent.BirthYear}</td>`;
+				tr += `<td align="right">${dependent.FatherDegree}%</td>`;
+				tr += `<td align="right">${dependent.MotherDegree}%</td>`;
+				tr += `<td>${displayValue(dependent.Comment ?? '')}</td>`;
+				tr += `<td class="ActionLink Close">close</td>`;
+				tr += `<td class="ActionLink Delete">delete</td>`;
+				$(`#tr-${dependentSoid}`).html(tr);
+				displayOutcome(e);
+				//refresh();
+			})
+	}
+
+	const closeEditPanel = (e) => {
+		$(e).text('edit').toggleClass('View Close');
+		var dependentSoid = $(e).closest('tr').attr('id').split('-')[1];
+		$(`#trD-${dependentSoid}`).remove();
+	}
+
+	const deleteDependent = (e) => {
+		if (confirm('You are about to delete a Dependent, do you wish to proceed?')) {
+			var dependentSoid = $(e).closest("tr").attr("id").replace("tr-", "");
+			const url = `api/Nomination/Application/${application.Soid}/DeleteDependent/${dependentSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					$(`#tr-${dependentSoid}`).remove();
+				})
+		}
+	}
+</script>
+<style>
+	.DependentForm input[type="number"] { width: 80px; }
+</style>

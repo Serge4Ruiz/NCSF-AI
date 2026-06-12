@@ -1,0 +1,162 @@
+﻿<table class="Form">
+	<tr>
+		<td class="Label">Parameters</td>
+		<td class="NoInfo" title=""></td>
+		<td class="Input">
+			<input type="text" id="Name" style="width: 400px;" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Order</td>
+		<td class="NoInfo" title=""></td>
+		<td class="Input">
+			<input type="text" id="Order" class="Num" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Input type</td>
+		<td class="Info" title=""></td>
+		<td class="Input">
+			<select id="InputType">
+				<option value="textbox">text box</option>
+				<option value="dropdown">drop down</option>
+				<option value="textarea">text area</option>
+				<option value="checkbox">check box</option>
+				<option value="radiobutton">radio buttons</option>
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Parameters</td>
+		<td class="Info" title="Style or list (comma searated, no space)"></td>
+		<td class="Input">
+			<input type="text" id="Parameters" style="width: 400px;" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Conditional on</td>
+		<td class="Info" title="The 'order' of the field on which this field depends"></td>
+		<td class="Input">
+			<input type="text" id="ConditionalOn" class="Num" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Size</td>
+		<td class="Info" title="To limit the size of a string"></td>
+		<td class="Input">
+			<input type="text" id="Size" class="Num" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Width</td>
+		<td class="Info" title="The width of the widget"></td>
+		<td class="Input">
+			<input type="text" id="Width" class="Num" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Mandatory</td>
+		<td class="Info" title="The student has to fill the info"></td>
+		<td class="Input">
+			<input type="checkbox" id="Mandatory" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Label</td>
+		<td class="Info" title="The label on the left of the field"></td>
+		<td class="Input">
+			<input type="text" id="Label" style="width: 400px;" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Visible</td>
+		<td class="Info" title="Visible to the student"></td>
+		<td class="Input">
+			<input type="checkbox" id="Visible" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Category 1</td>
+		<td class="Info" title="First level category"></td>
+		<td class="Input">
+			<input type="text" id="Category1" style="width: 400px;" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Category 2</td>
+		<td class="Info" title="Second level category"></td>
+		<td class="Input">
+			<input type="text" id="Category2" style="width: 400px;" />
+		</td>
+	</tr>
+	<tr>
+		<td class="Label">Validation</td>
+		<td class="Info" title="Validation on data entry"></td>
+		<td class="Input">
+			<select id="Validation">
+				<option value="">any</option>
+				<option value="Alpha">letters only</option>
+				<option value="AlphaNumerical">letters and numbers only</option>
+				<option value="Num">numbers only</option>
+				<option value="Date">date</option>
+				<option value="DateManual">manual date</option>
+				<option value="Email">email</option>
+				<option value="Phone">phone number</option>
+				<option value="Zip">zip code</option>
+				<option value="Length">combined length</option>
+			</select>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Student Info</td>
+		<td class="Info2" title="This is the information about what to put in the field"><div></div></td>
+		<td>
+			<textarea id="StudentInfo" style="width: 400px; height: 50px;"></textarea>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Instruction</td>
+		<td class="Info2" title="This is additional information, like examples"><div></div></td>
+		<td>
+			<textarea id="Instructions" style="width: 400px; height: 50px;"></textarea>
+		</td>
+	</tr>
+</table>
+<script type="text/javascript">
+	const url = "/api/Nomination/...";
+
+	const bind = () => {
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var applicationField = result.data;
+				// examples
+				// input type="text" : use id in $("#id"), use value in .val(applicationField.value)
+				// <input type="text" id="Name" value="@Model.Name" style="width: 400px;" />
+				$("#Name").val(applicationField.Name);
+				// select : use id in $("#id"), use Model.Name in .val(applicationField.Name)
+				// <select id="InputType"><option value="textbox" @(Model.InputType == "textbox" ? "selected" : "")>text box</option>
+				$("#InputType").val(applicationField.InputType);
+				// input type="checkbox" : use id in $("#id"), use Model.Name in applicationField.Name
+				// <input type="checkbox" id="Mandatory" @(Model.Mandatory ? "checked" : "") />
+				$("#Mandatory").prop('checked', applicationField.Mandatory);
+				//$("#").val(applicationField.);
+				//$("#").prop('checked', applicationField.);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+		// <input type="text" id="Order" value="@Model.Order" class="Num" />
+		// <input type="text" id="Parameters" value="@Model.Parameters" style="width: 400px;" />
+		// <input type="text" id="ConditionalOn" value="@Model.ConditionalOn" class="Num" />
+		// <input type="text" id="Size" value="@Model.Size" class="Num" />
+		// <input type="text" id="Width" value="@Model.Width" class="Num" />
+		// <input type="text" id="Label" value="@Model.Label" style="width: 400px;" />
+		// <input type="checkbox" id="Visible" @(Model.Visible ? "checked" : "") />
+		// <input type="text" id="Category1" value="@Model.Category1" style="width: 400px;" />
+		// <input type="text" id="Category2" value="@Model.Category2" style="width: 400px;" />
+		// <select id="Validation"><option value="Alpha" @(Model.Validation == "Alpha" ? "selected" : "")>letters only</option>
+		// <textarea id="StudentInfo" style="width: 400px; height: 50px;">@Model.StudentInfo</textarea>
+		// <textarea id="Instructions" style="width: 400px; height: 50px;">@Model.Instructions</textarea>
+	}
+</script>

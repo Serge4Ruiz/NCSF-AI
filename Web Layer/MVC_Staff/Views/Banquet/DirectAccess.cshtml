@@ -1,0 +1,21 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutCredentials.cshtml";
+}
+<script type="text/javascript">
+	const querystring = window.location.search;
+	const token = querystring.split('&')[0].substr(3);
+	const url = `/api/Member/Access/${token}`;
+	axiosHelper
+		.get(url)
+		.then(result => {
+			const user = result.data;
+			sessionStorage.UserSoid = user.Soid;
+			sessionStorage.ScreenName = user.ScreenName;
+			sessionStorage.Role = user.Role;
+			sessionStorage.Token = user.Token;
+			window.location = '/Membership';
+		})
+		.catch(error => {
+			$('#ErrorMessage').text('Invalid Credentials');
+		});
+</script>

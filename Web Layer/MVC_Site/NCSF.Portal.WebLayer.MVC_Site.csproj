@@ -1,0 +1,63 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>NCSF.Portal.WebLayer.MVC_Site</AssemblyName>
+		<RootNamespace>NCSF.Portal.WebLayer.MVC_Site</RootNamespace>
+		<IsTransformWebConfigDisabled>false</IsTransformWebConfigDisabled>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>e6bc1e34-58a6-498b-a0f7-5e86cb73bb86</UserSecretsId>
+		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+		<DockerfileContext>..\..</DockerfileContext>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="Publish\**" />
+		<Compile Remove="Views\Help\**" />
+		<Content Remove="Publish\**" />
+		<Content Remove="Views\Help\**" />
+		<EmbeddedResource Remove="Publish\**" />
+		<EmbeddedResource Remove="Views\Help\**" />
+		<None Remove="Publish\**" />
+		<None Remove="Views\Help\**" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Remove="Controllers\AjaxController.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Remove="Views\Home\AccessDenied.cshtml" />
+		<Content Remove="Views\Membership\Controls\BanquetRSVP.cshtml" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.17.0" />
+		<PackageReference Include="RestSharp" Version="106.12.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="6.0.1" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Data\NCSF.Portal.CommonLayer.Data.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<Folder Include="wwwroot\Content\Pictures\Deleted\" />
+		<Folder Include="wwwroot\Content\Pictures\Orphans\" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Views\Help\Index.cshtml" />
+		<None Include="Views\Membership\Controls\BanquetRSVP.cshtml" />
+		<None Include="Views\Membership\Controls\MemberAddresses.cshtml" />
+		<None Include="Views\Membership\Controls\MemberChecks.cshtml" />
+		<None Include="Views\Membership\Controls\MemberDocuments.cshtml" />
+		<None Include="Views\Membership\Controls\MemberEdit.cshtml" />
+		<None Include="Views\Membership\Controls\MemberEmailAddresses.cshtml" />
+		<None Include="Views\Membership\Controls\MemberInfoNew.cshtml" />
+		<None Include="Views\Membership\Controls\MemberInfo.cshtml" />
+		<None Include="Views\Membership\Controls\MemberLeaves.cshtml" />
+		<None Include="Views\Membership\Controls\MemberPhoneNumbers.cshtml" />
+		<None Include="Views\Membership\Controls\MemberPictures.cshtml" />
+		<None Include="Views\Membership\Controls\MemberProbations.cshtml" />
+		<None Include="Views\Membership\Controls\MemberStudents.cshtml" />
+		<None Include="Views\Membership\Controls\MemberTranscripts.cshtml" />
+		<None Include="Views\Membership\Controls\StudentInfo.cshtml" />
+		<None Include="Views\Membership\BanquetRSVP.cshtml" />
+		<None Include="Views\Membership\Index.cshtml" />
+	</ItemGroup>
+</Project>

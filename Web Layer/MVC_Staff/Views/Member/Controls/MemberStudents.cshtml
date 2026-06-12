@@ -1,0 +1,34 @@
+﻿<table border="0" cellpadding="0" cellspacing="0" class="Data" id="MemberStudents">
+	<tr>
+		<th>Name</th>
+		<th>Phone Number</th>
+		<th>Email Address</th>
+		<th>Year in College</th>
+	</tr>
+
+</table>
+<div class="ButtonsPanel">
+	<button type="button" class="Button BtnActive" onclick="refreshStudents()">Refresh Students</button>
+</div>
+<script type="text/javascript">
+	const bindStudents = () => {
+		$('#MemberStudents tbody').empty();
+		if (member.Students && member.Students.length > 0) {
+			$.each(member.Students, (index, student) => {
+				var tr = `<tr soid="${student.Soid}">`;
+				tr += `<td><a href="/Member/Member/${student.MemberSoid}">${student.MemberName}</a></td>`;
+				tr += `<td>${student.PhoneNumber}</td>`;
+				tr += `<td>${student.EmailAddress}</td>`;
+				tr += `<td>${student.YearInCollege ?? ''}</td>`;
+				tr += '<td class="RowAction View">view</td>';
+				tr += '</tr>';
+				$("#MemberStudents tbody").append(tr);
+			})
+		} else {
+			var tr = `<tr>`;
+			tr += `	<td colspan="8" class="NoData">No Data</td>`;
+			tr += `</tr>`;
+			$("#MemberStudents tbody").append(tr);
+		}
+	}
+</script>

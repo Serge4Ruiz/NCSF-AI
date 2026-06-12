@@ -1,0 +1,113 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Leaves";
+}
+<h1>Leaves</h1>
+<div>
+	<div>
+		<div><span id="RecordCount">...</span> records found</div>
+		<input type="checkbox" id="ShowAll" /><label>Show all</label>
+	</div>	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="List">
+		<thead>
+			<tr>
+				<th>Student</th>
+				<th>Start Date</th>
+				<th>End Date</th>
+				<th>Reason</th>
+				<th>Comments</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="5">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+	<div class="NoData" style="display: none;" id="Empty">No one is on probation at this time.</div>
+</div>
+@*<script src="../../Scripts/ncsf.memberProbations.js" type="text/javascript"></script>*@
+<script type="text/javascript">
+	var i = 0;
+	var h = 0;
+	var members;
+	var leaves;
+	$(document).ready(() => {
+		$(document).on("change", "#ShowAll", e => {
+			if ($(e.target).is(":checked")) {
+				$(".Hidden").show()
+				$("#RecordCount").text(i + h)
+			}
+			else {
+				$(".Hidden").hide()
+				$("#RecordCount").text(i)
+			}
+		})
+		$("#NavMembersLeaves").addClass("Selected")
+		bind();
+	})
+
+	const bind = () => {
+		var filter = {};
+		const url = "/api/Membership/Members/SearchSummary";
+		axiosHelper
+			.post(url, filter)
+			.then(result => {
+				members = result.data;
+				const url = `/api/Membership/Members/GetLeaves`
+				axiosHelper(url)
+				.then((result) => {
+					leaves = result.data;
+					if (leaves.length > 0) {
+						var trs;
+						$.each(leaves, (index, leave) => {
+							var color = getColor(leave.StartedOn);
+							var member = members.find(m => m.Soid == leave.StudentSoid);
+							if (typeof member === "undefined")
+								return;
+							if (leave.FinishedOn !== null)
+								i++
+							else
+								h++
+							trs += `<tr class="${(leave.FinishedOn === null ? "Hidden" : "")} ${color}"  id="${leave.Soid}">`;
+							trs += `<td><a href="/Member/Member/${member.Soid}">${member.NameFull}</a></td>`;
+							trs += `<td>${moment(leave.StartedOn).format("MM/DD/YYYY")}</td>`;
+							trs += `<td>${moment(leave.FinishedOn).format("MM/DD/YYYY")}</td>`;
+							trs += `<td>${displayValue(leave.Reason)}</td>`;
+							trs += `<td>${displayValue(leave.Comments)}</td>`;
+							trs += `</tr>`;
+						})
+						$("#List tbody").append(trs);
+						$("#List").tablesorter();
+					} else {
+						$("#Empty").show()
+						$("#List").hide()
+					}
+					$("#RecordCount").text(i)
+				}).finally(() => { $("#List tfoot").hide() })
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const getColor = (startedOn) => {
+		const currentDate = moment();
+		const diffMonths = currentDate.diff(moment(startedOn), 'months');
+
+		if (diffMonths >= 23 && diffMonths < 24) {
+			return "Red";
+		} else if (diffMonths >= 22 && diffMonths < 23) {
+			return "Orange";
+		} else if (diffMonths >= 21 && diffMonths < 22) {
+			return "Yellow";
+		}
+		return "";
+	};
+</script>
+<style>
+	tr.Hidden { display: none }
+	tr.Red td { background-color: #ff697d }
+	tr.Orange td { background-color: #ffb669 }
+	tr.Yellow td { background-color: #ffeb69 }
+</style>

@@ -1,0 +1,193 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutApplication.cshtml";
+	ViewBag.Title = "Application";
+}
+<h2>Application</h2>
+<div class="Title"><span id="ApplicationNameFull">...</span></div>
+<div id="Instructions" class="Alert" style="display: none;">As you type or select from provided options, the data will quickly disapear and be filled back. A green square indicates that the data has been sent over. If you do not experience this behavior STOP and reach out to us.</div>
+<div id="SubmitInfoPanel" style="display: none;">Your Application was submitted on <span id="SubmittedOn"></span></div>
+<table id="MainTabs" class="Tabs" style="display: none;">
+	<tr>
+		<td class="TabSpacing">&nbsp;</td>
+		<td class="Tab Selected" id="TabSummary">Summary</td>
+		<td class="TabSpacing">&nbsp;</td>
+		<td class="Tab" id="TabApplication">Application</td>
+		<td class="TabSpacing">&nbsp;</td>
+		<td class="Tab" id="TabSelf">Self</td>
+		<td class="TabSpacing">&nbsp;</td>
+		<td class="Tab" id="TabParents">Parents</td>
+		<td class="TabSpacing">&nbsp;</td>
+		<td class="Tab" id="TabDependents">Dependents</td>
+		<td class="TabSpacing">&nbsp;</td>
+		<td class="Tab" id="TabDocuments">Documents</td>
+		<td class="TabTrail"></td>
+	</tr>
+</table>
+<div class="Panels Editable">
+	<div class="Panel Selected" id="PnlSummary">
+		<div id="SubmitPanel" class="SubmitPanel">
+			<button type="button" id="BtnSubmit" class="Active" onclick="submitApplication()">Submit Appplication</button>
+			<div>Once your application is complete, including the electronic signature from your parent(s), and all financial information, click on this button. This will let the Staff know that your Application is ready for review.</div>
+		</div>
+		@Html.Partial("/Views/Application/Controls/ApplicationSummary.cshtml")
+	</div>
+	<div class="Panel" id="PnlApplication">
+		@Html.Partial("/Views/Application/Controls/Application.cshtml")
+	</div>
+	<div class="Panel" id="PnlSelf">
+		@Html.Partial("/Views/Application/Controls/Self.cshtml")
+	</div>
+	<div class="Panel" id="PnlParents">
+		@Html.Partial("/Views/Application/Controls/Parents.cshtml")
+	</div>
+	<div class="Panel" id="PnlDependents">
+		@Html.Partial("/Views/Application/Controls/Dependents.cshtml")
+	</div>
+	<div class="Panel" id="PnlDocuments">
+		@Html.Partial("/Views/Application/Controls/Documents.cshtml")
+	</div>
+</div>
+<div style="height: 40px;"></div>
+<div id="TotalLengthPanel" class="Shadow">
+	<div>You have used <span style="font-weight: bold;" id="ThisLength">0</span> characters in this box</div>
+	<div>The total characters used is <span style="font-weight: bold;" id="TotalLength">0</span>/600</div>
+</div>
+<div id="InstructionsPanel" class="Shadow">
+	<div style="color: #5F0F0B; font-weight: bold;">Instructions</div>
+	<div id="InstructionsText" style="color: #5F0F0B;"></div>
+</div>
+<script type="text/javascript">
+	const nomination = null;
+	let application = {};
+
+	$(document).ready(() => {
+		try {
+			bindApplicationFull();
+		} catch {
+			alert('An error was detected, please contact the office');
+		}
+	})
+
+	const bindApplicationFull = () => {
+		var applicationSoid = localStorage.Soid;
+		const url = `/api/Nomination/Application/${applicationSoid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				application = result.data;
+				$('#ApplicationNameFull').text(application.NameFull);
+				$('#ApplicationStatus').text(application.Status);
+				if (application.SchoolName) {
+					if (application.SchoolName == ":.") {
+						$("#ApplicationNameFull").append(`<span style="font-size: 10pt; margin-left: 10px;">Sponsored</span>`);
+						$("#SchoolLink").remove();
+					} else {
+						$("#SchoolLink").text(application.SchoolName);
+						$("#SchoolLink").attr('href', `/Nomination/School/${application.SchoolSoid}`);
+					}
+				}
+				bindApplicationSummary();
+				switch (application.Status) {
+					case 'In Progress':
+						bindApplicationSelf();
+						bindApplicationParents();
+						bindApplicationDependents();
+						bindDocuments();
+						$('#Instructions').show();
+						$('#MainTabs').show();
+						break;
+					default:
+						$('#MainTabs').remove();
+						$('#PnlSelf').remove();
+						$('#PnlParents').remove();
+						$('#PnlDependents').remove();
+						$('#SubmitPanel').remove();
+						$('#Instructions').remove();
+						$('#SubmitInfoPanel').show();
+						$('#DocumentInput').hide();
+						$('#DocumentFiles .Delete').hide();
+						$('#SubmittedOn').text(displayDateYMDHM(application.SubmittedDate, 'MMMM D, YYYY @@ h:mm a'));
+						break;
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const updateApplicationField = (e) => {
+		debugger
+		var data = {};
+		data.FieldName = $(e).attr("id").replace("Application", "");
+		data.Data = $(e).val();
+		data.ObjectSoid = application.Soid;
+		const url = `api/Nomination/Application/${application.Soid}`;
+		axiosHelper
+			.post(url, data)
+			.then(() => {
+				debugger
+				displayOutcome(e);
+				refresh();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const refresh = () => {
+		const url = `/api/Nomination/Application/${application.Soid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				application = result.data;
+				$("#ApplicationNameFull").text(application.NameFull);
+				bindApplicationSummary();
+				bindApplication();
+				bindApplicationSelf();
+				bindApplicationParents();
+				bindDocuments();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const clearApplicationForm = () => {
+		$('input[type="text"]').val('');
+		$('input[type="number"]').val('0');
+		$('input[type="date"]').val('');
+		$('input[type="radio"]').prop('checked', false);
+		$('select').val('');
+		$('textarea').val('');
+		$('#Dependents tbody').empty();
+		$('#Dependents tfoot .Hourglass').hide();
+		$('#Dependents tfoot .NoData').show();
+	}
+
+	const submitApplication = () => {
+		const url = `/api/Nomination/Application/${application.Soid}/Timestamp/SubmittedDate/Rule/set`;
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				bindApplicationFull();
+				$('html, body').animate({
+					scrollTop: 0
+				}, 80);
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+</script>
+<style>
+	.Alert { background-color: lightyellow; color: red; border: 1px solid darkgoldenrod; padding: 2px 10px; margin: 0 0 10px; }
+	.SubmitPanel { background-color: ivory; border: 1px solid #c0c0c0; border-radius: 5px; margin: 10px 0; padding: 10px; }
+	.Field div { display: inline-block; height: 18px; }
+	.Field div.Label { width: 175px; text-align: right; }
+	.Field input { height: 20px; }
+	.Field select { height: 20px; }
+	table.Form div.Outcome { margin: 7px 0 0 5px; }
+	.Tabs { display: block; width: 100%; border-style: none; }
+	.Tabs .TabSpacing { width: 10px; border-bottom: 1px solid #c0c0c0; padding: 0 2px; }
+	.Tabs .TabTrail { width: 90%; border-bottom: 1px solid #c0c0c0; }
+</style>

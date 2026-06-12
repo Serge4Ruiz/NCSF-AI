@@ -1,0 +1,67 @@
+﻿<div class="Form Editable" id="ApplicationDependent">
+	<div class="Field">
+		<div class="Label">Full Name</div>
+		<div class="NoInfo" title=""></div>
+		<div class="Input">
+			<input type="text" id="FullName" style="width: 200px;" maxlength="50" />
+		</div>
+	</div>
+	<div class="Field">
+		<div class="Label">Relationship</div>
+		<div class="NoInfo" title=""></div>
+		<div class="Input">
+			<input type="text" id="Relationship" style="width: 200px;" maxlength="50" />
+		</div>
+	</div>
+	<div class="Field">
+		<div class="Label">Birth Year</div>
+		<div class="NoInfo" title=""></div>
+		<div class="Input">
+			<input type="text" id="BirthYear" class="Num Year" maxlength="4" />
+		</div>
+	</div>
+	<div class="Field">
+		<div class="Label">Parent #1 Degree</div>
+		<div class="NoInfo" title=""></div>
+		<div class="Input">
+			<input type="text" id="FatherDegree" class="Num" maxlength="2" />
+		</div>
+	</div>
+	<div class="Field">
+		<div class="Label">Parent #2 Degree</div>
+		<div class="NoInfo" title=""></div>
+		<div class="Input">
+			<input type="text" id="MotherDegree" class="Num" maxlength="2" />
+		</div>
+	</div>
+	<div class="Field">
+		<div class="Label">Comment</div>
+		<div class="NoInfo" title=""></div>
+		<div class="Input">
+			<input type="text" id="Comment" style="width: 200px;" maxlength="50" />
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	var model;
+
+	const bind = () => {
+		model = {};
+		$("#FullName").val(model.FullName);
+		$("#Relationship").val(model.Relationship);
+		$("#BirthYear").val(model.BirthYear);
+		$("#FatherDegree").val(model.FatherDegree);
+		$("#MotherDegree").val(model.MotherDegree);
+		$("#Comment").val(model.Comment);
+	}
+
+	const read = () => {
+		model = {};
+		model.FullName = $("#FullName").val();
+		model.Relationship = $("#Relationship").val();
+		model.BirthYear = $("#BirthYear").val();
+		model.FatherDegree = $("#FatherDegree").val();
+		model.MotherDegree = $("#MotherDegree").val();
+		model.Comment = $("#Comment").val();
+	}
+</script>

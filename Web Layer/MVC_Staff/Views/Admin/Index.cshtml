@@ -1,0 +1,209 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	//ViewBag.Title = "Admin Access";
+	//var mgrNominations = new NCSF.Portal.BusinessLayer.Nomination.NominationProcessManager();
+	//var process = mgrNominations.GetCurrentProcess();
+}
+<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnShowUploadPackage" onclick="toggleUploadPackage()">
+	<i class="fas fa-eye"></i> Restore
+</div>
+<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnBackupPackage" onclick="downloadPackage()">
+	<i class="fas fa-download"></i> Backup
+</div>
+<h2>Admin</h2>
+<div id="PackageUpload" class="Popup" style="display: none; width: 400px; height: 100px; right: 10px; top: 70px; left: unset;">
+	<ul>
+		<li>Admin Data</li>
+		<li>
+			<input type="file" id="PackageFile" style="width: 400px;" />
+		</li>
+		<li>
+			<div class="Button BtnActive" id="BtnUploadPackage" onclick="uploadPackage()">Submit</div>
+		</li>
+		<li id="PackageFileStatus"></li>
+	</ul>
+</div>
+<div id="ChartNominations" style="width: 200px; height: 200px; display: inline-block;"></div>
+<div id="ChartApplications" style="width: 200px; height: 200px; display: inline-block;"></div>
+<div id="ChartSelections" style="width: 400px; height: 200px; display: inline-block;"></div>
+<script type="text/javascript" src="https://www.google.com/jsapi"></script>
+<script type="text/javascript">
+	var nominationLimit1 = 0;
+	var nominationLimit2 = 0;
+	var nominationMax = 0;
+	var optionsNominations;
+	var dataNominations;
+	var chartNominations;
+	var applicationLimit1 = 0;
+	var applicationLimit2 = 0;
+	var applicationMax = 0;
+	var optionsApplications;
+	var dataApplications;
+	var chartApplications;
+	var optionsSelections;
+	var dataSelections;
+	var chartSelections;
+
+	$(document).ready(() => {
+		$("#NavHome").addClass('Selected');
+	});
+
+	google.load("visualization", "1", { packages: ["gauge"] });
+	google.load("visualization", "1", { packages: ["corechart"] });
+	google.setOnLoadCallback(drawChart);
+
+	function drawChart() {
+		// Nomination
+		dataNominations = google.visualization.arrayToDataTable([['Label', 'Value'], ['Nominations', 0]]);
+		optionsNominations = { width: 200, height: 200, greenFrom: 0, max: 100, minorTicks: 5 };
+		chartNominations = new google.visualization.Gauge(document.getElementById('ChartNominations'));
+		chartNominations.draw(dataNominations, optionsNominations);
+		// Application
+		dataApplications = google.visualization.arrayToDataTable([['Label', 'Value'], ['Applications', 0]]);
+		optionsApplications = { width: 200, height: 200, greenFrom: 0, max: 100, minorTicks: 5 };
+		chartApplications = new google.visualization.Gauge(document.getElementById('ChartApplications'));
+		chartApplications.draw(dataApplications, optionsApplications);
+		// Selection
+		dataSelections = google.visualization.arrayToDataTable([['Label', 'Value'], ['Selections', 0]]);
+		optionsSelections = { width: 400, height: 200, title: "Selection", bar: { groupWidth: "95%" }, legend: { position: "none" }, hAxis: { minValue: "0" } };
+		chartSelections = new google.visualization.BarChart(document.getElementById('ChartSelections'));
+		chartSelections.draw(dataSelections, optionsSelections);
+		// get the data
+		getMetrics();
+	}
+
+	const getMetrics = () => {
+		getNominationMetrics();
+		getApplicationMetrics();
+		getSelectionMetrics();
+	}
+
+	const getNominationMetrics = () => {
+		const url = "/api/Nomination/NominationProcesses/CurrentMetrics";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				nominationLimit1 = result.data.GreenSize;
+				nominationLimit2 = result.data.GreenSize + result.data.YellowSize;
+				nominationMax = result.data.GreenSize + result.data.YellowSize + result.data.RedSize;
+				dataNominations.setValue(0, 1, nominationLimit1);
+				optionsNominations.max = nominationMax;
+				optionsNominations.greenTo = nominationLimit1;
+				optionsNominations.yellowFrom = nominationLimit1;
+				optionsNominations.yellowTo = nominationLimit2;
+				optionsNominations.redFrom = nominationLimit2;
+				optionsNominations.redTo = nominationMax;
+				chartNominations.draw(dataNominations, optionsNominations);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const getApplicationMetrics = () => {
+		const url = "/api/Nomination/Applications/ApplicationMetrics";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				applicationLimit1 = result.data.GreenSize;
+				applicationLimit2 = result.data.GreenSize + result.data.YellowSize;
+				applicationMax = result.data.GreenSize + result.data.YellowSize + result.data.RedSize;
+				dataApplications.setValue(0, 1, applicationLimit1);
+				optionsApplications.max = applicationMax;
+				optionsApplications.greenTo = applicationLimit1;
+				optionsApplications.yellowFrom = applicationLimit1;
+				optionsApplications.yellowTo = applicationLimit2;
+				optionsApplications.redFrom = applicationLimit2;
+				optionsApplications.redTo = applicationMax;
+				chartApplications.draw(dataApplications, optionsApplications);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const getSelectionMetrics = () => {
+		const url = "/api/Nomination/Applications/SelectionMetrics";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var data = google.visualization.arrayToDataTable([
+					["Status", "Count", { role: "style" }],
+					["Approved", result.data.Approved, "#008000"],
+					["Pending", result.data.Pending, "#9900ff"],
+					["Rejected", result.data.Rejected, "#ff0000"],
+					["Alternate", result.data.Alternate, "#ffff00"],
+					["Underachiever", result.data.Underachiever, "#ffa500"],
+					["Declined", result.data.Declined, "#808080"],
+					["Not Considered", result.data.NotConsidered, "#808000"]
+				]);
+				var view = new google.visualization.DataView(data);
+				view.setColumns([0, 1, { calc: "stringify", sourceColumn: 1, type: "string", role: "annotation" }, 2]);
+				chartSelections.draw(view, optionsSelections);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<script type="text/javascript">
+
+	const downloadPackage = () => {
+		$('#BtnBackupPackage').addClass('BtnDelete');
+		var config = { responseType: 'blob' };
+		const url = "/api/Admin/Package/Download";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+				$('#BtnBackupPackage').removeClass('BtnDelete');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const toggleUploadPackage = () => {
+		$('#PackageFileStatus').text('');
+		const icon = $('#BtnShowUploadPackage').find('.fas');
+		if (icon.hasClass('fa-eye')) {
+			icon.removeClass('fa-eye').addClass('fa-eye-slash');
+			$('#PackageUpload').show();
+		} else {
+			icon.removeClass('fa-eye-slash').addClass('fa-eye');
+			$('#PackageUpload').hide();
+		}
+	}
+
+	const uploadPackage = () => {
+		const fileInput = $('#PackageFile')[0].files[0];
+		if (fileInput === null) {
+			alert("You have to select a file");
+			return;
+		}
+		const formData = new FormData();
+		formData.append('file', fileInput);
+		$('#PackageFileStatus').text('Loading...');
+		const url = `/api/Admin/Package/Upload`;
+		axiosHelper
+			.post(url, formData)
+			.then(result => {
+				$('#PackageFileStatus').text(JSON.stringify(result.data));
+				toggleUploadPackage();
+			})
+			.catch(error => {
+				$('#PackageFileStatus').text('See console for details:', error);
+				console.error('Error uploading file:', error);
+			});
+	}
+</script>
+<style>
+	#PackageUpload ul { margin: 0; padding: 0; list-style: none; }
+	#PackageUpload li { display: inline-block; }
+</style>

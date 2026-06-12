@@ -1,0 +1,189 @@
+﻿<div>
+	<div id="Nomination" class="Form Updatable" action="/api/Nomination/NominationProcesses/UpdateNomination" updateAction="refreshNomination">
+		<h5>Nomination Progress</h5>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Submitted On</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="datetime-local" id="SubmittedOn" />
+					<button type="button" class="Timestamp Inline Active">Set</button>
+					<button type="button" class="Timestamp Inline Delete">Unset</button>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Completed On</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="datetime-local" id="CompletedOn" />
+					<button type="button" class="Timestamp Inline Active">Set</button>
+					<button type="button" class="Timestamp Inline Delete">Unset</button>
+				</td>
+			</tr>
+		</table>
+		<h5>Name</h5>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">First Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameFirst" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Middle Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameMiddle" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Last Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameLast" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+		</table>
+		<h5>Address</h5>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Street</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrStreet" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Line 2</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrLine2" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">City</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrCity" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">State</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrState" style="width: 50px;" value="CA" readonly="readonly" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Zip Code</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrZip" style="width: 50px;" class="Zip" />
+				</td>
+			</tr>
+		</table>
+		<h5>Contact</h5>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Phone Number</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="PhoneNumber" class="Phone" style="width: 100px;" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Phone Type</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<select id="PhoneType">
+						<option value="">-- select --</option>
+						<option value="Home">Home</option>
+						<option value="Cell">Cell</option>
+						<option value="Other">Other</option>
+					</select>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Email Address</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="EmailAddress" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+		</table>
+		<h5>Academics</h5>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">GPA non-Weighted</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="GPANonWeighted" class="Num" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">GPA Weighted</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="GPAWeighted" class="Num" />
+				</td>
+			</tr>
+		</table>
+		<h5>Recommendation</h5>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Recommended By</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="RecommendedBy" style="width: 200px;" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Counselor's Phone Number</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="CounselorPhoneNumber" class="PhoneNumber" style="width: 200px;" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Counselor's Email Address</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="CounselorEmailAddress" style="width: 200px;" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">School Title</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="SchoolTitle" style="width: 200px;" />
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	const bindNomination = () => {
+		model = nomination;
+		$('#Nomination').attr('Soid', model.Soid);
+		$("#Nomination #SubmittedOn").val(displayValue(model.SubmittedOn, "YYYY-MM-DDTHH:mm"));
+		$("#Nomination #CompletedOn").val(displayValue(model.CompletedOn, "YYYY-MM-DDTHH:mm"));
+		$("#NameFirst").val(model.NameFirst);
+		$("#NameMiddle").val(model.NameMiddle);
+		$("#NameLast").val(model.NameLast);
+		$("#AddrStreet").val(model.AddrStreet);
+		$("#AddrLine2").val(model.AddrLine2);
+		$("#AddrCity").val(model.AddrCity);
+		$("#AddrZip").val(model.AddrZip);
+		$("#PhoneNumber").val(model.PhoneNumber);
+		$("#PhoneType").val(model.PhoneType);
+		$("#EmailAddress").val(model.EmailAddress);
+		$("#GPANonWeighted").val(model.GPANonWeighted.formatDecimal(4));
+		$("#GPAWeighted").val(model.GPAWeighted.formatDecimal(4));
+		$("#RecommendedBy").val(model.RecommendedBy);
+		$("#CounselorPhoneNumber").val(model.CounselorPhoneNumber);
+		$("#CounselorEmailAddress").val(model.CounselorEmailAddress);
+		$("#SchoolTitle").val(model.SchoolTitle);
+		$("#SchoolName").text(model.SchoolName);
+	}
+</script>

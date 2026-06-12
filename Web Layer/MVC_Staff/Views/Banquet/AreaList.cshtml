@@ -1,0 +1,221 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+}
+<div class="ButtonsPanel">
+	<div class="Button BtnActive" onclick="addArea()">Add Area</div>
+</div>
+<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="AreaList">
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Venue</th>
+				<th>City</th>
+				<th>Zip</th>
+				<th>Contact</th>
+				<th>Email</th>
+				<th>Phone</th>
+				<th>Url</th>
+				<th>Color</th>
+				<th>Active</th>
+			</tr>
+		</thead>
+		<tbody>
+		</tbody>
+	</table>
+</div>
+@*<script src="/Scripts/ncsf.banquetArea.js" type="text/javascript"></script>*@
+<script type="text/javascript">
+	$(document).ready(() => {
+		bindAreaList();
+		$(document).on("click", "#AreaList .View", () => { openArea($(this)) })
+		$(document).on("click", "#AreaList .Close", () => { closeArea($(this)) })
+		$(document).on("click", "#AreaList .Delete", () => { deleteArea($(this)) })
+		$(document).on("keyup", "#AreaList .Editable input:text", delay(() => { editAreaField($(this)) }, 1000))
+		$(document).on("change", "#AreaList .Editable input:checkbox", () => { editAreaField($(this)) })
+	})
+
+	const bindAreaList = () => {
+		const url = "api/Banquets/BanquetArea";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				$.each(result.data, (index, area) => {
+					var tr = `<tr id="${area.Soid}">`;
+					tr += `	<td class="Area">${area.Area}</td>`;
+					tr += `	<td class="Venue">${area.Venue}</td>`;
+					tr += `	<td class="AddrCity">${area.AddrCity}</td>`;
+					tr += `	<td class="AddrZip">${area.AddrZipCode}</td>`;
+					tr += `	<td class="Contact">${area.Contact}</td>`;
+					tr += `	<td class="EmailAddress"><a href="mailto:${area.EmailAddress}">${area.EmailAddress}</a></td>`;
+					tr += `	<td class="PhoneNumber">${area.PhoneNumber}</td>`;
+					tr += `	<td class="Url">${area.Url}</td>`;
+					tr += `	<td class="Color" align="center"><div style="background-color: ${area.Color}; border: 1px solid $c0c0c0; border-radius: 4px; width: 12px; height: 12px;"></div></td>`;
+					tr += `	<td class="Active" align="center"><i class='fa-regular ${(area.Active ? "fa-square-check" : "fa-square")}'></i></td>`;
+					tr += `	<td class="View">edit</td>`;
+					tr += `	<td class="Delete">delete</td>`;
+					tr += `</tr>`;
+					$("#AreaList tbody").append(tr);
+				})
+			})
+	}
+
+	const deleteArea = (e) => {
+		if (window.confirm("Do you really want to delete this Area?")) {
+			var id = $(e).closest("tr").attr("id");
+			const url = `api/Banquets/BanquetArea/${id}`;
+			axiosHelper
+				.delete(url)
+				.then(result => {
+					$(e).closest("tr").remove();
+				})
+		}
+	}
+
+	const openArea = (e) => {
+		$(e).text("close").removeClass("View").addClass("Close");
+		var id = $(e).closest("tr").attr("id");
+		const url = `api/Banquets/BanquetArea/${id}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var area = result.data;
+				var tr = `<tr id="trDetails-${area.Soid}" soid="${area.Soid}" class="NoHighlight"><td colspan="12">`;
+				tr += `<div class="Form">`;
+				tr += `	<table border="0" cellpadding="0" cellspacing="0" class="Form Editable" class="BanquetArea">`;
+				tr += `		<colgroup>`;
+				tr += `			<col style="width: 100px;" />`;
+				tr += `		</colgroup>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Area</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="Area" value="${area.Area}" style="width: 400px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Venue</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="Venue" value="${area.Venue}" style="width: 400px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Street</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="AddrStreet" value="${area.AddrStreet}" style="width: 400px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">City</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="AddrCity" value="${area.AddrCity}" style="width: 400px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">State</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="AddrState" value="${area.AddrState}" class="State" style="width: 60px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Zip Code</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="AddrZipCode" value="${area.AddrZipCode}" class="Zip" style="width: 80px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Contact</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="Contact" value="${area.Contact}" style="width: 400px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Email Address</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="EmailAddress" value="${area.EmailAddress}" class="EmailAddress" style="width: 400px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Phone Number</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="PhoneNumber" value="${area.PhoneNumber}" class="Phone" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Url</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="Url" value="${area.Url}" style="width: 400px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Map</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="Map" value="${area.Map}" style="width: 400px;" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Active</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="checkbox" fieldname="Active" ${(area.Active ? "checked" : "")} />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `		<tr>`;
+				tr += `			<td class="Label">Color</td>`;
+				tr += `			<td class="Feedback"></td>`;
+				tr += `			<td class="Input">`;
+				tr += `				<input type="text" fieldname="Color" value="${area.Color}" />`;
+				tr += `			</td>`;
+				tr += `		</tr>`;
+				tr += `	</table>`;
+				tr += `</div>`;
+				tr += `</td></tr>`;
+				$("#" + area.Soid).after(tr)
+			})
+	}
+
+	const closeArea = (e) => {
+		$(e).text("edit").removeClass("Close").addClass("View");
+		var id = $(e).closest("tr").attr("id");
+		$(`#trDetails-${id}`).remove();
+	}
+
+	const editAreaField = (e) => {
+		var id = $(e).closest("tr.NoHighlight").attr("soid");
+		var data = {}
+		data.FieldName = $(e).attr("fieldname");
+		if ($(e).attr("type") == "checkbox")
+			data.Data = $(e).is(":checked").toString();
+		else
+			data.Data = $(e).val();
+		data.ObjectSoid = id;
+		const url = `api/Banquets/BanquetArea/${id}`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					var tr = $(e).closest('tr');
+					var feedback = tr.children('.Feedback');
+					if (feedback.length == 0) {
+						tr.append("<td class='Feedback'></td>");
+						feedback = tr.children('.Feedback');
+					}
+					if (feedback.html().indexOf('InFormSuccess') < 0) {
+						feedback.append('<div class="InFormSuccess"></div>');
+					}
+					var outcome = feedback.children('.InFormSuccess');
+					outcome.fadeIn(300).delay(1000).fadeOut(200);
+				}
+			})
+	}
+</script>

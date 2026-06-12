@@ -1,0 +1,176 @@
+﻿<div class="CardPanel">
+	<table id="PersonalInfo" class="Card">
+		<tr>
+			<td class="Label">Name</td>
+			<td class="Value" id="Name"></td>
+		</tr>
+		<tr>
+			<td class="Label">Address</td>
+			<td class="Value" id="Addresses"></td>
+		</tr>
+		<tr>
+			<td class="Label">Phone Number</td>
+			<td class="Value" id="PhoneNumbers"></td>
+		</tr>
+		<tr>
+			<td class="Label">e-Mail Address</td>
+			<td class="Value" id="EmailAddresses"></td>
+		</tr>
+		<tr id="Birth">
+			<td class="Label">Born</td>
+			<td class="Value" id="BirthInfo"></td>
+		</tr>
+		<tr id="MaritalStatus">
+			<td class="Label">Marital Status</td>
+			<td class="Value" id="MaritalStatusInfo"></td>
+		</tr>
+		<tr id="Banquet">
+			<td class="Label">Banquet</td>
+			<td class="Value" id="BanquetInfo"></td>
+		</tr>
+		<tr id="College">
+			<td class="Label">College</td>
+			<td class="Value" id="CollegeInfo"></td>
+		</tr>
+		<tr id="Scholarship">
+			<td class="Label">Scholarship</td>
+			<td class="Value" id="ScholarshipInfo"></td>
+		</tr>
+		<tr id="Professional">
+			<td class="Label">Business</td>
+			<td class="Value" id="ProfessionalInfo"></td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	const bindInfo = () => {
+		$('#PersonalInfo #Name').text(`${user.NameFirst} ${user.NameMiddle} ${user.NameLast}`);
+		let ul = '<ul>';
+		user.Addresses.forEach(address => {
+			ul += `<li class="${address.Active ? "Active" : "Obsolete"}">`;
+			ul += address.Street;
+			if (address.Line2 && address.Line2.trim().length > 0)
+				ul += `, ${address.Line2}`;
+			ul += ` - ${address.City}, ${address.State} ${address.ZipCode}`;
+			if (address.Verified)
+				ul += '<i class="fas fa-square-check" title="Verified"></i>';
+			if (address.Primary)
+				ul += '<i class="fas fa-certificate" title="Primary"></i>';
+			ul += '</li>';
+		})
+		ul += '</ul>';
+		$('#PersonalInfo #Addresses').html(ul);
+		ul = '<ul>';
+		user.PhoneNumbers.forEach(phoneNumber => {
+			ul += `<li class="${phoneNumber.Active ? "Active" : "Obsolete"}">`;
+			type = phoneNumber.Type ?? '';
+			if (type.length == 0)
+				type = '<i>type?</i>';
+			ul += '<li>';
+			ul += `${type} - ${phoneNumber.Number}`;
+			if (phoneNumber.Extension)
+				ul += ` + ${phoneNumber.Extension}`;
+			if (phoneNumber.Verified)
+				ul += '<i class="fas fa-square-check" title="Verified"></i>';
+			if (phoneNumber.Primary)
+				ul += '<i class="fas fa-certificate" title="Primary"></i>';
+			ul += '</li>';
+		})
+		ul += '</ul>';
+		$('#PersonalInfo #PhoneNumbers').html(ul);
+		ul = '<ul>';
+		user.EmailAddresses.forEach(emailAddress => {
+			ul += `<li class="${emailAddress.Active ? "Active" : "Obsolete"}">`;
+			type = emailAddress.Type ?? '';
+			if (type.length == 0)
+				type = '<i>type?</i>';
+			ul += '<li>';
+			ul += `${type} - ${emailAddress.Address}`;
+			if (emailAddress.Verified)
+				ul += '<i class="fas fa-square-check" title="Verified"></i>';
+			if (emailAddress.Primary)
+				ul += '<i class="fas fa-certificate" title="Primary"></i>';
+			ul += '</li>';
+		})
+		ul += '</ul>';
+		$('#PersonalInfo #EmailAddresses').html(ul);
+		let birthInfo = '';
+		if (user.BornOn)
+			birthInfo += moment(user.BornOn).format('D MMMM, YYYY');
+		if (user.BirthPlace)
+			birthInfo += ` in ${user.BirthPlace}`;
+		switch (user.Citizenship) {
+			case '':
+			case 'US':
+			case 'USA':
+			case 'United States':
+				break;
+			default:
+				birthInfo += '<u class="Error">Not a US Citizen</u>';
+				break;
+		}
+		if (birthInfo.length < 4)
+			$('#PersonalInfo #Birth').hide();
+		else
+			$('#PersonalInfo #BirthInfo').html(birthInfo);
+		let maritalStatus = null;
+		switch (user.MaritalStatus) {
+			case 'Married':
+				maritalStatus = user.MaritalStatus;
+				if (user.SpouseName && user.SpouseName.length > 0)
+					maritalStatus += `to ${user.SpouseName}`;
+				break;
+			case 'Single':
+			case 'Divorced':
+			case 'Widow':
+				maritalStatus = user.MaritalStatus;
+				break;
+			default:
+				if (user.SpouseName && user.SpouseName.length > 0)
+					maritalStatus = user.SpouseName;
+				break;
+		}
+		if (maritalStatus)
+			$('#PersonalInfo #MaritalStatusInfo').text(maritalStatus);
+		else
+			$('#PersonalInfo #MaritalStatus').hide();
+		let banquetInfo = null;
+		// user.BanquetAreaName
+		// user.BanquetAttendance
+		// user.BanquetLastAttendance
+		// user.BanquetNextScheduled
+		if (banquetInfo)
+			$('#PersonalInfo #BanquetInfo').text(banquetInfo);
+		else
+			$('#PersonalInfo #Banquet').hide();
+		let collegeInfo = null;
+		// user.University
+		// user.Major
+		// user.YearInCollege
+		// user.GPA
+		if (collegeInfo)
+			$('#PersonalInfo #CollegeInfo').text(collegeInfo);
+		else
+			$('#PersonalInfo #College').hide();
+		let scholarshipInfo = null;
+		// user.LastCheckOn
+		// user.LastCheckAmount
+		// user.CheckCount
+		// user.CheckTotalToDate
+		if (scholarshipInfo)
+			$('#PersonalInfo #ScholarshipInfo').text(scholarshipInfo);
+		else
+			$('#PersonalInfo #Scholarship').hide();
+		let professionalInfo = null;
+		// user.Occupation
+		// user.Expertise
+		// user.Company
+		if (professionalInfo)
+			$('#PersonalInfo #ProfessionalInfo').text(professionalInfo);
+		else
+			$('#PersonalInfo #Professional').hide();
+	}
+</script>
+<style>
+	li.Obsolete { text-decoration: line-through; }
+</style>

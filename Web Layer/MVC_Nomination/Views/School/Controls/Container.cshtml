@@ -1,0 +1,13 @@
+﻿<h3>Nomination for year</h3>
+@*@if (Model.NominationStatus == "Pending")*@
+<div class="Paragraph">Welcome to NCSF. Through this page, you can register 1 student for the year year.</div>
+<div class="Paragraph">
+	<div class="Link" onclick="createNomination()">There is a student that the school wishes to nominate for this year.</div>
+</div>
+<div id="PnlNomination"></div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		//$("#PnlNomination").load("/School/Nomination");
+	});
+</script>
+}

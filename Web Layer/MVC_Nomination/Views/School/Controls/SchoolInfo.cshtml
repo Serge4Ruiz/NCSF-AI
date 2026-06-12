@@ -1,0 +1,9 @@
+﻿<h3>School Information</h3>
+<div id="SchoolShow" class="Link" onclick="showSchoolInfo()">show detailed information</div>
+<div id="SchoolInfo" style="display: none;">
+<div><div class="Link" onclick="hideSchoolInfo()">hide detailed information</div></div>
+@Html.Partial("/Views/Nomination/Controls/SchoolCard.cshtml")
+</div>
+<h3>Verify your information</h3>
+@Html.Partial("/Views/Nomination/Controls/SchoolCard.cshtml")
+<div><div class="Link" onclick="verifySchool('@Model.Soid')">click to confirm your information</div> or call us at (510) 451-1906</div>

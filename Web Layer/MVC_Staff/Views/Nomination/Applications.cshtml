@@ -1,0 +1,739 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Applications";
+}
+<h2>Applications</h2>
+<div class="Legend">
+	<div style="margin-bottom: 3px;">
+		<ul class="Buckets">
+			<li>
+				<b>Summary</b>
+			</li>
+			<li class="Bucket">
+				<div class="InlineValue" id="CountApplications">...</div>
+				<div>Applications</div>
+			</li>
+			<li class="Bucket">
+				<div class="InlineValue" id="CountCompleted">...</div>
+				<div>Completed</div>
+			</li>
+			<li class="Bucket">
+				<div class="InlineValue" id="CountSubmitted">...</div>
+				<div>Submitted (incomplete)</div>
+			</li>
+			<li class="Bucket">
+				<div class="InlineValue" id="CountInProcess">...</div>
+				<div>In Process (not submitted)</div>
+			</li>
+		</ul>
+	</div>
+	<div style="margin-bottom: 3px;">
+		<ul class="Flags">
+			<li>
+				<b>Flags</b>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #fff;"></i>
+				<div>Assign</div>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #0000ff;"></i>
+				<div>Tax Return</div>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #9900ff;"></i>
+				<div>SAT / ACT</div>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #ff0000;"></i>
+				<div>Transcript</div>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #ffcc00;"></i>
+				<div>Written Statement</div>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #ffff00;"></i>
+				<div>Photograph</div>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #00ff00;"></i>
+				<div>Submitted</div>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #4bacc6;"></i>
+				<div>Completed</div>
+			</li>
+		</ul>
+	</div>
+	<div>
+		<div style="margin-top: 4px;" class="InfoIcon" title="This will set the selected date as 'Sent On' date for all the completed nominations that do not have such a date defined"></div>
+		<div style="margin-top: 4px; margin-right: 0px;">Docs sent on</div>
+		<div style="margin-top: 2px; margin-right: 0px;">
+			<input type="datetime-local" id="LetterSentOn" style="width: 132px;" />
+		</div>
+		<button type="button" class="Active" onclick="letterSentOn()"><i class="fa-solid fa-play"></i> Set</button>
+		<button type="button" class="Active" onclick="rankApplications()"><i class="fa-solid fa-chevron-down"></i> Rank</button>
+		<button type="button" class="Active" onclick="printApplications()"><i class="fa-solid fa-file-excel"></i> Decision Sheets</button>
+	</div>
+</div>
+<div>
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight" id="List">
+		<thead>
+			<tr>
+				<th>Rank</th>
+				<th>Status</th>
+				<th>Name</th>
+				<th>School</th>
+				<th>Zip Code</th>
+				<th>GPA (nw)</th>
+				<th>GPA (w)</th>
+				<th>Letter Sent</th>
+				<th>Started</th>
+				<th>Submitted</th>
+				<th>Completed</th>
+				<th>Flags</th>
+				<th>Username</th>
+				<th>Password</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData">
+				<td colspan="14">No Data</td>
+			</tr>
+			<tr class="Hourglass">
+				<td colspan="14"><i class="fas fa-spinner fa-spin"></i> Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	var year = moment(new Date()).add(2, 'M').format("YYYY")
+	var applications;
+
+	$(document).ready(() => {
+		bind();
+		$(document).on('click', '.Access', e => { accessApplication(e.target) })
+		$(document).on("click", ".View", e => { viewApplication(e.target) })
+		$(document).on("click", ".Close", e => { closeApplication(e.target) })
+		$(document).on("click", ".Print", e => { printApplication(e.target) })
+		$(document).on("click", ".Delete", e => { deleteApplication(e.target) })
+		$(document).on("click", ".Flag", e => { toggleFlag(e.target) })
+		$("#NavNominationApplications").addClass("Selected");
+	});
+
+	const bind = () => {
+		$("#List tbody").empty();
+		$("#List .NoData").hide();
+		$("#List .Hourglass").show();
+		const url = "api/Nomination/Applications/Current";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				applications = result.data;
+				var countApplications = applications.length;
+				var countSubmitted = applications.filter(a => a.CompletedDate == null && a.SubmittedDate != null).length;
+				var countCompleted = applications.filter(a => a.CompletedDate != null).length;
+				$("#CountApplications").text(countApplications);
+				$("#CountInProcess").text(countApplications - countCompleted - countSubmitted);
+				$("#CountSubmitted").text(countSubmitted);
+				$("#CountCompleted").text(countCompleted);
+				if (applications.length > 0) {
+					applications.forEach(application => {
+						var tr = `<tr id="tr-${application.Soid}" name="${application.NameFull}" username="${application.EmailAddress}" password="${application.Password}">`;
+						tr += `<td align="right">${application.Rank == 0 ? "" : application.Rank}</td>`;
+						tr += `<td>${displayValue(application.Status)}</td>`;
+						tr += `<td><a href="/Nomination/Application/${application.Soid}">${displayValue(application.NameFull)}</a></td>`;
+						if (application.SchoolName) {
+							if (application.SchoolName.substr(0, 2) == ":.") {
+								tr += `<td>${application.SchoolName.substr(2)}</td>`;
+							} else {
+								tr += `<td><a href="/Nomination/School/${application.SchoolSoid}">${application.SchoolName}</a></td>`;
+							}
+						} else {
+							tr += `<td></td>`;
+						}
+						tr += `<td>${(application.AddrZip == null ? '' : application.AddrZip.substring(0, 5))}</td>`;
+						tr += `<td align="right">${application.GPANonWeighted.formatDecimal(4)}</td>`;
+						tr += `<td align="right">${application.GPAWeighted.formatDecimal(4)}</td>`;
+						tr += `<td>${(displayDateYMDHM(application.LetterSentDate, 'MMM D, h:mm a'))}</td>`;
+						tr += `<td>${(displayDateYMDHM(application.StartedDate, 'MMM D, h:mm a'))}</td>`;
+						tr += `<td>${(displayDateYMDHM(application.SubmittedDate, 'MMM D, h:mm a'))}</td>`;
+						tr += `<td>${(displayDateYMDHM(application.CompletedDate, 'MMM D, h:mm a'))}</td>`;
+						tr += `<td class="Flags">`;
+						tr += `<div>`;
+						tr += `<div class="Flag ${(application.HasIRSReturn ? "HasIRSReturn" : "")}" title="Tax Return" flag="IRSReturn"></div>`;
+						tr += `<div class="Flag ${(application.HasSatAct ? "HasSATAct" : "")}" title="SAT / ACT" flag="SATAct"></div>`;
+						tr += `<div class="Flag ${(application.HasTranscript ? "HasTranscript" : "")}" title="Transcript" flag="Transcript"></div>`;
+						tr += `<div class="Flag ${(application.HasStatement ? "HasStatement" : "")}" title="Statement" flag="Statement"></div>`;
+						tr += `<div class="Flag ${(application.HasPicture ? "HasPicture" : "")}" title="Picture" flag="Picture"></div>`;
+						tr += `<div class="Flag ${(application.SubmittedDate != null ? "HasSubmitted" : "")}" title="Submitted" flag="Submitted"></div>`;
+						tr += `<div class="Flag ${(application.CompletedDate != null ? "HasCompleted" : "")}" title="Completed" flag="Completed"></div>`;
+						tr += `</div>`;
+						tr += `</td>`;
+						tr += `<td class="Access Mono" title="Jump to Applicant login">${displayValue(application.EmailAddress)}</td>`
+						tr += `<td style="font-family: monospace; font-size: 9pt;">${displayValue(application.Password)}</td>`
+						tr += `<td class="ActionLink View">view</td>`;
+						tr += `<td class="ActionLink Print">sheet</td>`;
+						tr += `<td class="ActionLink Delete">delete</td>`;
+						tr += `</tr>`;
+						$("#List tbody").append(tr);
+					});
+				} else {
+					$("#List .NoData").show();
+				}
+				$("#List").trigger("update")
+				$("#List").tablesorter({
+					headers: {
+						0: { sorter: 'thousands' },
+						6: { sorter: 'thousands' }
+					}
+				});
+			})
+			.catch(error => {
+				console.log(error);
+			})
+			.finally(() => {
+				$('#List .Hourglass').hide();
+			})
+	}
+
+	$.tablesorter.addParser({
+		// set a unique id
+		id: 'thousands',
+		is: (s) => {
+			// return false so this parser is not auto detected
+			return false;
+		},
+		format: (s) => {
+			// format your data for normalization
+			return s.replace('$', '').replace(/,/g, '');
+		},
+		// set type, either numeric or text
+		type: 'numeric'
+	});
+
+	const rankApplications = () => {
+		const url = `/api/Nomination/Application/${year}/RankApplicants`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				bind();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const printApplications = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Applications/ApplicantSheets/Download`;
+		axiosHelper
+			.get(url, config)
+			.then(response => {
+				const contentDisposition = response.headers['content-disposition']
+				const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+				const matches = filenameRegex.exec(contentDisposition);
+				const filename = matches != null && matches[1] ? matches[1].replace(/['"]/g, '') : 'untitled.pdf';
+				const blob = new Blob([response.data], { type: 'application/pdf' });
+				const url = window.URL.createObjectURL(blob);
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', filename);
+				document.body.appendChild(link);
+				link.click();
+				document.body.removeChild(link);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const accessApplication = (e) => {
+		const $applicationData = $(e).closest('tr');
+		const username = $applicationData.attr('username');
+		const password = $applicationData.attr('password');
+		const host = location.host;
+		let target = '';
+		switch (host) {
+			case 'localhost:27025':
+				target = 'localhost:27015';
+				break;
+			case 'staff-staging.ncsfscholarships.org':
+				target = 'nomination-staging.ncsfscholarships.org';
+				break;
+			case 'staff.ncsfscholarships.org':
+				target = 'nomination.ncsfscholarships.org';
+				break;
+		}
+		const token = `${username}|${password}`;
+		const url = `${location.protocol}//${target}?k=${btoa(token)}`;
+		window.open(url, '_blank');
+	}
+
+	const letterSentOn = () => {
+		let letterSentOn = $("#LetterSentOn").val();
+		if (isNullOrEmpty(letterSentOn))
+			letterSentOn = 'now';
+		var url = `/api/Nomination/Applications/LetterSent/${letterSentOn}`;
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				bind();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const viewApplication = (e) => {
+		var tr = $(e).closest('tr');
+		var soid = tr.prop('id').replace('tr-', '');
+		$(e).text('close');
+		$(e).removeClass('View').addClass('Close');
+		const url = `/api/Nomination/Application/${soid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const application = result.data;
+				var tr = `<tr id="trDetails-${soid}" class="Detail"><td id="tdDetails-${soid}" colspan="10">`;
+				tr += `<div class="ViewPanel">`;
+				tr += `<h5>Summary</h5>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Status</div>`;
+				tr += `<div class="Value">${displayValue(application.Status)}</div>`;
+				tr += `</div>`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Created On</div>`;
+				tr += `<div class="Value">${(application.CreatedOn != null ? moment(application.CreatedOn).format("MM/DD/YYYY HH:mm") : "")}</div>`;
+				tr += `<div class="Caption">Letter Sent On</div>`;
+				tr += `<div class="Value">${(application.LetterSentOn != null ? moment(application.LetterSentOn).format("MM/DD/YYYY HH:mm") : "")}</div>`;
+				tr += `<div class="Caption">Started On</div>`;
+				tr += `<div class="Value">${(application.StartedOn != null ? moment(application.StartedOn).format("MM/DD/YYYY HH:mm") : "")}</div>`;
+				tr += `<div class="Caption">Submitted On</div>`;
+				tr += `<div class="Value">${(application.SubmittedOn != null ? moment(application.SubmittedOn).format("MM/DD/YYYY HH:mm") : "")}</div>`;
+				tr += `<div class="Caption">Completed On</div>`;
+				tr += `<div class="Value">${(application.CompletedOn != null ? moment(application.CompletedOn).format("MM/DD/YYYY HH:mm") : "")}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Rejected On</div>`;
+				tr += `<div class="Value">${(application.RejectedOn != null ? moment(application.RejectedOn).format("MM/DD/YYYY HH:mm") : "")}</div>`;
+				tr += `<div class="Caption">Approved On</div>`;
+				tr += `<div class="Value">${(application.ApprovedOn != null ? moment(application.ApprovedOn).format("MM/DD/YYYY HH:mm") : "")}</div>`;
+				tr += `</div>`;
+				tr += `<h5>Personal Information</h5>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Full Name</div>`;
+				tr += `<div class="Value">${displayValue(application.NameFull)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Address</div>`;
+				tr += `<div class="Value">${displayValue(application.Address)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Phone Number</div>`;
+				tr += `<div class="Value">${displayValue(application.PhoneType)}</div>`;
+				tr += `<div class="Value">${displayValue(application.PhoneNumber)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Email Address</div>`;
+				tr += `<div class="Value">${displayValue(application.EmailAddress)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Birth Date</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.BirthdayDate)}</div>`;
+				tr += `<div class="Caption">Birth Place</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.BirthPlace)}</div>`;
+				tr += `<div class="Caption">Gender</div>`;
+				tr += `<div class="Value">${application.ApplicationSelf.GenderName}</div>`;
+				tr += `<div class="Caption">Marital Status</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.MaritalStatus)}</div>`;
+				tr += `<div class="Caption">Citizenship</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.Citizenship)}</div>`;
+				tr += `<div class="Caption">Masonic Relatives</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.MasonicRelatives)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">SchoolName</div>`;
+				tr += `<div class="Value">${displayValue(application.SchoolName)}</div>`;
+				tr += `<div class="Caption">Graduation On</div>`;
+				tr += `<div class="Value">${application.ApplicationSelf.GraduationDate}</div>`;
+				tr += `</div>`;
+				tr += `<div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<h4>Goals</h4>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">University</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.University)}</div>`;
+				tr += `<div class="Caption">Enrollment On</div>`;
+				tr += `<div class="Value">${application.ApplicationSelf.EnrollmentDate}</div>`;
+				tr += `<div class="Caption">Major</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.Major)}</div>`;
+				tr += `<div class="Caption">Profession</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.Profession)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<h4>Activities</h4>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Clubs</div>`;
+				tr += `<div class="Value" style="max-width: 800px; white-space: normal;">${displayValue(application.ApplicationSelf.Clubs)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Student Body Offices</div>`;
+				tr += `<div class="Value" style="max-width: 800px; white-space: normal;">${toMultilines(application.ApplicationSelf.StudentBodyOffices)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Music And Drama</div>`;
+				tr += `<div class="Value" style="max-width: 800px; white-space: normal;">${toMultilines(application.ApplicationSelf.MusicAndDrama)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Sports</div>`;
+				tr += `<div class="Value" style="max-width: 800px; white-space: normal;">${toMultilines(application.ApplicationSelf.Sports)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Church Activities</div>`;
+				tr += `<div class="Value" style="max-width: 800px; white-space: normal;">${toMultilines(application.ApplicationSelf.ChurchActivities)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Community</div>`;
+				tr += `<div class="Value" style="max-width: 800px; white-space: normal;">${toMultilines(application.ApplicationSelf.Community)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Other</div>`;
+				tr += `<div class="Value" style="max-width: 800px; white-space: normal;">${toMultilines(application.ApplicationSelf.Other)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Job</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.Job)}</div>`;
+				tr += `<div class="Caption">Job Hrs Per Week</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.JobHrsPerWeek)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<h4>Financials</h4>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Assets</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.Assets.formatDecimal())}</div>`;
+				tr += `</div>`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Applications</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.Applications)}</div>`;
+				tr += `</div>`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Scholarship Granted</div>`;
+				tr += `<div class="Value">${application.ApplicationSelf.ScholarshipGrantedFlag}</div>`;
+				tr += `<div class="Caption">Scholarship Amount</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationSelf.ScholarshipAmount.formatDecimal())}</div>`;
+				tr += `<div class="Caption">Scholarship Renewable</div>`;
+				tr += `<div class="Value">${application.ApplicationSelf.ScholarshipRenewableFlag}</div>`;
+				tr += `</div>`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Other Source?</div>`;
+				tr += `<div class="Value">${application.ApplicationSelf.IsOtherSourceFlag}</div>`;
+				tr += `<div class="Caption">Other Source</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationSelf.OtherSource)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<h5>Parents</h5>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Marital Status</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.ParentMaritalStatus)}</div>`;
+				tr += `<div class="Caption">Joint AGI</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.JointAGI.formatDecimal())}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Monthly Income : Welfare</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.MoIncWelfare.formatDecimal())}</div>`;
+				tr += `<div class="Caption">AFDC</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.MoIncAFDC.formatDecimal())}</div>`;
+				tr += `<div class="Caption">Pension</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.MoIncPension.formatDecimal())}</div>`;
+				tr += `<div class="Caption">Investments</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.MoIncInvestments.formatDecimal())}</div>`;
+				tr += `<div class="Caption">Worker Comp</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.MoIncWorkerComp.formatDecimal())}</div>`;
+				tr += `<div class="Caption">Child Support</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.MoIncChildSupport.formatDecimal())}</div>`;
+				tr += `<div class="Caption">Other</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.MoIncOther.formatDecimal())}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Other Details</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.MoInOtherDetail)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Home Status</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.HomeStatus)}</div>`;
+				tr += `<div class="Caption">Home Value</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.HomeValue.formatDecimal())}</div>`;
+				tr += `<div class="Caption">Mortgage</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.Mortgage.formatDecimal())}</div>`;
+				tr += `<div class="Caption">Yearly Contribution</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.YearlyContribution.formatDecimal())}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Need Comment </div>`;
+				tr += `<div class="MultilineValue">`;
+				tr += `<div id="Value" style="max-width: 800px; white-space: normal;">${toMultilines(application.ApplicationParents.NeedComment)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<h6>Parent #1</h6>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Name</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.FatherName)}</div>`;
+				tr += `<div class="Caption">Birth Place</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.FatherBirthPlace)}</div>`;
+				tr += `<div class="Caption">US Citizen</div>`;
+				tr += `<div class="Value">${application.ApplicationParents.FatherCitizenship}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Address</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.FatherAddress)}</div>`;
+				tr += `<div class="Caption">Phone Number</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.FatherPhoneNumber)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Profession</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.FatherProfession)}</div>`;
+				tr += `<div class="Caption">Gross Income</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.FatherAGI.formatDecimal())}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Electronic Signature</div>`;
+				tr += `<div class="Value">${application.ApplicationParents.FatherSignFlag}</div>`;
+				tr += `<div class="Caption">Signed By</div>`;
+				tr += `<div class="Value">${application.ApplicationParents.FatherSignedName}</div>`;
+				tr += `<div class="Caption">Signed On</div>`;
+				tr += `<div class="Value">${application.ApplicationParents.FatherSignDate}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<h6>Parent #2</h6>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Name</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.MotherName)}</div>`;
+				tr += `<div class="Caption">Birth Place</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.MotherBirthPlace)}</div>`;
+				tr += `<div class="Caption">US Citizen</div>`;
+				tr += `<div class="Value">${(application.ApplicationParents.MotherIsUS ? "Yes" : "No")}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Address</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.MotherAddress)}</div>`;
+				tr += `<div class="Caption">Phone Number</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.MotherPhoneNumber)}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Profession</div>`;
+				tr += `<div class="Value">${displayValue(application.ApplicationParents.MotherProfession)}</div>`;
+				tr += `<div class="Caption">Gross Income</div>`;
+				tr += `<div class="Value">$ ${displayValue(application.ApplicationParents.MotherAGI.formatDecimal())}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<div class="Section">`;
+				tr += `<div>`;
+				tr += `<div class="Caption">Electronic Signature</div>`;
+				tr += `<div class="Value">${application.ApplicationParents.MotherSignFlag}</div>`;
+				tr += `<div class="Caption">Signed By</div>`;
+				tr += `<div class="Value">${application.ApplicationParents.MotherSignedName}</div>`;
+				tr += `<div class="Caption">Signed On</div>`;
+				tr += `<div class="Value">${application.ApplicationParents.MotherSignDate}</div>`;
+				tr += `</div>`;
+				tr += `</div>`;
+				tr += `<h5>Dependents</h5>`;
+				if (application.ApplicationDependents.length > 0) {
+					application.ApplicationDependents.forEach(dependent => {
+						tr += `<div class="Section">`;
+						tr += `<div>`;
+						tr += `<div class="Caption">Name</div>`;
+						tr += `<div class="Value">${displayValue(dependent.FullName)}</div>`;
+						tr += `<div class="Caption">Relationship</div>`;
+						tr += `<div class="Value">${displayValue(dependent.Relationship)}</div>`;
+						tr += `<div class="Caption">Year of birth</div>`;
+						tr += `<div class="Value">${displayValue(dependent.BirthYear)}</div>`;
+						tr += `<div class="Caption">Parent #1's %</div>`;
+						tr += `<div class="Value">${displayValue(dependent.FatherDegree)}%</div>`;
+						tr += `<div class="Caption">Parent #2's %</div>`;
+						tr += `<div class="Value">${displayValue(dependent.MotherDegree)}% </div>`;
+						tr += `<div class="Caption">Comment</div>`;
+						tr += `<div class="Value">${displayValue(dependent.Comment)}</div>`;
+						tr += `</div>`;
+						tr += `</div>`;
+					})
+				}
+				tr += `</td>`;
+				tr += `</tr>`;
+				$("#tr-" + soid).after(tr);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const closeApplication = (e) => {
+		var tr = $(e).closest('tr');
+		var soid = tr.prop('id').replace('tr-', '');
+		$("#trDetails-" + soid).remove();
+		$(e).text('view');
+		$(e).removeClass('Close').addClass('View');
+	}
+
+	const printApplication = (e) => {
+		var tr = $(e).closest('tr');
+		var soid = tr.prop('id').replace('tr-', '');
+		var config = { responseType: 'blob' };
+		const url = `api/Nomination/Applications/DownloadApplicantSheet/${soid}`;
+		axiosHelper
+			.get(url, config)
+			.then(response => {
+				const contentDisposition = response.headers['content-disposition']
+				const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+				const matches = filenameRegex.exec(contentDisposition);
+				const filename = matches != null && matches[1] ? matches[1].replace(/['"]/g, '') : 'untitled.pdf';
+				const blob = new Blob([response.data], { type: 'application/pdf' });
+				const url = window.URL.createObjectURL(blob);
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', filename);
+				document.body.appendChild(link);
+				link.click();
+				document.body.removeChild(link);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteApplication = (e) => {
+		if (confirm('Are you sure that you want to delete this application?')) {
+			var tr = $(e).closest('tr');
+			var soid = tr.prop('id').replace('tr-', '');
+			const url = `api/Nomination/Application/${soid}`;
+			axiosHelper
+				.delete(url)
+				.then(result => {
+					Swal.fire(
+						'Deleted!',
+						'Item deleted.',
+						'success'
+					)
+					tr.remove();
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const toggleFlag = (e) => {
+		var soid = $(e).closest('tr').attr('id').replace('tr-', '');
+		var flag = $(e).attr('flag');
+		var url = `api/Nomination/Application/${soid}/ToggleApplicationFlag/${flag}`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				var cssClass = 'Has' + flag;
+				var submitted = parseInt($("#CountSubmitted").text());
+				var completed = parseInt($("#CountCompleted").text());
+				if ($(e).hasClass(cssClass)) {
+					$(e).removeClass(cssClass);
+					if (flag == 'Submitted') {
+						$("#CountSubmitted").text(submitted - 1);
+					}
+					if (flag == 'Completed') {
+						$("#CountSubmitted").text(submitted + 1);
+						$("#CountCompleted").text(completed - 1);
+					}
+				} else {
+					$(e).addClass(cssClass);
+					if (flag == 'Submitted') {
+						$("#CountSubmitted").text(submitted + 1);
+					}
+					if (flag == 'Completed') {
+						$("#CountSubmitted").text(submitted - 1);
+						$("#CountCompleted").text(completed + 1);
+					}
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const fixMomDad = () => {
+		if (confirm('Are you sure that you want to fix Mom/Dad?')) {
+			var data = "{ }";
+			var request = $.ajax({
+				type: "POST",
+				url: "/Ajax/FixMomDad",
+				contentType: "application/json",
+				data: data,
+				dataType: "json"
+			});
+			request.done(result => {
+				window.location = window.location;
+			});
+		}
+	}
+</script>
+<style>
+	.Access { cursor: pointer; color: blue; }
+	.Access.Mono { font-family: monospace; font-size: 9pt; }
+	.Print { cursor: pointer; font-size: 12px; }
+	#List tr { white-space: nowrap; }
+	table div.Section { border: none; }
+</style>

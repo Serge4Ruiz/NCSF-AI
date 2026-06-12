@@ -1,0 +1,91 @@
+﻿<div id="Calendar"></div>
+<script type="text/javascript">
+	const buildCalendar = () => {
+		const url = "/api/Nomination/NominationProcesses/CurrentCalendar";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var calendar = result.data;
+				var tr = `<table border="0" cellpadding="0" cellspacing="0" class="Calendar">`;
+				tr += `<tr>`;
+				tr += `<td></td>`;
+				tr += `<td align="center" colspan="5" style="border-left: 1px solid Silver; border-bottom: 1px solid Silver;">Jan</td>`;
+				tr += `<td align="center" colspan="5" style="border-left: 1px solid Silver; border-bottom: 1px solid Silver;">Feb</td>`;
+				tr += `<td align="center" colspan="5" style="border-left: 1px solid Silver; border-bottom: 1px solid Silver;">Mar</td>`;
+				tr += `<td align="center" colspan="5" style="border-left: 1px solid Silver; border-bottom: 1px solid Silver;">Apr</td>`;
+				tr += `<td align="center" colspan="5" style="border-left: 1px solid Silver; border-bottom: 1px solid Silver;">May</td>`;
+				tr += `<td style="border-left: 1px solid Silver;"></td>`;
+				tr += `</tr>`;
+				const today = moment(new Date()).format('YYYY-MM-DD');
+				calendar.forEach(day => {
+					var cssClass = "CalendarDay";
+					if (day.MonthDays[0] == 0) { cssClass = "CalendarDaySunday"; }
+					if (day.MonthDays[0] == 6) { cssClass = "CalendarDaySaturday"; }
+					tr += `<tr class="${cssClass}">`;
+					var dayOfWeek;
+					switch (day.MonthDays[0]) {
+						case 0:
+							dayOfWeek = "Su"
+							break;
+						case 1:
+							dayOfWeek = "M"
+							break;
+						case 2:
+							dayOfWeek = "Tu"
+							break;
+						case 3:
+							dayOfWeek = "W"
+							break;
+						case 4:
+							dayOfWeek = "Th"
+							break;
+						case 5:
+							dayOfWeek = "F"
+							break;
+						case 6:
+							dayOfWeek = "Sa"
+							break;
+					}
+					tr += `<td class="CalendarDay">${dayOfWeek}</td>`
+					for (var i = 1; i < 6; i++) {
+						var ev = day.EventTypes[i];
+						if (ev == 1) {
+							tr += `<td class="Event1" title="${day.EventLabels[i]}"></td>`;
+						} else {
+							tr += `<td class="Event0" title="${day.EventLabels[i]}"></td>`;
+						}
+						if (ev == 2) {
+							tr += `<td class="Event2" title="${day.EventLabels[i]}"></td>`;
+						} else {
+							tr += `<td class="Event0" title="${day.EventLabels[i]}"></td >`;
+						}
+						if (ev == 4) {
+							tr += `<td class="Event3" title="${day.EventLabels[i]}"></td>`;
+						} else {
+							tr += `<td class="Event0" title="${day.EventLabels[i]}"></td>`;
+						}
+						if (ev == 8) {
+							tr += `<td class="Event4" title="${day.EventLabels[i]}"></td>`;
+						} else {
+							tr += `<td class="Event0" title="${day.EventLabels[i]}"></td>`;
+						}
+						if (day.MonthDays[i] == 0) {
+							tr += `<td class="CalendarDate"></td>`;
+						} else {
+							var cssClassDate = "CalendarDate";
+							if (moment(new Date(year, i - 1, day.MonthDays[i])).format('YYYY-MM-DD') == today) {
+								cssClassDate += " Today";
+							}
+							tr += `<td class="${cssClassDate}">${day.MonthDays[i]}</td>`;
+						}
+					}
+					tr += `</tr>`;
+				})
+				tr += `</table>`;
+				$("#Calendar").html(tr);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

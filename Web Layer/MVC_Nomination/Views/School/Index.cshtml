@@ -1,0 +1,104 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutApplication.cshtml";
+}
+<h2>School Access</h2>
+<div id="SchoolSummary" style="display: none; background-color: #f8f8f8; border: 1px dashed #c0c0c0; border-radius: 5px; padding: 10px;">
+	<h3>School Information</h3>
+	@Html.Partial("/Views/School/Controls/SchoolSummary.cshtml")
+</div>
+<div id="NominationPanel" style="display: none; margin-top: 10px;">
+	<h3>Student Nomination</h3>
+	<div id="NominationButton" style="display: none; ">
+		<button type="button" class="BtnActive" onclick="createNomination()">Create a Nomination</button>
+		<div>Click to create a new and unique nomination for the year <span id="NominationYear">...</span></div>
+	</div>
+	<div id="NominationForm" style="display: none; ">
+		<div class="Box" style="width: 700px; padding: 10px;">
+			@Html.Partial("/Views/School/Controls/Nomination.cshtml")
+		</div>
+	</div>
+	<div id="NominationSummary" style="display: none;">
+		@Html.Partial("/Views/School/Controls/NominationSummary.cshtml")
+	</div>
+	<div style="height: 40px;"></div>
+</div>
+<div id="ErrorMessage"></div>
+<script type="text/javascript">
+	var school;
+	var year = moment(new Date()).add(2, 'M').format("YYYY");
+	var nomination;
+
+	$(document).ready(() => {
+		$('#NominationYear').text(year);
+		getSchool();
+	})
+
+	const getSchool = () => {
+		var soid = localStorage.Soid;
+		const url = `/api/Nomination/School/${soid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const school = result.data;
+				localStorage.School = JSON.stringify(school);
+				bind();
+			})
+			.catch(error => {
+				alert(error);
+				//location.replace('/');
+			})
+	}
+
+	const bind = () => {
+		var schoolSoid = localStorage.Soid;
+		if (schoolSoid) {
+			school = JSON.parse(localStorage.School);
+			bindSchoolSummary();
+			$('#SchoolSummary').show();
+			displayNomination();
+			$('#NominationPanel').show();
+		} else {
+			localStorage.clear();
+			location.replace('/');
+		}
+	}
+
+	const displayNomination = ()  => {
+		const url = `/api/Nomination/NominationProcesses/CurrentModelProcess/${school.Soid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				nomination = result.data;
+				if (nomination) {
+					if (nomination.SubmittedOn) {
+						bindSummary();
+						$("#NominationSummary").show();
+					} else {
+						bindNomination();
+						$("#NominationForm").show();
+					}
+				} else {
+					$("#NominationButton").show();
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const createNomination = () => {
+		const url = `/api/Nomination/Schools/${school.Soid}/Nominate/${year}`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				window.location.reload();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<style>
+	.ItemType { display: inline-block; margin: 0 5px; font-size: 8pt; background-color: #e0e0e0; border: 1px solid #c0c0c0; border-radius: 5px; padding: 0 3px; line-height: 14px; }
+	div.Box { background-color: #fff; margin: 10px; padding: 20px; box-shadow: inset 0 -3em 3em rgb(200 200 200 / 30%), 0 0 0 2px white, 0.3em 0.3em 1em rgb(100 100 100 / 60%); overflow: auto; margin: 5px; vertical-align: top; }
+</style>

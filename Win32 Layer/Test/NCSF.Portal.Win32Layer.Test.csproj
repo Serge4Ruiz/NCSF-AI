@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<AssemblyName>NCSF.Portal.Win32Layer.Test</AssemblyName>
+		<RootNamespace>NCSF.Portal.Win32Layer.Test</RootNamespace>
+		<StartupObject>NCSF.Portal.Win32Layer.Test.Program</StartupObject>
+	</PropertyGroup>
+	<ItemGroup>
+		<None Update="appsettings*.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Data\NCSF.Portal.CommonLayer.Data.csproj" />
+		<ProjectReference Include="..\..\Data Layer\MongoDB\NCSF.Portal.DataLayer.MongoDB.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Analytics\NCSF.Portal.DataAccessLayer.Analytics.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Admin\NCSF.Portal.DataAccessLayer.Admin.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Membership\NCSF.Portal.DataAccessLayer.Membership.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Banquets\NCSF.Portal.DataAccessLayer.Banquets.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Communication\NCSF.Portal.DataAccessLayer.Communication.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\NominationProcess\NCSF.Portal.DataAccessLayer.NominationProcess.csproj" />
+		<ProjectReference Include="..\..\Data Access Layer\Nomination\NCSF.Portal.DataAccessLayer.Nomination.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Analytics\NCSF.Portal.ServiceLayer.Analytics.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Admin\NCSF.Portal.ServiceLayer.Admin.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Membership\NCSF.Portal.ServiceLayer.Membership.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Banquets\NCSF.Portal.ServiceLayer.Banquets.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Communication\NCSF.Portal.ServiceLayer.Communication.csproj" />
+		<ProjectReference Include="..\..\Service Layer\NominationProcess\NCSF.Portal.ServiceLayer.NominationProcess.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Nomination\NCSF.Portal.ServiceLayer.Nomination.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Exporters\NCSF.Portal.ServiceLayer.Exporters.csproj" />
+		<ProjectReference Include="..\..\Service Layer\Importers\NCSF.Portal.ServiceLayer.Importers.csproj" />
+		<ProjectReference Include="..\..\Service Layer\MailClient\NCSF.Portal.ServiceLayer.MailClient.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Analytics\NCSF.Portal.BusinessLayer.Analytics.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Admin\NCSF.Portal.BusinessLayer.Admin.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Membership\NCSF.Portal.BusinessLayer.Membership.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Banquets\NCSF.Portal.BusinessLayer.Banquets.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Communication\NCSF.Portal.BusinessLayer.Communication.csproj" />
+		<ProjectReference Include="..\..\Business Layer\NominationProcess\NCSF.Portal.BusinessLayer.NominationProcess.csproj" />
+		<ProjectReference Include="..\..\Business Layer\Nomination\NCSF.Portal.BusinessLayer.Nomination.csproj" />
+	</ItemGroup>
+</Project>

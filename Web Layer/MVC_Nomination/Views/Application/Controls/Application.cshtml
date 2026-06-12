@@ -1,0 +1,131 @@
+﻿<div id="Application" class="Updatable" action="/api/Nomination/Applications/UpdateApplication">
+	<div id="" class="Form">
+		<h4>Name</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">First Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameFirst" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Middle Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameMiddle" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Last Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameLast" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+		</table>
+		<h4>Address</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Street</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrStreet" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Line 2</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrLine2" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">City</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrCity" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">State</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrState" style="width: 50px;" readonly="readonly" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Zip</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrZip" style="width: 50px;" class="Zip" />
+				</td>
+			</tr>
+		</table>
+		<h4>Contact</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Phone Type</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<select id="PhoneType">
+						<option value="">-- select --</option>
+						<option value="Home">Home</option>
+						<option value="Cell">Cell</option>
+						<option value="Other">Other</option>
+					</select>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Phone Number</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="PhoneNumber" class="Phone" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Email Address</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="EmailAddress" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	const bindApplication = () => {
+		model = application;
+		$('#Application').attr('Soid', model.Soid);
+		$("#LetterSentOn").val(model.LetterSentOn ? moment(model.LetterSentOn).format('YYYY-MM-DD HH:mm') : null);
+		$("#StartedOn").val(model.StartedOn ? moment(model.StartedOn).format('YYYY-MM-DD HH:mm') : null);
+		$("#SubmittedOn").val(model.SubmittedOn ? moment(model.SubmittedOn).format('YYYY-MM-DD HH:mm') : null);
+		$("#CompletedOn").val(model.CompletedOn ? moment(model.CompletedOn).format('YYYY-MM-DD HH:mm') : null);
+		$("#NameFirst").val(model.NameFirst);
+		$("#NameMiddle").val(model.NameMiddle);
+		$("#NameLast").val(model.NameLast);
+		$("#AddrStreet").val(model.AddrStreet);
+		$("#AddrLine2").val(model.AddrLine2);
+		$("#AddrCity").val(model.AddrCity);
+		$("#AddrState").val(model.AddrState);
+		$("#AddrZip").val(model.AddrZip);
+		$("#PhoneNumber").val(model.PhoneNumber);
+		$("#PhoneType").val(model.PhoneType);
+		$("#EmailAddress").val(model.EmailAddress);
+	}
+
+	const readApplication = () => {
+		model = {};
+		model.NameFirst = $("#NameFirst").val();
+		model.NameMiddle = $("#NameMiddle").val();
+		model.NameLast = $("#NameLast").val();
+		model.AddrStreet = $("#AddrStreet").val();
+		model.AddrLine2 = $("#AddrLine2").val();
+		model.AddrCity = $("#AddrCity").val();
+		model.AddrState = $("#AddrState").val();
+		model.AddrZip = $("#AddrZip").val();
+		model.PhoneNumber = $("#PhoneNumber").val();
+		model.PhoneType = $("#PhoneType").val();
+		model.EmailAddress = $("#EmailAddress").val();
+	}
+</script>

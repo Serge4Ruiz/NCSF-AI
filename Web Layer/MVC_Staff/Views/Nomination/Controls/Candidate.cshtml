@@ -1,0 +1,142 @@
+﻿<h4>Personal Information</h4>
+<table class="Form">
+	<tr valign="top">
+		<td class="Label Readonly">Name</td>
+		<td class="Outcome"></td>
+		<td class="Value" id="CandidateFullName"></td>
+	</tr>
+	<tr valign="top">
+		<td class="Label Readonly">Address</td>
+		<td class="Outcome"></td>
+		<td class="Value" id="CandidateAddress"></td>
+	</tr>
+	<tr valign="top">
+		<td class="Label Readonly">Rank</td>
+		<td class="Outcome"></td>
+		<td class="Value" id="CandidateRank"></td>
+	</tr>
+	<tr valign="top">
+		<td class="Label Readonly">GPA</td>
+		<td class="Outcome"></td>
+		<td class="Value" id="CandidateGPA"></td>
+	</tr>
+	<tr valign="top">
+		<td class="Label Readonly">Status</td>
+		<td class="Outcome"></td>
+		<td class="Value" id="CandidateStatus"></td>
+	</tr>
+</table>
+<h4>Interview</h4>
+<table class="Form Editable">
+	<tr valign="top">
+		<td class="Label Readonly">Time</td>
+		<td class="Outcome"></td>
+		<td class="Value" id="CandidateInterviewTime"></td>
+	</tr>
+	<tr valign="top">
+		<td class="Label Readonly">Team</td>
+		<td class="Outcome"></td>
+		<td class="Value" id="CandidateInterviewerNames"></td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Distance</td>
+		<td class="Outcome"></td>
+		<td class="Input">
+			<input type="text" id="CandidateDistance" class="Num Cost Distance" />
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Travel Cost</td>
+		<td class="Outcome"></td>
+		<td class="Input">
+			<input type="text" id="CandidateTravelCost" class="Num Cost Travel" readonly />
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Tolls</td>
+		<td class="Outcome"></td>
+		<td class="Input">
+			<input type="text" id="CandidateTolls" class="Num Cost Tolls" />
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Hotel</td>
+		<td class="Outcome"></td>
+		<td class="Input">
+			<input type="text" id="CandidateHotel" class="Num Cost Hotel" />
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Payment</td>
+		<td class="Outcome"></td>
+		<td class="Input">
+			<input type="text" id="CandidatePayment" class="Num Payment" readonly />
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Meal</td>
+		<td class="Outcome"></td>
+		<td class="Input">
+			<select id="CandidateMeal">
+				<option value="">-- select --</option>
+			</select>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="Label">Notes</td>
+		<td class="Outcome"></td>
+		<td class="Input">
+			<input type="text" id="CandidateNotes" style="width: 400px;" />
+		</td>
+	</tr>
+</table>
+<h4>Guests</h4>
+<div id="Guests"></div>
+<script type="text/javascript">
+	const bindCandidate = () => {
+		$("#CandidateFullName").text(`${candidate.FirstName} ${candidate.LastName} (${candidate.FullName}`);
+		$("#CandidateAddress").text(`${candidate.AddrStreet} - ${candidate.AddrCity}, CA ${candidate.AddrZipCode}`);
+		$("#CandidateRank").text(`${candidate.Rank}`);
+		$("#CandidateGPA").text(`${candidate.GPANonWeighted.formatDecimal(4)} | ${candidate.GPAWeighted.formatDecimal(4)}`);
+		$("#CandidateStatus").text(`${candidate.Status}`);
+		$("#CandidateInterviewTime").text(`${moment(candidate.InterviewTime).format("YYYY/MM/DD")}`);
+		$("#CandidateInterviewerNames").text(`${candidate.InterviewerNames}`);
+		$("#CandidateDistance").val(candidate.Distance.formatDecimal(2));
+		$("#CandidateTravelCost").val(candidate.TravelCost.formatDecimal(2));
+		$("#CandidateTolls").val(candidate.Tolls.formatDecimal(2));
+		$("#CandidateHotel").val(candidate.Hotel.formatDecimal(2));
+		$("#CandidatePayment").val(candidate.Payment.formatDecimal(2));
+		$("#CandidateNotes").val(candidate.Notes);
+		var guests = candidate.Guests.filter(g => g.Relationship != null);
+		let i = 0;
+		let div = '';
+		$.each(guests, (index, guest) => {
+			i++;
+			div += `<div class="Field">`;
+			div += `<div class="Label">Guest ${i}</div>`;
+			div += `<div class="NoInfo" title=""></div>`;
+			div += `<div class="Value">${guest.Relationship} - ${guest.Meal} - ${displayValue(guest.Notes)}</div>`;
+			div += `</div>`;
+		})
+		$('#Guests').html(div);
+		const url = `/api/Nomination/NominationProcesses/CurrentProcess`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				process = result.data;
+				interview = process.Interview;
+				mpg = interview.MPG;
+				fuelPrice = interview.FuelPrice;
+				$.each(interview.MealChoices.split(";"), (index, meal) => {
+					let option = `<option value="${meal}">${meal}</option>`;
+					$('#CandidateMeal').append(option);
+					$('#GuestMeal').append(option);
+				})
+				$("#CandidateMeal").val(candidate.Meal);
+				compute();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

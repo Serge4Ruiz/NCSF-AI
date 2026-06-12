@@ -1,0 +1,60 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Pictures";
+}
+<style type="text/css">
+	.FieldName { color: #0000ff; }
+	.OldValue { color: #888888; }
+	.NewValue { color: #3ED507; }
+	.Archive { color: #ff0000; margin-right: 5px; cursor: pointer; }
+	.Thumb { width: 48px; margin: 1px; border: 1px solid #000; border-radius: 6px; }
+</style>
+<h2>Pictures</h2>
+<ul id="Pictures">
+</ul>
+<script type="text/javascript">
+	var user = JSON.parse(sessionStorage.User)
+	$(document).ready(() => {
+		bind();
+		$("#NavMembersPictures").addClass("Selected")
+		$(document).on('click', '.Archive', () => { archive($(this)); });
+	})
+
+	const bind = () => {
+		$("#Changes").empty();
+		const url = "api/Membership/MemberChanges/ListPictures";
+		axiosHelper
+			.get(url)
+			.then(() => {
+				$.each(result.data, (index, change) => {
+					var li = `<li id="${change.Soid}">`;
+					li += `	<span class="Archive">x</span>`;
+					li += `	<img class="Thumb" src="/Content/Pictures/${change.NewValue}.jpg" />`;
+					li += `	<a href="/Member/Member/${change.MemberSoid}" target="_blank">${change.MemberName}</a>`;
+					li += `	added a new picture`;
+					li += `</li>`;
+					$("#Pictures").append(li);
+				})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const archive = (e) => {
+		var li = $(e).closest('li');
+		var soid = li.prop('id');
+		const url = `/api/Membership/MemberChanges/${user.Soid}/Archive/${soid}`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				li.remove();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

@@ -1,0 +1,121 @@
+@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+}
+<h2>Staff Access</h2>
+<div class="Box">
+	<table class="Form" id="Credentials">
+		<tr>
+			<td class="Label">User Name</td>
+			<td class="Input">
+				<input type="text" id="UserName" style="width: 200px" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">Password</td>
+			<td class="Input">
+				<input type="password" id="Password" style="width: 200px" />
+				<i class="fas fa-eye Password"></i>
+			</td>
+		</tr>
+		<tr>
+			<td></td>
+			<td>
+				<div id="Wait"></div>
+			</td>
+		</tr>
+		<tr>
+			<td></td>
+			<td>
+				<div id="ErrorMessage" class="Error"></div>
+			</td>
+		</tr>
+		<tr>
+			<td></td>
+			<td>
+				<button type="button" id="Active" class="Active" style="padding: 2px 10px;" onclick="login()">Login</button>
+			</td>
+		</tr>
+		<tr>
+			<td></td>
+			<td>
+				<a href="/Credentials/PasswordRecovery">Forgot password?</a>
+			</td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$('#UserName').focus();
+		$('#UserName').keyup(e => {
+			$('#ErrorMessage').text('');
+			$('#Password').val('');
+		});
+		$('#Password').keyup(e => {
+			$('#ErrorMessage').text('');
+			if (e.keyCode == 13) {
+				login();
+			}
+		});
+		const userSoid = getPathSoid();
+		if (userSoid && userSoid.length == 24) {
+			const url = `/api/Admin/User/${userSoid}`;
+			axiosHelper
+				.get(url)
+				.then(result => {
+					const user = result.data;
+					$('#UserName').val(user.UserName);
+					$('#Password').val(atob(user.Password));
+					login();
+				})
+		}
+	});
+
+	const login = () => {
+		$('#ErrorMessage').text('');
+		$('#Wait').html('<i class="fas fa-spinner fa-spin"></i> retrieving your information');
+		$('#BtnLogin').removeClass('BtnActive');
+		$('#BtnLogin').unbind('click');
+		const data = {}
+		data.UserName = $('#UserName').val();
+		data.Password = btoa($('#Password').val());
+		data.Source = window.location.host;
+		const url = '/api/Credentials/Login';
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				const user = result.data;
+				localStorage.UserSoid = user.Soid;
+				localStorage.ScreenName = user.ScreenName;
+				localStorage.Role = user.Role;
+				localStorage.Token = user.Token;
+				switch (user.Type) {
+					case 'Staff':
+						window.location = '/Admin';
+						break;
+					default:
+						const host = location.host;
+						let target = '';
+						switch (host) {
+							case 'localhost:27025':
+								target = 'localhost:27005';
+								break;
+							case 'staff-staging.ncsfscholarships.org':
+								target = 'staging.ncsfscholarships.org';
+								break;
+							case 'staff.ncsfscholarships.org':
+								target = 'www.ncsfscholarships.org';
+								break;
+						}
+						const url = `${target}/Member/Membership/`;
+						window.open(url, '_blank');
+						break;
+				}
+			})
+			.catch(error => {
+				$('#Wait').html('');
+				$('#ErrorMessage').text('Invalid Credentials');
+				$('#BtnLogin').click(() => { login(); });
+				$('#BtnLogin').addClass('Active');
+			});
+	}
+</script>

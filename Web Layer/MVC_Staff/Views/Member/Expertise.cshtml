@@ -1,0 +1,51 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Expertise";
+}
+<h1>Expertise</h1>
+	<div id="Loading">Loading...</div>
+	<ol id="Expertises"></ol>
+	<div class="NoData" id="Empty" style="display: none;">There is no expertise at this time.</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	var members;
+	$(document).ready(() => {
+		bind();
+		$("#NavMembersExpertise").addClass("Selected")
+	})
+
+	const bind = () => {
+		var expertises = {}
+		const url = `api/Membership/Members/Expertise`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				members = result.data;
+				$.each(members, (index, member) => {
+					if (!Object.hasOwn(expertises, member.Expertise)) {
+						expertises[member.Expertise] = {};
+					}
+					expertises[member.Expertise][member.Soid] = member.NameFull;
+				})
+				if (Object.keys(expertises).length > 0) {
+					$.each(expertises, (index, expertise) => {
+						var li = `<li>`;
+						li += index;
+						li += `<ul type="a">`;
+						$.each(expertises[index], (soid, name) => {
+							li += `<li><a href="/Member/Member/${soid}">${name}</a></li>`;
+						})
+						li += `</ul>`;
+						li += `</li>`;
+						$("#Expertises").append(li);
+					})
+				} else {
+					$("#Empty").show();
+					$("#Expertises").hide();
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

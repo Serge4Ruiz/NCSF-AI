@@ -1,0 +1,190 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Nominee";
+}
+<div class="Button BtnDelete" style="float: right;" onclick="deleteNomination()">delete</div>
+<div class="Button BtnActive" style="float: right; padding: 0 4px;" title="Undo the submission, allowing the School to modify" onclick="revertNomination()">revert submission</div>
+<div class="Button BtnActive" style="float: right; padding: 0 4px;" title="Copy the Nomination data to the Application" onclick="copyToApplication()">copy to application</div>
+<div class="Button BtnActive" style="float: right; padding: 0 4px;" title="Access to the School site as a Manager" onclick="accessNomination()">access nomination</div>
+<h2>Nomination</h2>
+<div class="Title">
+	<span id="NameFull">...</span>
+	<a id="SchoolLink" href="/Nomination/School" style="font-size: 12pt;">...</a>
+	<span id="MasonicSummary" style="margin-left: 10px; font-size: 10pt;">under Masonic Sponsorship of <span id="MasonicSponsor" style="font-weight: bold;">...</span></span>
+</div>
+<table class="Tabs">
+	<tr>
+		<td class="TabSpacing"></td>
+		<td class="Tab Selected" id="TabSummary">Summary</td>
+		<td class="TabSpacing"></td>
+		<td class="Tab" id="TabNomination">Nomination</td>
+		<td class="TabSpacing TabTrail"></td>
+	</tr>
+</table>
+<div class="Panels">
+	<div class="Panel Selected" id="PnlSummary">
+		@Html.Partial("/Views/Nomination/Controls/NominationSummary.cshtml")
+	</div>
+	<div class="Panel" id="PnlNomination">
+		<div id="BlockSchool">
+			@Html.Partial("/Views/Nomination/Controls/NominationEdit.cshtml")
+		</div>
+		<div id="BlockMason">
+			@Html.Partial("/Views/Nomination/Controls/NominationMasonicEdit.cshtml")
+		</div>
+	</div>
+</div>
+<div id="TotalLengthPanel" class="Shadow">
+	<div>You have used <span style="font-weight: bold;" id="ThisLength">0</span>/<span id="ThisTotal">0</span> for this box</div>
+	<div>The total characters used is <span style="font-weight: bold;" id="TotalLength">0</span>/500</div>
+</div>
+<div id="InstructionsPanel" class="Shadow">
+	<div style="color: #5F0F0B; font-weight: bold;">Instructions</div>
+	<div id="InstructionsText" style="color: #5F0F0B;"></div>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	var year = moment(new Date()).add(2, 'M').format("YYYY")
+	var nomination;
+
+	$(document).ready(function() {
+		bind();
+		$(document).on('click', '.Now', () => { setNow($(this)); })
+		$(document).on('click', '.Remove', () => { clearField($(this)); })
+	})
+
+	const bind = () => {
+		const url = "/api/Nomination/NominationProcesses/CurrentProcess";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var processSoid = result.data.Soid;
+				var nominationSoid = getPathSoid();
+				const url = `/api/Nomination/NominationProcess/${processSoid}/Nominations/${nominationSoid}`
+				axiosHelper(url)
+				.then(result => {
+					nomination = result.data;
+					$("#NameFull").text(nomination.NameFull);
+					bindNominationSummary();
+					if (nomination.MasonicSponsor) {
+						$("#SchoolLink").remove();
+						var masonicInfo = nomination.RecommendedBy;
+						if (nomination.MasonicLodges)
+							masonicInfo += ' [' + nomination.MasonicLodges + ']';
+						$("#MasonicSponsor").text(masonicInfo);
+						$("#BlockSchool").remove();
+						bindMasonicSponsor();
+					} else {
+						$("#SchoolLink").text(nomination.SchoolName);
+						$("#SchoolLink").attr('href', `/Nomination/School/${nomination.SchoolSoid}`);
+						$("#MasonicSummary").remove();
+						$("#BlockMason").remove();
+						bindNomination();
+					}
+				})
+				.catch(error => {
+					console.log(error);
+				});
+				const winUrl = window.location.href;
+				const urlObj = new URL(winUrl);
+				const searchParams = new URLSearchParams(urlObj.search);
+				if (searchParams.get('v') == "e")
+					$("#TabNomination").click();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const updateNominationField = (e) => {
+		var data = {};
+		data.FieldName = $(e).attr("id").replace("Nomination", "");
+		data.Data = $(e).val();
+		data.ObjectSoid = nomination.Soid;
+		const url = `/api/Nomination/NominationProcesses/${year}/UpdateNomination`;
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					displayOutcome(e);
+					bind();
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const setNow = (e) => {
+		var data = {};
+		data.FieldName = $(e).closest('div.Field').attr('id');
+		data.Data = new Date();
+		data.ObjectSoid = nomination.Soid;
+		const url = `/api/Nomination/NominationProcesses/${year}/UpdateNomination`;
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					console.log("ok");
+					showOutcomeByButton(e, true);
+					bind();
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const clearField = (e) => {
+		var data = {};
+		data.FieldName = $(e).closest('div.Field').attr('id');
+		data.Data = null;
+		data.ObjectSoid = nomination.Soid;
+		const url = `/api/Nomination/NominationProcesses/${year}/UpdateNomination`;
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					console.log("ok");
+					showOutcomeByButton(e, true);
+					bind();
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const revertNomination = () => {
+		var url = `api/Nomination/NominationProcess/${year}/RevertNomination/${nomination.Soid}`
+		axiosHelper
+			.patch(url)
+			.then(result => {
+				Swal.fire(
+					'Success',
+					'Nomination reverted',
+					'success'
+				)
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const copyToApplication= () => {
+		var url = `api/Nomination/NominationProcess/${year}/CopyToApplication/${nomination.Soid}`
+		axiosHelper
+			.post(url)
+			.then(result => {
+				window.open(`/Nomination/Application/${result.data}`);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+
+	}
+
+	const accessNomination = () => {
+		window.open(`/Nomination/School?soid=${nomination.SchoolSoid}`, "_blank");
+	}
+</script>

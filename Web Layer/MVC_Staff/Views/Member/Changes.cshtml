@@ -1,0 +1,127 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Changes";
+}
+<h2>Changes</h2>
+<button type="button" class="Button BtnDelete" style="float: right;" onclick="clearAll()">ClearAll</button>
+<button type="button" class="Button BtnActive" onclick="bind()">Refresh</button>
+<div><span id="TotalCount"></span> Member Changes - <span id="UserCount"></span> unseen - <span id="Count"></span> on the page.</div>
+<div class="Link" onclick="selectAll()">select all</div> | <div class="Link" onclick="unselectAll()">unselect all</div> | <div class="Link" onclick="archiveSelected()">archive selected</div>
+<div id="Loading">Loading...</div>
+<ol id="Changes"></ol>
+<script type="text/javascript">
+	const pagination = {};
+	pagination.pageNumber = 0;
+	pagination.pageSize = 50;
+
+	$(document).ready(() => {
+		bind()
+		$(document).on('click', '.Archive', e => { archive(e.target); });
+		$("#NavMembersChanges").addClass("Selected")
+	})
+
+	const bind = () => {
+		$('#Loading').show();
+		$(`#Changes`).empty();
+		//const url = `/api/Membership/MemberChange/${pagination.pageSize}/${pagination.pageNumber}`;
+		const url = `/api/Membership/MemberChanges/${pagination.pageSize}/${pagination.pageNumber}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				$('#UserCount').text(result.data.TotalUserCount);
+				$('#TotalCount').text(result.data.TotalCount);
+				$('#Count').text(result.data.MemberChanges.length);
+				const changeList = result.data.MemberChanges;
+				if (changeList.length > 0) {
+					changeList.forEach(change => {
+						if (change.FieldName == 'Picture')
+							return;
+						var li = `<li id="${change.Soid}">`;
+						li += '<input type="checkbox" />';
+						li += `<div class="Archive">x</div>`;
+						li += `<div class="Timestamp">${moment(change.CreatedOn).format('MM/DD/YYYY HH:mm')}</div>`;
+						li += `<div class="Link Member" soid="${change.MemberSoid}">${change.MemberName}</div>`;
+						li += `changed field`;
+						li += `<div class="FieldName">${change.FieldName}</div>`;
+						li += `from`;
+						li += `<div class="OldValue">${change.OldValue}</div>`;
+						li += `to`;
+						li += `<div class="NewValue">${change.NewValue}</div>`;
+						li += `</li>`;
+						$('#Changes').append(li);
+					})
+				} else {
+					$("#Changes").append('<li>No data</li>');
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			})
+			.finally(() => {
+				$('#Loading').hide();
+			})
+	}
+
+	const selectAll = () => {
+		$('#Changes input').prop('checked', true);
+	}
+
+	const unselectAll = () => {
+		$('#Changes input').prop('checked', false);
+	}
+
+	const openMember = (e) => {
+		const memberSoid = $(e).attr('soid');
+		const url = `/Member/Member/${memberSoid}`;
+		window.open(url, '_blank');
+	}
+
+	const archiveSelected = () => {
+		const changeSoidList = [];
+		Array.from($('#Changes input:checked')).forEach($chk => {
+			const li = $chk.closest('li');
+			changeSoidList.push($(li).prop('id'));
+		})
+		const url = `/api/Membership/MemberChanges/Archive`;
+		axiosHelper
+			.post(url, changeSoidList)
+			.then(() => {
+				bind();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const archive = (e) => {
+		const li = $(e).closest('li');
+		const changeSoid = li.prop('id');
+		const url = `/api/Membership/MemberChanges/${changeSoid}/Archive`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				bind();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const clearAll = () => {
+		const url = 'api/Membership/MemberChanges/All?code=9494';
+		axiosHelper
+			.delete(url)
+			.then(() => {
+				bind();
+			})
+	}
+</script>
+<style type="text/css">
+	#Changes li div { display: inline-block; margin: 0 3px; padding: 0 3px; border-radius: 4px; color: #fff; line-height: 16px; }
+	#Changes li div.Member { background-color: ivory; color: blue; text-decoration: underline; cursor: pointer; }
+	#Changes li div.FieldName { background-color: #888888; }
+	#Changes li div.OldValue { background-color: #0000ff; }
+	#Changes li div.NewValue { background-color: #3ED507; }
+	#Changes li div.Timestamp { font-family: monospace; font-size: 8pt; background-color: dodgerblue; }
+	#Changes li div.Archive { width: 20px; height: 16px; text-align: center; background-color: red; color: #fff; margin: 0 5px; display: inline-block; cursor: pointer; vertical-align: middle; line-height: 13px; border-radius: 4px; }
+</style>

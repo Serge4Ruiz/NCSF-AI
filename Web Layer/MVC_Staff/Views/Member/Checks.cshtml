@@ -1,0 +1,286 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Checks";
+}
+<h1>Checks</h1>
+<div class="ButtonsPanel">
+	<div class="Button BtnActive" onclick="getCurrentStudents()">Get Students</div>
+	<div class="Button BtnActive" onclick="$('#NewCheck').show();">Add Check</div>
+	<div class="Button BtnActive" onclick="fixChecks()">Fix Checks</div>
+	<div class="Button BtnActive" onclick="refreshChecks()">Refresh Checks</div>
+	<div style="display: inline-block;"><div id="ResultSuccess" style="color: #009000; display: none; margin: 0 10px 0 4px;"></div></div>
+	<div style="display: inline-block;"><div id="ResultError" style="color: #cc0000; display: none; margin: 0 10px 0 4px;"></div></div>
+	<div style="display: inline-block;"><div id="Wait" style="display: none;"><img src="/Content/Icons/ajax-loader.gif" /></div></div>
+</div>
+<div id="NewCheck" style="display: none;">
+	<div style="background: #f0f0f0; border: 1px solid #c0c0c0; border-radius: 5px; display: inline-block; margin: 10px 0; padding: 4px 10px 10px 10px;">
+		<div style="float: right; cursor: pointer;" onclick="$('#NewCheck').hide()">x</div>
+		<h4>New Check</h4>
+		<div class="Form">
+			<table border="0" cellpadding="0" cellspacing="0" class="Form">
+				<tr>
+					<td class="Label">Student</td>
+					<td class="Value">
+						<select id="StudentSoid">
+							<option value="">-- select --</option>
+						</select>
+					</td>
+					<td class="Label">Date</td>
+					<td class="Value">
+						<input type="text" id="CheckDate" class="Date" />
+					</td>
+					<td class="Label">Amount</td>
+					<td class="Value">
+						<input type="text" id="CheckAmount" class="Num" />
+					</td>
+					<td class="Label">Number</td>
+					<td class="Value">
+						<input type="text" id="CheckNumber" />
+					</td>
+					<td>
+						<div class="Button BtnActive" onclick="createCheck()">Create</div>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+	</div>
+</div>
+<table>
+	<tr valign="top">
+		<td>
+			<div id="Batches">
+				<h4 id="BatchDate"></h4>
+				<div id="BatchChecks">
+					<div><span id="DateCount"></span> dates found</div>
+					<div class="Data">
+						<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="BatchDatesTable">
+							<thead>
+								<tr>
+									<th>Date</th>
+									<th>Count</th>
+									<th>Total</th>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</td>
+		<td style="padding-left: 10px; display: none;" id="Batch"></td>
+	</tr>
+</table>
+<div style="height: 40px;"></div>
+@*<script type="text/javascript" src="/Scripts/ncsf.memberChecks.js"></script>*@
+<script type="text/javascript">
+	var dates;
+	$(document).ready(() => {
+		showBatches();
+		bindStudents();
+		$(document).on('click', '#Batches .Link', () => { showChecks($(this)); });
+		$(document).on('click', '#Batch .Link', () => { showCheck($(this)); });
+		$(document).on('click', '#Batches .Delete', () => { deleteBatch($(this)); });
+		$(document).on('click', '#Batch .Delete', () => { deleteCheck($(this)); });
+		$(document).on('click', '#Batch .Edit', () => { editCheck($(this)); });
+		$(document).on('click', '#Batch .Close', () => { closeCheck($(this)); });
+		$(document).on('click', '#Batch .SaveCheck', () => { saveCheck($(this)); });
+		$(document).on('click', '.ChecksFile .FileName', () => { sampleCheckFile($(this)); });
+		$(document).on('click', '.ChecksFile .Delete', () => { deleteCheckFile($(this)); });
+		$("#NavMembersChecks").addClass("Selected")
+	})
+
+	const showBatches = () => {
+		$("#BatchDatesTable tbody").empty();
+		const url = `/api/Membership/Checks/CheckDates`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+			dates = result.data;
+				$("#DateCount").text(dates.length)
+				$.each(dates, (index, checkDate) => {
+					if (checkDate.PrintedOn != null) {
+						var tr = `<tr>`;
+						tr += `	<td align="right" class="Link">${displayValue(checkDate.PrintedOn)}</td>`;
+						tr += `	<td align="right">${displayValue(checkDate.CheckNumber)}</td>`;
+						tr += `	<td align="right">${checkDate.Amount.formatDecimal()}</td>`;
+						tr += `</tr>`;
+						$("#BatchDatesTable tbody").append(tr);
+					}
+				})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const showChecks = (e) => {
+		var date = $(e).text().replaceAll('/', '-');
+		$("#Batch").html('<img src="/Content/Icons/ajax-loader.gif" /> loading...');
+		$("#Batch").show();
+		const url = `api/Membership/Check/${date}/GetChecksForDate`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var div = `<div>${result.data.length} checks found</div>`;
+				div += `<div class="Data">`;
+				div += `	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="BacthChecksTable">`;
+				div += `		<thead>`;
+				div += `			<tr>`;
+				div += `				<th>Number</th>`;
+				div += `				<th>Amount</th>`;
+				div += `				<th>Recipient</th>`;
+				div += `				<th>Year</th>`;
+				div += `			</tr>`;
+				div += `		</thead>`;
+				div += `		<tbody>`;
+				$.each(result.data, (index, check) => {
+					div += `			<tr id="${check.Soid}">`;
+					div += `				<td align="right">${check.CheckNumber}</td>`;
+					div += `				<td align="right">${check.Amount.formatDecimal()}</td>`;
+					div += `				<td><a href="/Member/Member/${check.StudentSoid}" target="Student">${check.StudentName}</a></td>`;
+					div += `				<td>${displayValue(check.YearInCollege)}</td>`;
+					div += `				<td class="Edit">edit</td>`;
+					div += `				<td class="Delete">delete</td>`;
+					div += `			</tr>`;
+				})
+				div += `		</tbody>`;
+				div += `	</table>`;
+				div += `</div >`;
+				$("#Batch").html(div);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const editCheck = (e) => {
+		$(e).removeClass("Edit").addClass("Close").text("close");
+		var soid = $(e).closest('tr').prop('id');
+		const url = `api/Membership/Check/${soid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var check = result.data;
+				var div = `<tr class="CheckDetails" soid="${soid}" id="trDetails-${soid}">`;
+				div += `	<td colspan=4>`;
+				div += `	<div class="Form">`;
+				div += `	<table border="0" cellpadding="0" cellspacing="0" class="Form" soid="${check.Soid}">`;
+				div += `		<tr>`;
+				div += `			<td class="Label">Date</td>`;
+				div += `			<td class="Value">`;
+				div += `				<input type="text" class="CheckDate" value="${(check.PrintedOn != null ? moment(check.PrintedOn).format("MM/DD/YYYY") : "")}" class="Date" />`;
+				div += `			</td>`;
+				div += `		</tr>`;
+				div += `		<tr>`;
+				div += `			<td class="Label">Amount</td>`;
+				div += `			<td class="Value">`;
+				div += `				<input type="text" class="CheckAmount" value="${check.Amount.formatDecimal()}" class="Num" />`;
+				div += `			</td>`;
+				div += `		</tr>`;
+				div += `		<tr>`;
+				div += `			<td class="Label">Number</td>`;
+				div += `			<td class="Value">`;
+				div += `				<input type="text" class="CheckNumber" value="${check.CheckNumber}" />`;
+				div += `			</td>`;
+				div += `		</tr>`;
+				div += `		<tr>`;
+				div += `			<td></td>`;
+				div += `			<td>`;
+				div += `				<div class="Button BtnActive SaveCheck">Save</div>`;
+				div += `			</td>`;
+				div += `		</tr>`;
+				div += `	</table>`;
+				div += `</div>`;
+				div += `</td>`;
+				div += `</tr>`;
+				$("#" + soid).after(div);
+				$("#Check").show();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const closeCheck = (e) => {
+		$(e).addClass("Edit").removeClass("Close").text("edit");
+		var soid = $(e).closest('tr').prop('id');
+		$(`#trDetails-${soid}`).remove();
+	}
+
+	const saveCheck = (e) => {
+		var tr = $(e).closest("tr.CheckDetails");
+		var data = {}
+		data.PrintedOnDate = $(tr).find(".CheckDate").val();
+		data.Amount = parseFloat($(tr).find(".CheckAmount").val().replaceAll(",", ""));
+		data.CheckNumber = $(tr).find(".CheckNumber").val();
+		data.Soid = tr.attr("soid");
+		const url = `/api/Membership/Checks/SaveCheck`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				showBatches();
+				$("#Batch").hide()
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteCheck = (e) => {
+		var checkSoid = $(e).closest("tr").attr("id");
+		const url = `/api/Membership/Check/${checkSoid}/RemoveCheck`;
+		axiosHelper
+			.delete(url)
+			.then(result => {
+				$(e).closest("tr").remove();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const bindStudents = () => {
+		var filter = {};
+		filter.IsStudent = true;
+		const url = "/api/Membership/Members/SearchSummary";
+		axiosHelper
+			.post(url, filter)
+			.then(result => {
+				var members = result.data.sort((a, b) => a.NameFull.localeCompare(b.NameFull))
+				$.each(members, (index, member) => {
+					var option = `<option value="${member.Soid}">${member.NameFull}</option>`;
+					$("#StudentSoid").append(option)
+				})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const createCheck = () => {
+		var data = {};
+		data.StudentSoid = $("#StudentSoid").val();
+		data.PrintedOnDate = $("#CheckDate").val();
+		data.Amount = parseFloat($("#CheckAmount").val().replaceAll(",", ""));
+		data.CheckNumber = $("#CheckNumber").val();
+		const url = `/api/Membership/Checks/CreateCheck`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				showBatches();
+				$("#Batch").hide();
+				$('#NewCheck').hide();
+				$('#NewCheck input').val("");
+				$('#StudentSoid').val("");
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const refreshChecks = () => {
+		$("#Batch").hide();
+		showBatches();
+	}
+</script>

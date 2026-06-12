@@ -1,0 +1,1185 @@
+Company Name: NCSF
+Project Name: Portal
+Root Path: C:\Development\FAM\NCSF-2025
+IIS Port: 2700
+
+Realm	Table	Label	Field Name	DataType	Collection	Nullable	Custom Edit	Custom View	DescriptionREALM	Analytics	MongoDB
+	TABLE	AccountLogin	Doc
+		MemberName	MemberName	string	False			
+		MemberSoid	MemberSoid	string	False			
+		LoggedInOn	LoggedInOn	DateTime	False			
+		Browser	Browser	string	False			
+		LoggedOffOn	LoggedOffOn	DateTime	True			
+	TABLE	AccountUsage	Doc
+		MemberName	MemberName	string	False			
+		MemberSoid	MemberSoid	string	False			
+		CalledOn	CalledOn	DateTime	False			
+		URL	URL	string	False			
+Realm	Table	Label	Field Name	DataType	Collection	Nullable	Custom Edit	Custom View	DescriptionREALM	Admin	MongoDB
+	TABLE	User	Doc
+		UserName	UserName	string	False			
+		Password	Password	string	False			
+		ScreenName	ScreenName	string	False			
+		EmailAddress	EmailAddress	string	False			
+		ExpiresOn	ExpiresOn	DateTime	False			
+		Role	Role	string	False			
+		Reference	Reference	Guid	False			
+		IsNew	IsNew	bool	False			
+		Reset	Reset	bool	False			
+	TABLE	Task	Doc
+		OriginatorSoid	OriginatorSoid	string	False			
+		OriginatorName	OriginatorName	string	False			
+		AssigneeSoid	AssigneeSoid	string	False			
+		AssigneeName	AssigneeName	string	False			
+		Status	Status	string	False			
+		Priority	Priority	int	False			
+		UpdatedOn	UpdatedOn	DateTime	False			
+		DueOn	DueOn	DateTime	True			
+		Category	Category	string	False			
+		Tags	Tags	string	False			
+		Subject	Subject	string	False			
+		Description	Description	string	False			
+		Resolution	Resolution	string	False			
+		VersionFound	VersionFound	string	False			
+		VersionFixed	VersionFixed	string	False			
+		Comments	Comments	TaskComment	False			
+		History	History	TaskHistory	False			
+		Attchments	Attchments	TaskAttachment	False			
+	TABLE	TaskComment	Obj
+		AuthorSoid	AuthorSoid	string	False			
+		AuthorName	AuthorName	string	False			
+		Content	Content	string	False			
+	TABLE	TaskHistory	Obj
+		FieldName	FieldName	string	False			
+		OldValue	OldValue	string	False			
+		NewValue	NewValue	string	False			
+		ChangeBySoid	ChangeBySoid	string	False			
+		ChangeByName	ChangeByName	string	False			
+	TABLE	TaskAttachment	Obj
+		FileName	FileName	string	False			
+		Size	Size	int	False			
+		Reference	Reference	Guid	False			
+		PostedBySoid	PostedBySoid	string	False			
+		PostedByName	PostedByName	string	False			
+	TABLE	ReportDefinition	Doc
+		Name	Name	string	False			
+		Path	Path	string	False			
+		LastRunOn	LastRunOn	DateTime	True			
+		NextRunOn	NextRunOn	DateTime	True			
+	TABLE	Report	Doc
+		ReportType	ReportType	string	False			
+		ReportSoid	ReportSoid	string	False			
+		OriginatorName	OriginatorName	string	False			
+		OriginatorSoid	OriginatorSoid	string	False			
+		ReportFullName	ReportFullName	string	False			
+		RecordCount	RecordCount	int	False			
+Realm	Table	Label	Field Name	DataType	Collection	Nullable	Custom Edit	Custom View	DescriptionREALM	Membership	MongoDB
+	TABLE	Member	Doc
+		UserSoid	UserSoid	string	False			
+		AdvisorSoid	AdvisorSoid	string	False			
+		AdvisorName	AdvisorName	string	False			
+		AdvisorPhoneNumber	AdvisorPhoneNumber	string	False			
+		AdvisorEmailAddress	AdvisorEmailAddress	string	False			
+		SchoolSoid	SchoolSoid	string	False			
+		SchoolName	SchoolName	string	False			
+		Reference	Reference	Guid	False			
+		Type	Type	string	False			
+		NameFirst	NameFirst	string	False			
+		NameMiddle	NameMiddle	string	False			
+		NameLast	NameLast	string	False			
+		NameFull	NameFull	string	False			
+		BornOn	BornOn	DateTime	True			
+		Birth Date	BirthdayDate	string	False			
+		BirthPlace	BirthPlace	string	False			
+		Citizenship	Citizenship	string	False			
+		MaritalStatus	MaritalStatus	string	False			
+		SpouseName	SpouseName	string	False			
+		BanquetAreaSoid	BanquetAreaSoid	string	False			
+		BanquetAreaName	BanquetAreaName	string	False			
+		Foundation	Foundation	string	False			
+		University	University	string	False			
+		Major	Major	string	False			
+		EnteredOn	EnteredOn	DateTime	False			
+		Entered Date	EnteredDate	string	False			
+		AwardedOn	AwardedOn	DateTime	False			
+		Awarded Date	AwardedDate	string	False			
+		SchoolStatus	SchoolStatus	string	False			
+		Occupation	Occupation	string	False			
+		Expertise	Expertise	string	False			
+		Company	Company	string	False			
+		HighSchool	HighSchool	string	False			
+		YearInCollege	YearInCollege	string	False			
+		Addresses	Addresses	Address	False			
+		PhoneNumbers	PhoneNumbers	PhoneNumber	False			
+		EmailAddresses	EmailAddresses	EmailAddress	False			
+		UnderAchiever	UnderAchiever	bool	False			
+		IsCandidate	IsCandidate	bool	False			
+		IsStudent	IsStudent	bool	False			
+		IsGraduated	IsGraduated	bool	False			
+		IsAdvisor	IsAdvisor	bool	False			
+		IsTrustee	IsTrustee	bool	False			
+		IsDonor	IsDonor	bool	False			
+		IsStaff	IsStaff	bool	False			
+		IsInactive	IsInactive	bool	False			
+		Source	Source	string	False			
+		Errors	Errors	string	False			
+		YearChangedOn	YearChangedOn	DateTime	True			
+		FolderReference	FolderReference	Guid	False			
+		SelectedPicture	SelectedPicture	Guid	False			
+		Pictures	Pictures	MemberPicture	False			
+		Statuses	Statuses	StatusHistory	False			
+		Checks	Checks	MemberCheck	False			
+		Transcripts	Transcripts	Transcript	False			
+		Probations	Probations	Probation	False			
+		Leaves	Leaves	Leave	False			
+		Banquets	Banquets	MemberBanquetAttendance	False			
+		Documents	Documents	MemberDocument	False			
+		Students	Students	AdvisorStudent	False			
+		NoteSoids	NoteSoids	string	False			
+		ChangeSoids	ChangeSoids	string	False			
+	TABLE	AdvisorStudent	Obj
+		MemberName	MemberName	string	False			
+		MemberSoid	MemberSoid	string	False			
+		PhoneNumber	PhoneNumber	string	False			
+		EmailAddress	EmailAddress	string	False			
+		YearInCollege	YearInCollege	string	False			
+	TABLE	MemberCache	Doc
+		Type	Type	string	False			
+		NameFull	NameFull	string	False			
+		AdvisorName	AdvisorName	string	False			
+		Foundation	Foundation	string	False			
+		BanquetAreaName	BanquetAreaName	string	False			
+		University	University	string	False			
+		YearInCollege	YearInCollege	string	False			
+		AwardedOn	AwardedOn	DateTime	False			
+		IsCandidate	IsCandidate	bool	False			
+		IsStudent	IsStudent	bool	False			
+		IsGraduated	IsGraduated	bool	False			
+		IsAdvisor	IsAdvisor	bool	False			
+		IsTrustee	IsTrustee	bool	False			
+		IsDonor	IsDonor	bool	False			
+		IsStaff	IsStaff	bool	False			
+		IsInactive	IsInactive	bool	False			
+		OnProbation	OnProbation	bool	False			
+		OnLeave	OnLeave	bool	False			
+	TABLE	MemberPicture	Obj
+		OriginalFileName	OriginalFileName	string	False			
+		OriginalSize	OriginalSize	int	False			
+		OriginalWidth	OriginalWidth	int	False			
+		OriginalHeight	OriginalHeight	int	False			
+		Reference	Reference	Guid	False			
+		Size	Size	int	False			
+		ApprovedOn	ApprovedOn	DateTime	True			
+		ApprovedBySoid	ApprovedBySoid	string	False			
+		RejectedOn	RejectedOn	DateTime	True			
+		RejectedBySoid	RejectedBySoid	string	False			
+		Status	Status	int	False			
+	TABLE	StatusHistory	Obj
+		MemberSoid	MemberSoid	string	False			
+		ChangedOn	ChangedOn	DateTime	False			
+		Status	Status	string	False			
+		Notes	Notes	string	False			
+	TABLE	Address	Obj
+		BusinessName	BusinessName	string	False			
+		Type	Type	string	False			
+		Street	Street	string	False			
+		Line2	Line2	string	False			
+		City	City	string	False			
+		State	State	string	False			
+		ZipCode	ZipCode	string	False			
+		Verified	Verified	bool	False			
+		Active	Active	bool	False			
+		Primary	Primary	bool	False			
+		Notes	Notes	string	False			
+		Error	Error	string	False			
+	TABLE	PhoneNumber	Obj
+		Type	Type	string	False			
+		Name	Name	string	False			
+		Number	Number	string	False			
+		Extension	Extension	string	False			
+		Active	Active	bool	False			
+		Verified	Verified	bool	False			
+		Primary	Primary	bool	False			
+		Notes	Notes	string	False			
+		Error	Error	string	False			
+	TABLE	EmailAddress	Obj
+		Type	Type	string	False			
+		Name	Name	string	False			
+		Address	Address	string	False			
+		Active	Active	bool	False			
+		Verified	Verified	bool	False			
+		Primary	Primary	bool	False			
+		Notes	Notes	string	False			
+		Error	Error	string	False			
+	TABLE	Check	Doc
+		StudentName	StudentName	string	False			
+		StudentSoid	StudentSoid	string	False			
+		YearInCollege	YearInCollege	string	False			
+		Amount	Amount	float	False			
+		CheckNumber	CheckNumber	string	False			
+		Recipient	Recipient	string	False			
+		AddressSoid	AddressSoid	string	False			
+		PrintedOn	PrintedOn	DateTime	True			
+		PrintedOnDate	PrintedOnDate	string	False			
+		SentOn	SentOn	DateTime	True			
+		ReturnedOn	ReturnedOn	DateTime	True			
+		Comments	Comments	string	False			
+		Cashed	Cashed	bool	False			
+		FileMakerProSoid	FileMakerProSoid	string	False			
+		Error	Error	string	False			
+	TABLE	MemberCheck	Obj
+		CheckSoid	CheckSoid	string	False			
+		Amount	Amount	float	False			
+		CheckNumber	CheckNumber	string	False			
+		PrintedOn	PrintedOn	DateTime	True			
+	TABLE	Note	Doc
+		StudentSoid	StudentSoid	string	False			
+		StudentName	StudentName	string	False			
+		AdvisorSoid	AdvisorSoid	string	False			
+		AdvisorName	AdvisorName	string	False			
+		Content	Content	string	False			
+		Reviewed	Reviewed	bool	False			
+		ReviewedBy	ReviewedBy	string	False			
+		ReviewedOn	ReviewedOn	DateTime	True			
+		Comments	Comments	string	False			
+	TABLE	Transcript	Obj
+		MemberSoid	MemberSoid	string	False			
+		University	University	string	False			
+		GPA	GPA	float	False			
+		PeriodStart	PeriodStart	DateTime	False			
+		PeriodEnd	PeriodEnd	DateTime	False			
+		ReportedOn	ReportedOn	DateTime	False			
+		Comment	Comment	string	False			
+		FileMakerProSoid	FileMakerProSoid	string	False			
+		Error	Error	string	False			
+	TABLE	MemberChange	Doc
+		MemberSoid	MemberSoid	string	False			
+		MemberName	MemberName	string	False			
+		ObjectName	ObjectName	string	False			
+		RecordSoid	RecordSoid	string	False			
+		FieldName	FieldName	string	False			
+		OldValue	OldValue	string	False			
+		NewValue	NewValue	string	False			
+		MemberChangeReviewers	MemberChangeReviewers	MemberChangeReviewer	False			
+	TABLE	MemberChangeReviewer	Obj
+		MemberSoid	MemberSoid	string	False			
+		MemberName	MemberName	string	False			
+		ReviewedOn	ReviewedOn	DateTime	False			
+	TABLE	Probation	Obj
+		StudentSoid	StudentSoid	string	False			
+		StartedOn	StartedOn	DateTime	False			
+		FinishedOn	FinishedOn	DateTime	True			
+		Reason	Reason	string	False			
+		Comments	Comments	string	False			
+	TABLE	Leave	Obj
+		StudentSoid	StudentSoid	string	False			
+		StartedOn	StartedOn	DateTime	False			
+		FinishedOn	FinishedOn	DateTime	True			
+		Reason	Reason	string	False			
+		Comments	Comments	string	False			
+	TABLE	University	Doc
+		Name	Name	string	False			
+		AddrStreet	AddrStreet	string	False			
+		AddrCity	AddrCity	string	False			
+		AddrState	AddrState	string	False			
+		AddrZipCode	AddrZipCode	string	False			
+		Students	Students	int	False			
+		Advisors	Advisors	int	False			
+	TABLE	AlumniGroup	Doc
+		Year	Year	int	False			
+		Order	Order	int	False			
+		GroupName	GroupName	string	False			
+		CheckCount	CheckCount	int	False			
+		CheckAmount	CheckAmount	float	False			
+		Members	Members	AlumniGroupMember	False			
+	TABLE	AlumniGroupMember	Obj
+		MemberSoid	MemberSoid	string	False			
+		MemberName	MemberName	string	False			
+	TABLE	MemberBanquetAttendance	Obj
+		BanquetSoid	BanquetSoid	string	False			
+		BanquetName	BanquetName	string	False			
+		Banquet Date Time	BanquetDateTime	string	False			
+		BanquetDate	BanquetDate	DateTime	False			
+		YearInCollege	YearInCollege	string	False			
+		Meal Choice	MealChoice	string	False			
+		Is Driver	IsDriver	bool	False			
+		RSVP	RSVP	bool	False			
+		RSVP Timestamp	RSVPTimestamp	string	False			
+		Attending	Attending	bool	False			
+		Present	Present	bool	False			
+		Comment	Comment	string	False			
+	TABLE	MemberDocument	Obj
+		DocumentSoid	DocumentSoid	string	False			
+		DocumentKey	DocumentKey	string	False			
+		Name	Name	string	False			
+		EmailedOn	EmailedOn	DateTime	True			
+		MailedOn	MailedOn	DateTime	True			
+		Replied	Replied	DateTime	True			
+	TABLE	MemberReport	Doc
+		Name	Name	string	False			
+		Description	Description	string	False			
+		Definition	Definition	string	False			
+		FilterFields	FilterFields	MemberReportFilter	False			
+		FilterColumns	FilterColumns	MemberReportColumn	False			
+		FilterRuns	FilterRuns	MemberReportRun	False			
+	TABLE	MemberReportFilter	Obj
+		FieldName	FieldName	string	False			
+		FieldValue	FieldValue	string	False			
+		RanBy	RanBy	string	False			
+		FileName	FileName	string	False			
+	TABLE	MemberReportColumn	Obj
+		FieldName	FieldName	string	False			
+	TABLE	MemberReportRun	Obj
+Realm	Table	Label	Field Name	DataType	Collection	Nullable	Custom Edit	Custom View	DescriptionREALM	Banquets	MongoDB
+	TABLE	BanquetProcess	Doc
+		Year	Year	int	False			
+		PlanningDueOn	PlanningDueOn	DateTime	True			
+		NotificationNote	NotificationNote	string	False			
+		EmailNote	EmailNote	string	False			
+		Banquets	Banquets	Banquet	False			
+	TABLE	BanquetArea	Doc
+		Area	Area	string	False			
+		Venue	Venue	string	False			
+		AddrStreet	AddrStreet	string	False			
+		AddrCity	AddrCity	string	False			
+		AddrState	AddrState	string	False			
+		AddrZipCode	AddrZipCode	string	False			
+		Contact	Contact	string	False			
+		EmailAddress	EmailAddress	string	False			
+		PhoneNumber	PhoneNumber	string	False			
+		Url	Url	string	False			
+		Map	Map	string	False			
+		Active	Active	bool	False			
+		Color	Color	string	False			
+		Hotels	Hotels	BanquetAreaHotel	False			
+	TABLE	BanquetAreaHotel	Obj
+		BanquetAreaSoid	BanquetAreaSoid	string	False			
+		HotelName	HotelName	string	False			
+		AddrStreet	AddrStreet	string	False			
+		AddrCity	AddrCity	string	False			
+		AddrState	AddrState	string	False			
+		AddrZip	AddrZip	string	False			
+		Phone	Phone	string	False			
+		Email	Email	string	False			
+		Contact	Contact	string	False			
+		Url	Url	string	False			
+		Map	Map	string	False			
+		Active	Active	bool	False			
+	TABLE	Banquet	Obj
+		BanquetProcessSoid	BanquetProcessSoid	string	False			
+		BanquetAreaSoid	BanquetAreaSoid	string	False			
+		BanquetAreaName	BanquetAreaName	string	False			
+		BanquetDate	BanquetDate	DateTime	False			
+		Banquet Date Time	BanquetDateTime	string	False			
+		ReservationOn	ReservationOn	DateTime	True			
+		Reservation Date	ReservationDate	string	False			
+		ReservedOn	ReservedOn	DateTime	True			
+		Reserved Date	ReservedDate	string	False			
+		Venue	Venue	string	False			
+		AddrStreet	AddrStreet	string	False			
+		AddrCity	AddrCity	string	False			
+		AddrState	AddrState	string	False			
+		AddrZipCode	AddrZipCode	string	False			
+		Contact	Contact	string	False			
+		EmailAddress	EmailAddress	string	False			
+		PhoneNumber	PhoneNumber	string	False			
+		Url	Url	string	False			
+		Map	Map	string	False			
+		MealChoices	MealChoices	string	False			
+		EmailOn	EmailOn	DateTime	True			
+		EmailedOn	EmailedOn	DateTime	True			
+		DocumentName	DocumentName	string	False			
+		RSVPBy	RSVPBy	DateTime	True			
+		RSVP Date	RSVPDate	string	False			
+		ReservationCompleted	ReservationCompleted	bool	False			
+		Notes	Notes	string	False			
+		SpeakerSoid	SpeakerSoid	string	False			
+		ChaplainSoid	ChaplainSoid	string	False			
+		TableCount	TableCount	int	False			
+		MealInfoSentOn	MealInfoSentOn	DateTime	True			
+		Meal Info Sent Date	MealInfoSentDate	string	False			
+		DocumentTypeSoid	DocumentTypeSoid	string	False			
+		DocumentBatchSoid	DocumentBatchSoid	string	False			
+		HotelRooms	HotelRooms	BanquetHotelRoom	False			
+		RollCall	RollCall	BanquetAttendance	False			
+	TABLE	BanquetHotelRoom	Obj
+		BanquetAreaHotelSoid	BanquetAreaHotelSoid	string	False			
+		BanquetSoid	BanquetSoid	string	False			
+		Trustee1Soid	Trustee1Soid	string	False			
+		Trustee2Soid	Trustee2Soid	string	False			
+		RoomNumber	RoomNumber	string	False			
+		RoomPrice	RoomPrice	float	False			
+		RoomTax	RoomTax	float	False			
+		RoomTotal	RoomTotal	float	False			
+	TABLE	BanquetAttendance	Obj
+		BanquetSoid	BanquetSoid	string	False			
+		MemberSoid	MemberSoid	string	False			
+		MemberName	MemberName	string	False			
+		AdvisorSoid	AdvisorSoid	string	False			
+		AdvisorName	AdvisorName	string	False			
+		IsStudent	IsStudent	bool	False			
+		IsAdvisor	IsAdvisor	bool	False			
+		IsTrustee	IsTrustee	bool	False			
+		YearInCollege	YearInCollege	string	False			
+		DocumentSoid	DocumentSoid	string	False			
+		RSVP	RSVP	bool	False			
+		RSVP Timestamp	RSVPTimestamp	string	False			
+		Attending	Attending	bool	False			
+		Preference	Preference	string	False			
+		Present	Present	bool	False			
+		Comment	Comment	string	False			
+		EmailSoid	EmailSoid	string	False			
+		Driver	Driver	bool	False			
+		TableNumber	TableNumber	int	False			
+		Order	Order	int	False			
+		Guests	Guests	BanquetGuest	False			
+	TABLE	BanquetGuest	Obj
+		BanquetSoid	BanquetSoid	string	False			
+		BanquetAttendanceSoid	BanquetAttendanceSoid	string	False			
+		Name	Name	string	False			
+		Relationship	Relationship	string	False			
+		MealChoice	MealChoice	string	False			
+		Present	Present	bool	False			
+		TableNumber	TableNumber	int	False			
+		Order	Order	int	False			
+Realm	Table	Label	Field Name	DataType	Collection	Nullable	Custom Edit	Custom View	DescriptionREALM	Communication	MongoDB
+	TABLE	EmailSent	Doc
+		To	To	string	False			
+		From	From	string	False			
+		MemberName	MemberName	string	False			
+		MemberSoid	MemberSoid	string	False			
+		Subject	Subject	string	False			
+		Body	Body	string	False			
+		SentOn	SentOn	DateTime	False			
+		Sent	Sent	bool	False			
+		Receipt	Receipt	string	False			
+		Error	Error	string	False			
+		Handled	Handled	bool	False			
+		RelatedSoid	RelatedSoid	int	True			
+	TABLE	BlogPost	Doc
+		Active	Active	bool	False			
+		Author	Author	string	False			
+		PublishOn	PublishOn	DateTime	True			
+		Subject	Subject	string	False			
+		Synopsis	Synopsis	string	False			
+		Body	Body	string	False			
+		Tags	Tags	string	False			
+		Category	Category	string	False			
+		Comments	Comments	BlogPostComment	False			
+	TABLE	BlogPostComment	Obj
+		AuthorName	AuthorName	string	False			
+		Content	Content	string	False			
+	TABLE	DocumentType	Doc
+		Category	Category	string	False			
+		DocumentName	DocumentName	string	False			
+		FileName	FileName	string	False			
+		Description	Description	string	False			
+		Url	Url	string	False			
+		FromCode	FromCode	bool	False			
+		ForStudent	ForStudent	bool	False			
+		ForAdvisor	ForAdvisor	bool	False			
+		ForTrustee	ForTrustee	bool	False			
+		ForGraduates	ForGraduates	bool	False			
+		Content	Content	string	False			
+		ResponseControl	ResponseControl	string	False			
+		Batches	Batches	DocumentBatch	False			
+	TABLE	DocumentBatch	Obj
+		DocumentTypeSoid	DocumentTypeSoid	string	False			
+		Year	Year	int	False			
+		BatchName	BatchName	string	False			
+		ScheduledOn	ScheduledOn	DateTime	False			
+		HandledOn	HandledOn	DateTime	True			
+		Notes	Notes	string	False			
+		Documents	Documents	Document	False			
+	TABLE	Document	Obj
+		DocumentBatchSoid	DocumentBatchSoid	string	False			
+		MemberSoid	MemberSoid	string	False			
+		Year	Year	int	False			
+		YearInCollege	YearInCollege	string	False			
+		AdvisorSoid	AdvisorSoid	string	False			
+		DocumentName	DocumentName	string	False			
+		MailedOn	MailedOn	DateTime	True			
+		EmailedOn	EmailedOn	DateTime	True			
+		Content	Content	string	False			
+		EmailSentSoid	EmailSentSoid	string	False			
+		ViewedOn	ViewedOn	DateTime	True			
+		CompletedOn	CompletedOn	DateTime	True			
+		RepliedOn	RepliedOn	DateTime	True			
+		DueOn	DueOn	DateTime	True			
+		Due Date	DueDate	string	False			
+		Reference	Reference	Guid	False			
+	TABLE	EmailCommunication	Doc
+		DocumentSoid	DocumentSoid	string	False			
+		Subject	Subject	string	False			
+		Body	Body	string	False			
+		EmailedOn	EmailedOn	DateTime	True			
+		MailedOn	MailedOn	DateTime	True			
+		ResponseDueOn	ResponseDueOn	DateTime	True			
+		Response	Response	string	False			
+	TABLE	AdvisorEvaluation	Doc
+		DocumentSoid	DocumentSoid	string	False			
+		StudentSoid	StudentSoid	string	False			
+		StudentName	StudentName	string	False			
+		AdvisorSoid	AdvisorSoid	string	False			
+		AdvisorName	AdvisorName	string	False			
+		Q1A	Q1A	bool	False			
+		Q1B	Q1B	bool	False			
+		Q1C	Q1C	bool	False			
+		Q1D	Q1D	bool	False			
+		Q1E	Q1E	bool	False			
+		Q1F	Q1F	bool	False			
+		Q2	Q2	bool	False			
+		Q3	Q3	bool	False			
+		Q3Note	Q3Note	string	False			
+		Q4	Q4	bool	False			
+		Q4Note	Q4Note	string	False			
+		Q5	Q5	bool	False			
+		Comments	Comments	string	False			
+		Notes	Notes	string	False			
+	TABLE	StudentEvaluation	Doc
+		DocumentSoid	DocumentSoid	string	False			
+		AdvisorSoid	AdvisorSoid	string	False			
+		AdvisorName	AdvisorName	string	False			
+		StudentSoid	StudentSoid	string	False			
+		StudentName	StudentName	string	False			
+		Communication	Communication	bool	False			
+		CommunicationNotes	CommunicationNotes	string	False			
+		Achievements	Achievements	bool	False			
+		AchievementsNotes	AchievementsNotes	string	False			
+		LeadershipRoles	LeadershipRoles	string	False			
+		WorkRoles	WorkRoles	string	False			
+		Renewal	Renewal	string	False			
+		RenewalNote	RenewalNote	string	False			
+		NextYearAdvisor	NextYearAdvisor	bool	False			
+	TABLE	GraduateForm	Doc
+		DocumentSoid	DocumentSoid	string	False			
+		MemberSoid	MemberSoid	string	False			
+		MemberName	MemberName	string	False			
+		AddressChecked	AddressChecked	bool	False			
+		AwardsHonors	AwardsHonors	string	False			
+		Plans	Plans	string	False			
+		PotentialAdvisor	PotentialAdvisor	bool	False			
+		Newsletter	Newsletter	bool	False			
+		Notes	Notes	string	False			
+		CompletedOn	CompletedOn	DateTime	True			
+		ReceivedOn	ReceivedOn	DateTime	True			
+	TABLE	TranscriptForm	Doc
+		DocumentSoid	DocumentSoid	string	False			
+		MemberSoid	MemberSoid	string	False			
+		MemberName	MemberName	string	False			
+		GPA	GPA	float	False			
+		SentOn	SentOn	DateTime	True			
+		Notes	Notes	string	False			
+	TABLE	Note	Doc
+		MemberSoid	MemberSoid	string	False			
+		MemberName	MemberName	string	False			
+		AccountSoid	AccountSoid	string	False			
+		TakenOn	TakenOn	DateTime	False			
+		Content	Content	string	False			
+Realm	Table	Label	Field Name	DataType	Collection	Nullable	Custom Edit	Custom View	DescriptionREALM	NominationProcess	MongoDB
+	TABLE	School	Doc
+		Name	Name	string	False			
+		District	District	string	False			
+		Contact	Contact	string	False			
+		Access Code	AccessCode	Guid	False			
+		Username	Username	string	False			
+		Password	Password	string	False			
+		Notes	Notes	string	False			
+		Active	Active	bool	False			
+		Verified	Verified	bool	False			
+		Addr Street	AddrStreet	string	False			
+		Addr City	AddrCity	string	False			
+		Addr Zip Code	AddrZipCode	string	False			
+		Email Address	EmailAddress	string	False			
+		PhoneNumbers	PhoneNumbers	PhoneNumber	False			
+		Students	Students	SchoolStudent	False			
+	TABLE	PhoneNumber	Obj
+		Type	Type	string	False			
+		Name	Name	string	False			
+		Number	Number	string	False			
+		Extension	Extension	string	False			
+		Active	Active	bool	False			
+		Primary	Primary	bool	False			
+	TABLE	SchoolStudent	Obj
+		Nomination Soid	NominationSoid	string	False			
+		Member Soid	MemberSoid	string	False			
+		Full Name	FullName	string	False			
+		Status	Status	string	False			
+		Year In NCSF	YearInNCSF	int	False			
+	TABLE	YearlyProcess	Doc
+		Year	Year	int	False			
+		Nomination Start Date	NominationStartDate	string	False			
+		Nomination End Date	NominationEndDate	string	False			
+		Application Start Date	ApplicationStartDate	string	False			
+		Application End Date	ApplicationEndDate	string	False			
+		Selection Pkg Due Date	SelectionPkgDueDate	string	False			
+		Selection Mtg Date	SelectionMtgDate	string	False			
+		Interview Pkg Due Date	InterviewPkgDueDate	string	False			
+		Invitations Due Date	InvitationsDueDate	string	False			
+		Interview Date	InterviewDate	string	False			
+		Decision Mtg Date	DecisionMtgDate	string	False			
+		Notification Due Date	NotificationDueDate	string	False			
+		Interview	Interview	Interview	False			
+	TABLE	Interview	Obj
+		MPG	MPG	float	False			
+		Fuel Price	FuelPrice	float	False			
+		Meal Choices	MealChoices	string	False			
+		Team Count	TeamCount	int	False			
+		Notes	Notes	string	False			
+		Interview Teams	InterviewTeams	InterviewTeam	False			
+		Schedules	Schedules	InterviewSchedule	False			
+		Start Time	StartTime	string	False			
+	TABLE	InterviewTeam	Obj
+		Interview Soid	InterviewSoid	string	False			
+		Order	Order	int	False			
+		Name	Name	string	False			
+		Color	Color	string	False			
+		Interviewers	Interviewers	Interviewer	False			
+	TABLE	Interviewer	Obj
+		Member Soid	MemberSoid	string	False			
+		Member Name	MemberName	string	False			
+		Is Trustee	IsTrustee	bool	False			
+		Is Advisor	IsAdvisor	bool	False			
+		Interview Team Soid	InterviewTeamSoid	string	False			
+		Meal	Meal	string	False			
+		Notes	Notes	string	False			
+	TABLE	InterviewSchedule	Obj
+		Interview Team Soid	InterviewTeamSoid	string	False			
+		Interview Team Name	InterviewTeamName	string	False			
+		Candidate Soid	CandidateSoid	string	False			
+		Candidate Name	CandidateName	string	False			
+		Time	Time	string	False			
+		Present	Present	bool	False			
+		Notes	Notes	string	False			
+		Slot	Slot	int	False			
+		GPA	GPA	float	False			
+		Rank	Rank	int	False			
+		Distance	Distance	int	False			
+	TABLE	Application	Doc
+		Year	Year	int	False			
+		Notes	Notes	string	False			
+		Rank	Rank	int	False			
+		User Name	UserName	string	False			
+		Password	Password	string	False			
+		Reference	Reference	Guid	False			
+		Access Code	AccessCode	string	False			
+		Member Soid	MemberSoid	string	False			
+		Outcome	Outcome	string	False			
+		Name First	NameFirst	string	False			
+		Name Middle	NameMiddle	string	False			
+		Name Last	NameLast	string	False			
+		Full Name	FullName	string	False			
+		Addr Street	AddrStreet	string	False			
+		Addr Line2	AddrLine2	string	False			
+		Addr City	AddrCity	string	False			
+		Addr State	AddrState	string	False			
+		Addr Zip Code	AddrZipCode	string	False			
+		Phone Number	PhoneNumber	string	False			
+		Phone Type	PhoneType	string	False			
+		Email Address	EmailAddress	string	False			
+		Has Transcript	HasTranscript	bool	False			
+		GPA Non Weighted	GPANonWeighted	float	False			
+		GPA Weighted	GPAWeighted	float	False			
+		Has SAT Score	HasSATScore	bool	False			
+		SAT Total No Score	SATTotalNoScore	bool	False			
+		SAT Critical Reading	SATCriticalReading	int	False			
+		SAT Math	SATMath	int	False			
+		SAT Writing	SATWriting	int	False			
+		SAT Total	SATTotal	int	False			
+		Composite Act	CompositeAct	int	False			
+		Has Sponsor	HasSponsor	bool	False			
+		Has Recommendation	HasRecommendation	bool	False			
+	TABLE	Nomination	Doc
+		School Soid	SchoolSoid	string	False			
+		School Name	SchoolName	string	False			
+		Submitted On	SubmittedOn	string	False			
+		Docs Sent On	DocsSentOn	string	False			
+		Completed On	CompletedOn	string	False			
+		Recommended By	RecommendedBy	string	False			
+		Counselor Phone Number	CounselorPhoneNumber	string	False			
+		Counselor Email Address	CounselorEmailAddress	string	False			
+		School Title	SchoolTitle	string	False			
+		Masonic Sponsor	MasonicSponsor	string	False			
+		Mason Name	MasonName	string	False			
+		Mason Phone Number	MasonPhoneNumber	string	False			
+		Masonic Lodges	MasonicLodges	string	False			
+		Masonic Titles	MasonicTitles	string	False			
+		Masonic Tie	MasonicTie	string	False			
+	TABLE	Applicant	Doc
+		Letter Sent On	LetterSentOn	string	False			
+		Started On	StartedOn	string	False			
+		Submitted On	SubmittedOn	string	False			
+		Completed On	CompletedOn	string	False			
+		Rejected On	RejectedOn	string	False			
+		Approved On	ApprovedOn	string	False			
+		Status	Status	string	False			
+		Document Soid	DocumentSoid	string	False			
+		Agreed On	AgreedOn	string	False			
+		Agreed By	AgreedBy	string	False			
+		Has IRS Return	HasIRSReturn	bool	False			
+		Has Sat Act	HasSatAct	bool	False			
+		Has Transcript	HasTranscript	bool	False			
+		Has Statement	HasStatement	bool	False			
+		Has Picture	HasPicture	bool	False			
+		Application Self	ApplicationSelf	ApplicationSelf	False			
+		Application Family	ApplicationFamily	ApplicationFamily	False			
+		Application Parent1	ApplicationParent1	ApplicationParent	False			
+		Application Parent2	ApplicationParent2	ApplicationParent	False			
+		Application Dependents	ApplicationDependents	ApplicationDependent	False			
+	TABLE	ApplicationSelf	Obj
+		Gender	Gender	string	False			
+		Birth Date	BirthDate	string	False			
+		Birth Place	BirthPlace	string	False			
+		Citizenship	Citizenship	string	False			
+		Marital Status	MaritalStatus	string	False			
+		Graduation On	GraduationOn	string	False			
+		University	University	string	False			
+		Enrollment On	EnrollmentOn	string	False			
+		Major	Major	string	False			
+		Profession	Profession	string	False			
+		Clubs	Clubs	string	False			
+		Student Body Offices	StudentBodyOffices	string	False			
+		Music And Drama	MusicAndDrama	string	False			
+		Sports	Sports	string	False			
+		Church Activities	ChurchActivities	string	False			
+		Community	Community	string	False			
+		Other	Other	string	False			
+		Cover Letter	CoverLetter	string	False			
+		Job	Job	string	False			
+		Job Hrs Per Week	JobHrsPerWeek	string	False			
+		Masonic Relatives	MasonicRelatives	string	False			
+		Assets	Assets	float	False			
+		Asset Details	AssetDetails	string	False			
+		Applications	Applications	string	False			
+		Scholarship Granted	ScholarshipGranted	bool	False			
+		Scholarship Amount	ScholarshipAmount	float	False			
+		Scholarship Renewable	ScholarshipRenewable	bool	False			
+		Is Other Source	IsOtherSource	bool	False			
+		Other Source	OtherSource	string	False			
+	TABLE	ApplicationFamily	Obj
+		ParentMaritalStatus	ParentMaritalStatus	string	False			
+		JointAGI	JointAGI	float	False			
+		MoIncWelfare	MoIncWelfare	float	False			
+		MoIncAFDC	MoIncAFDC	float	False			
+		MoIncPension	MoIncPension	float	False			
+		MoIncInvestments	MoIncInvestments	float	False			
+		MoIncWorkerComp	MoIncWorkerComp	float	False			
+		MoIncChildSupport	MoIncChildSupport	float	False			
+		MoIncOther	MoIncOther	float	False			
+		MoInOtherDetail	MoInOtherDetail	string	False			
+		HomeStatus	HomeStatus	string	False			
+		RentOrOwn	RentOrOwn	string	False			
+		HomeValue	HomeValue	float	False			
+		Mortgage	Mortgage	float	False			
+		YearlyContribution	YearlyContribution	float	False			
+		NeedComment	NeedComment	string	False			
+	TABLE	ApplicationParent	Obj
+		Relationship	Relationship	string	False			
+		Name	Name	string	False			
+		BirthPlace	BirthPlace	string	False			
+		IsUS	IsUS	bool	False			
+		Citizenship	Citizenship	string	False			
+		AddrStreet	AddrStreet	string	False			
+		AddrCity	AddrCity	string	False			
+		AddrState	AddrState	string	False			
+		AddrZip	AddrZip	string	False			
+		PhoneNumber	PhoneNumber	string	False			
+		Profession	Profession	string	False			
+		AGI	AGI	float	False			
+		Supports	Supports	bool	False			
+		SupportAmount	SupportAmount	float	False			
+		SignedOn	SignedOn	string	False			
+		SignedName	SignedName	string	False			
+	TABLE	ApplicationDependent	Obj
+		FullName	FullName	string	False			
+		Relationship	Relationship	string	False			
+		Birth Year	BirthYear	int	False			
+		Parent 1 Degree	Parent1Degree	float	False			
+		Parent 2 Degree	Parent2Degree	float	False			
+		Comment	Comment	string	False			
+	TABLE	Candidate	Doc
+		Approved On	ApprovedOn	string	False			
+		Alternate On	AlternateOn	string	False			
+		Rejected On	RejectedOn	string	False			
+		Interview Time	InterviewTime	string	False			
+		Status	Status	string	False			
+		Slot	Slot	int	False			
+		Interviewer Names	InterviewerNames	string	False			
+		Interview Time	InterviewTime	string	False			
+		Interview Time Slot	InterviewTimeSlot	string	False			
+		Distance	Distance	float	False			
+		Travel Cost	TravelCost	float	False			
+		Tolls	Tolls	float	False			
+		Hotel	Hotel	float	False			
+		Payment	Payment	float	False			
+		Meal	Meal	string	False			
+		Guests	Guests	CandidateGuest	False			
+		Notes	Notes	string	False			
+		Present	Present	bool	False			
+		Decision	Decision	string	False			
+	TABLE	CandidateGuest	Obj
+		Candidate Soid	CandidateSoid	string	False			
+		Relationship	Relationship	string	False			
+		Meal	Meal	string	False			
+		Notes	Notes	string	False			
+Realm	Table	Label	Field Name	DataType	Collection	Nullable	Custom Edit	Custom View	DescriptionREALM	Nomination	MongoDB
+	TABLE	School	Doc
+		Name	Name	string	False			
+		District	District	string	False			
+		Contact	Contact	string	False			
+		AccessCode	AccessCode	Guid	False			
+		UserName	UserName	string	False			
+		Password	Password	string	False			
+		LineNumber	LineNumber	int	False			
+		Notes	Notes	string	False			
+		Active	Active	bool	False			
+		Verified	Verified	bool	False			
+		Addresses	Addresses	SchoolAddress	False			
+		PhoneNumbers	PhoneNumbers	SchoolPhoneNumber	False			
+		EmailAddresses	EmailAddresses	SchoolEmailAddress	False			
+		Students	Students	SchoolStudent	False			
+	TABLE	SchoolAddress	Obj
+		Type	Type	string	False			
+		Street	Street	string	False			
+		Line2	Line2	string	False			
+		City	City	string	False			
+		State	State	string	False			
+		Zip	Zip	string	False			
+		Zip Code	ZipCode	string	False			
+		Active	Active	bool	False			
+		Primary	Primary	bool	False			
+	TABLE	SchoolPhoneNumber	Obj
+		Type	Type	string	False			
+		Name	Name	string	False			
+		Number	Number	string	False			
+		Extension	Extension	string	False			
+		Active	Active	bool	False			
+		Primary	Primary	bool	False			
+	TABLE	SchoolEmailAddress	Obj
+		Type	Type	string	False			
+		Name	Name	string	False			
+		Address	Address	string	False			
+		Active	Active	bool	False			
+		Primary	Primary	bool	False			
+	TABLE	SchoolStudent	Obj
+		NominationSoid	NominationSoid	string	False			
+		MemberSoid	MemberSoid	string	False			
+		FullName	FullName	string	False			
+		Status	Status	string	False			
+		YearInNCSF	YearInNCSF	int	False			
+	TABLE	NominationProcess	Doc
+		Year	Year	int	False			
+		NominationStartOn	NominationStartOn	DateTime	True			
+		Nomination Start Date	NominationStartDate	string	False			
+		NominationEndOn	NominationEndOn	DateTime	True			
+		Nomination End Date	NominationEndDate	string	False			
+		ApplicationStartOn	ApplicationStartOn	DateTime	True			
+		Application Start Date	ApplicationStartDate	string	False			
+		ApplicationEndOn	ApplicationEndOn	DateTime	True			
+		Application End Date	ApplicationEndDate	string	False			
+		SelectionPkgDueOn	SelectionPkgDueOn	DateTime	True			
+		Selection Pkg Due Date	SelectionPkgDueDate	string	False			
+		SelectionMtgOn	SelectionMtgOn	DateTime	True			
+		Selection Mtg Date	SelectionMtgDate	string	False			
+		InterviewPkgDueOn	InterviewPkgDueOn	DateTime	True			
+		Interview Pkg Due Date	InterviewPkgDueDate	string	False			
+		InvitationsDueOn	InvitationsDueOn	DateTime	True			
+		Invitations Due Date	InvitationsDueDate	string	False			
+		InterviewOn	InterviewOn	DateTime	True			
+		Interview Date	InterviewDate	string	False			
+		DecisionMtgOn	DecisionMtgOn	DateTime	True			
+		Decision Mtg Date	DecisionMtgDate	string	False			
+		NotificationDueOn	NotificationDueOn	DateTime	True			
+		Notification Due Date	NotificationDueDate	string	False			
+		Nominations	Nominations	Nomination	False			
+		Interview	Interview	Interview	False			
+	TABLE	Nomination	Obj
+		SchoolSoid	SchoolSoid	string	False			
+		SchoolName	SchoolName	string	False			
+		Notes	Notes	string	False			
+		SubmittedOn	SubmittedOn	DateTime	True			
+		DocsSentOn	DocsSentOn	DateTime	True			
+		CompletedOn	CompletedOn	DateTime	True			
+		NameFirst	NameFirst	string	False			
+		NameMiddle	NameMiddle	string	False			
+		NameLast	NameLast	string	False			
+		AddrStreet	AddrStreet	string	False			
+		AddrLine2	AddrLine2	string	False			
+		AddrCity	AddrCity	string	False			
+		AddrState	AddrState	string	False			
+		AddrZip	AddrZip	string	False			
+		Addr Zip Code	AddrZipCode	string	False			
+		PhoneNumber	PhoneNumber	string	False			
+		PhoneType	PhoneType	string	False			
+		EmailAddress	EmailAddress	string	False			
+		HasRecommendation	HasRecommendation	bool	False			
+		HasTranscript	HasTranscript	bool	False			
+		GPANonWeighted	GPANonWeighted	float	False			
+		GPAWeighted	GPAWeighted	float	False			
+		HasSATScore	HasSATScore	bool	False			
+		SATTotalNoScore	SATTotalNoScore	bool	False			
+		SATCriticalReading	SATCriticalReading	int	False			
+		SATMath	SATMath	int	False			
+		SATWriting	SATWriting	int	False			
+		SATTotal	SATTotal	int	False			
+		CompositeAct	CompositeAct	int	False			
+		RecommendedBy	RecommendedBy	string	False			
+		CounselorPhone	CounselorPhone	string	False			
+		Counselor Phone Number	CounselorPhoneNumber	string	False			
+		Counselor Email Address	CounselorEmailAddress	string	False			
+		SchoolTitle	SchoolTitle	string	False			
+		AccessCode	AccessCode	string	False			
+		Password	Password	string	False			
+		MasonicSponsor	MasonicSponsor	string	False			
+		MasonName	MasonName	string	False			
+		MasonPhoneNumber	MasonPhoneNumber	string	False			
+		MasonicLodges	MasonicLodges	string	False			
+		MasonicTitles	MasonicTitles	string	False			
+		MasonicTie	MasonicTie	string	False			
+		Outcome	Outcome	string	False			
+	TABLE	Application	Doc
+		NominationProcessSoid	NominationProcessSoid	string	False			
+		Year	Year	int	False			
+		NominationSoid	NominationSoid	string	False			
+		NameFirst	NameFirst	string	False			
+		NameMiddle	NameMiddle	string	False			
+		NameLast	NameLast	string	False			
+		AddrStreet	AddrStreet	string	False			
+		AddrLine2	AddrLine2	string	False			
+		AddrCity	AddrCity	string	False			
+		AddrState	AddrState	string	False			
+		AddrZip	AddrZip	string	False			
+		PhoneNumber	PhoneNumber	string	False			
+		PhoneType	PhoneType	string	False			
+		EmailAddress	EmailAddress	string	False			
+		SATTotal	SATTotal	int	False			
+		GPANonWeighted	GPANonWeighted	float	False			
+		GPAWeighted	GPAWeighted	float	False			
+		SchoolSoid	SchoolSoid	string	False			
+		SchoolName	SchoolName	string	False			
+		Rank	Rank	int	False			
+		Reference	Reference	Guid	False			
+		DocumentSoid	DocumentSoid	string	False			
+		Letter Sent On	LetterSentOn	DateTime	True			
+		StartedOn	StartedOn	DateTime	True			
+		SubmittedOn	SubmittedOn	DateTime	True			
+		CompletedOn	CompletedOn	DateTime	True			
+		RejectedOn	RejectedOn	DateTime	True			
+		ApprovedOn	ApprovedOn	DateTime	True			
+		Status	Status	string	False			
+		UserName	UserName	string	False			
+		Password	Password	string	False			
+		AgreedOn	AgreedOn	DateTime	True			
+		AgreedBy	AgreedBy	string	False			
+		HasIRSReturn	HasIRSReturn	bool	False			
+		HasSatAct	HasSatAct	bool	False			
+		HasTranscript	HasTranscript	bool	False			
+		HasStatement	HasStatement	bool	False			
+		HasPicture	HasPicture	bool	False			
+		CandidateSoid	CandidateSoid	string	False			
+		MasonicSponsor	MasonicSponsor	string	False			
+		ApplicationSelf	ApplicationSelf	ApplicationSelf	False			
+		ApplicationParents	ApplicationParents	ApplicationParents	False			
+		ApplicationDependents	ApplicationDependents	ApplicationDependent	False			
+	TABLE	ApplicationSelf	Obj
+		Gender	Gender	bool	False			
+		Gender Name	GenderName	string	False			
+		Birth Date	BirthDate	DateTime	True			
+		BirthDate	BirthdayDate	string	False			
+		BirthPlace	BirthPlace	string	False			
+		Citizenship	Citizenship	string	False			
+		MaritalStatus	MaritalStatus	string	False			
+		Graduation On	GraduationOn	DateTime	True			
+		GraduationOn	GraduationDate	string	False			
+		University	University	string	False			
+		Enrollment On	EnrollmentOn	DateTime	True			
+		EnrollmentOn	EnrollmentDate	string	False			
+		Major	Major	string	False			
+		Profession	Profession	string	False			
+		Clubs	Clubs	string	False			
+		StudentBodyOffices	StudentBodyOffices	string	False			
+		MusicAndDrama	MusicAndDrama	string	False			
+		Sports	Sports	string	False			
+		ChurchActivities	ChurchActivities	string	False			
+		Community	Community	string	False			
+		Other	Other	string	False			
+		CoverLetter	CoverLetter	string	False			
+		Job	Job	string	False			
+		JobHrsPerWeek	JobHrsPerWeek	string	False			
+		MasonicRelatives	MasonicRelatives	string	False			
+		Assets	Assets	float	False			
+		AssetDetails	AssetDetails	string	False			
+		Applications	Applications	string	False			
+		ScholarshipGranted	ScholarshipGranted	bool	False			
+		Scholarship Granted Flag	ScholarshipGrantedFlag	string	False			
+		ScholarshipAmount	ScholarshipAmount	float	False			
+		ScholarshipRenewable	ScholarshipRenewable	bool	False			
+		Scholarship Renewable Flag	ScholarshipRenewableFlag	string	False			
+		IsOtherSource	IsOtherSource	bool	False			
+		Is Other Source Flag	IsOtherSourceFlag	string	False			
+		OtherSource	OtherSource	string	False			
+		HighlightedFields	HighlightedFields	string	False			
+	TABLE	ApplicationParents	Obj
+		ParentMaritalStatus	ParentMaritalStatus	string	False			
+		FatherRelationship	FatherRelationship	string	False			
+		FatherName	FatherName	string	False			
+		FatherBirthPlace	FatherBirthPlace	string	False			
+		FatherIsUS	FatherIsUS	bool	False			
+		Father Citizenship	FatherCitizenship	string	False			
+		FatherAddrStreet	FatherAddrStreet	string	False			
+		FatherAddrCity	FatherAddrCity	string	False			
+		FatherAddrState	FatherAddrState	string	False			
+		FatherAddrZip	FatherAddrZip	string	False			
+		FatherPhoneNumber	FatherPhoneNumber	string	False			
+		FatherProfession	FatherProfession	string	False			
+		FatherAGI	FatherAGI	float	False			
+		FatherSupports	FatherSupports	bool	False			
+		Father Support Flag	FatherSupportFlag	string	False			
+		FatherSupportAmount	FatherSupportAmount	float	False			
+		MotherRelationship	MotherRelationship	string	False			
+		MotherName	MotherName	string	False			
+		MotherBirthPlace	MotherBirthPlace	string	False			
+		MotherIsUS	MotherIsUS	bool	False			
+		Mother Citizenship	MotherCitizenship	string	False			
+		MotherAddrStreet	MotherAddrStreet	string	False			
+		MotherAddrCity	MotherAddrCity	string	False			
+		MotherAddrState	MotherAddrState	string	False			
+		MotherAddrZip	MotherAddrZip	string	False			
+		MotherPhoneNumber	MotherPhoneNumber	string	False			
+		MotherProfession	MotherProfession	string	False			
+		MotherAGI	MotherAGI	float	False			
+		MotherSupports	MotherSupports	bool	False			
+		Mother Support Flag	MotherSupportFlag	string	False			
+		MotherSupportAmount	MotherSupportAmount	float	False			
+		JointAGI	JointAGI	float	False			
+		MoIncWelfare	MoIncWelfare	float	False			
+		MoIncAFDC	MoIncAFDC	float	False			
+		MoIncPension	MoIncPension	float	False			
+		MoIncInvestments	MoIncInvestments	float	False			
+		MoIncWorkerComp	MoIncWorkerComp	float	False			
+		MoIncChildSupport	MoIncChildSupport	float	False			
+		MoIncOther	MoIncOther	float	False			
+		MoInOtherDetail	MoInOtherDetail	string	False			
+		HomeStatus	HomeStatus	string	False			
+		RentOrOwn	RentOrOwn	string	False			
+		HomeValue	HomeValue	float	False			
+		Mortgage	Mortgage	float	False			
+		YearlyContribution	YearlyContribution	float	False			
+		NeedComment	NeedComment	string	False			
+		FatherSigned	FatherSigned	bool	False			
+		Father Sign Flag	FatherSignFlag	string	False			
+		FatherSignedName	FatherSignedName	string	False			
+		FatherDate	FatherSignDate	string	False			
+		Father Date	FatherDate	DateTime	True			
+		MotherSigned	MotherSigned	bool	False			
+		Mother Sign Flag	MotherSignFlag	string	False			
+		MotherSignedName	MotherSignedName	string	False			
+		MotherDate	MotherSignDate	string	False			
+		Mother Date	MotherDate	DateTime	True			
+	TABLE	ApplicationDependent	Obj
+		FullName	FullName	string	False			
+		Relationship	Relationship	string	False			
+		BirthYear	BirthYear	int	False			
+		FatherDegree	FatherDegree	float	False			
+		MotherDegree	MotherDegree	float	False			
+		Comment	Comment	string	False			
+	TABLE	ApplicationField	Doc
+		Section	Section	string	False			
+		Order	Order	int	False			
+		Name	Name	string	False			
+		DataType	DataType	string	False			
+		Size	Size	int	False			
+		Width	Width	int	False			
+		AllowNull	AllowNull	bool	False			
+		Mandatory	Mandatory	bool	False			
+		Label	Label	string	False			
+		InputType	InputType	string	False			
+		Parameters	Parameters	string	False			
+		ConditionalOn	ConditionalOn	int	False			
+		Visible	Visible	bool	False			
+		Admin	Admin	bool	False			
+		Category1	Category1	string	False			
+		Category2	Category2	string	False			
+		StudentInfo	StudentInfo	string	False			
+		Validation	Validation	string	False			
+		Instructions	Instructions	string	False			
+	TABLE	Interview	Obj
+		MPG	MPG	float	False			
+		FuelPrice	FuelPrice	float	False			
+		MealChoices	MealChoices	string	False			
+		TeamCount	TeamCount	int	False			
+		Notes	Notes	string	False			
+		InterviewTeams	InterviewTeams	InterviewTeam	False			
+		Schedules	Schedules	InterviewSchedule	False			
+		Start Time	StartTime	string	False			
+	TABLE	InterviewTeam	Obj
+		InterviewSoid	InterviewSoid	string	False			
+		Order	Order	int	False			
+		Name	Name	string	False			
+		Color	Color	string	False			
+		Interviewers	Interviewers	Interviewer	False			
+	TABLE	Interviewer	Obj
+		MemberSoid	MemberSoid	string	False			
+		MemberName	MemberName	string	False			
+		IsTrustee	IsTrustee	bool	False			
+		IsAdvisor	IsAdvisor	bool	False			
+		InterviewTeamSoid	InterviewTeamSoid	string	False			
+		Meal	Meal	string	False			
+		Notes	Notes	string	False			
+	TABLE	Candidate	Doc
+		ApplicationSoid	ApplicationSoid	string	False			
+		Year	Year	int	False			
+		Rank	Rank	int	False			
+		GPA	GPA	float	False			
+		FirstName	FirstName	string	False			
+		LastName	LastName	string	False			
+		FullName	FullName	string	False			
+		AddrStreet	AddrStreet	string	False			
+		AddrCity	AddrCity	string	False			
+		AddrZipCode	AddrZipCode	string	False			
+		PhoneNumber	PhoneNumber	string	False			
+		EmailAddress	EmailAddress	string	False			
+		InterviewSoid	InterviewSoid	string	False			
+		Distance	Distance	float	False			
+		TravelCost	TravelCost	float	False			
+		Tolls	Tolls	float	False			
+		Hotel	Hotel	float	False			
+		Payment	Payment	float	False			
+		Meal	Meal	string	False			
+		Notes	Notes	string	False			
+		Slot	Slot	int	False			
+		InterviewerNames	InterviewerNames	string	False			
+		Interview Time	InterviewTime	DateTime	False			
+		InterviewTime	InterviewTimestamp	string	False			
+		Approved On	ApprovedOn	DateTime	True			
+		ApprovedOn	ApprovedDate	string	False			
+		Alternate On	AlternateOn	DateTime	True			
+		AlternateOn	AlternateDate	string	False			
+		Rejected On	RejectedOn	DateTime	True			
+		RejectedOn	RejectedDate	string	False			
+		MemberSoid	MemberSoid	string	False			
+		Status	Status	string	False			
+		Decision	Decision	string	False			
+		Present	Present	bool	False			
+		GPAWeighted	GPAWeighted	float	False			
+		InterviewTimeSlot	InterviewTimeSlot	string	False			
+		GPANonWeighted	GPANonWeighted	float	False			
+		Guests	Guests	CandidateGuest	False			
+	TABLE	CandidateGuest	Obj
+		CandidateSoid	CandidateSoid	string	False			
+		Relationship	Relationship	string	False			
+		Meal	Meal	string	False			
+		Notes	Notes	string	False			
+	TABLE	InterviewSchedule	Obj
+		InterviewTeamSoid	InterviewTeamSoid	string	False			
+		InterviewTeamName	InterviewTeamName	string	False			
+		CandidateSoid	CandidateSoid	string	False			
+		CandidateName	CandidateName	string	False			
+		Time	Time	DateTime	True			
+		Timestamp	Timestamp	string	False			
+		Present	Present	bool	False			
+		Notes	Notes	string	False			
+		Slot	Slot	int	False			
+		GPA	GPA	float	False			
+		Rank	Rank	int	False			
+		Distance	Distance	int	False			

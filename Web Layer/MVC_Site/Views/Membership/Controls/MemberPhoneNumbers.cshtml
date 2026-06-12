@@ -1,0 +1,78 @@
+﻿<div class="ListContainer" id="ListPhoneNumbers" objectName="PhoneNumber"></div>
+<div class="modal fade" id="editPhoneModal" tabindex="-1" aria-labelledby="editPhoneLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="editPhoneLabel">Edit Phone Number</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body" id="modalPhoneForm">
+			</div>
+		</div>
+	</div>
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addPhoneNumber()">Add</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '#ListPhoneNumbers .Data .Edit', e => editPhoneNumber(e.target));
+	});
+
+	const structurePhoneNumber = {
+		title: 'Phone Number',
+		fields: [
+			{ id: 'Active', type: 'checkbox' },
+			{ id: 'Primary', type: 'checkbox' },
+			{ id: 'Verified', type: 'checkbox', inform: false },
+			{ id: 'Type', required: true, type: 'select', options: ['Home', 'Cell', 'Work', 'Other'] },
+			{ id: 'Number', required: true, type: 'text', class: 'PhoneNumber' },
+			{ id: 'Extension', type: 'text' }
+		],
+		code: 'PhoneNumber',
+		userField: 'PhoneNumbers',
+		insertable: true,
+		editable: true
+	}
+
+	const editPhoneNumber = (e) => {
+		const phoneSoid = $(e).closest('tr').attr('soid');
+		renderPhoneForm(phoneSoid);
+	};
+
+	const addPhoneNumber = () => {
+		const url = `/api/Membership/Member/${user.Soid}/AddPhoneNumber`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await bind();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	};
+
+	const renderPhoneForm = (phoneNumberSoid) => {
+		const phone = user.PhoneNumbers.find(p => p.Soid === phoneNumberSoid);
+		let html = `<div class="Form"><table class="Form Updatable" soid="${user.Soid}|${phone.Soid}" action="/api/Membership/Members/UpdatePhoneNumber" updateAction="refreshPhoneNumber">`;
+		html += `<tr><td class="Label">Active</td><td class="Outcome"></td><td><input type="checkbox" id="Active" ${phone.Active ? 'checked' : ''} /></td></tr>`;
+		html += `<tr style="display:none;"><td class="Label">Primary</td><td class="Outcome"></td><td><input type="checkbox" id="Primary" ${phone.Primary ? 'checked' : ''} /></td></tr>`;
+		html += `<tr><td class="Label">Verified</td><td class="Outcome"></td><td><input type="checkbox" id="Verified" ${phone.Verified ? 'checked' : ''} /></td></tr>`;
+		html += `<tr><td class="Label">Type</td><td class="Outcome"></td><td><input type="text" id="Type" value="${phone.Type || ''}" /></td></tr>`;
+		html += `<tr><td class="Label">Number</td><td class="Outcome"></td><td><input type="text" id="Number" value="${phone.Number || ''}" class="Phone" /></td></tr>`;
+		html += `<tr><td class="Label">Notes</td><td class="Outcome"></td><td><input type="text" id="Notes" value="${phone.Notes || ''}" style="width: 400px;" /></td></tr>`;
+		html += `</table></div>`;
+		$('#modalPhoneForm').html(html);
+		$('#editPhoneModal').modal('show');
+		$('#editPhoneModal').css('opacity', 1);
+	};
+	
+	$('#editPhoneModal .btn-close').on('click', () => {
+		$('#modalPhoneForm').html('');
+		$('#editPhoneModal').modal('hide');
+		$('#editPhoneModal').css('opacity', 0);
+	});
+</script>
+<style>
+	#editPhoneModal { opacity: 1 }
+</style>

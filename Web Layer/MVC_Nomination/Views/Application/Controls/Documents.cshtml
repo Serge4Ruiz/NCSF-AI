@@ -1,0 +1,271 @@
+﻿<div id="Documents">
+	<div id="DocumentInput">
+		<h4>Upload</h4>
+		<h5>Document Type</h5>
+		<div style="margin-bottom: 15px;">
+			<table id="DocumentTypeSelection">
+				<tr>
+					<td>
+						<input type="radio" name="DocumentType" value="Tax Return" />
+					</td>
+					<td class="DocumentType">Tax Return</td>
+					<td class="Info">Upload your parent(s) tax return for the year they most recently filed. Mark out any social security numbers before uploading. </td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="DocumentType" value="SAT / ACT" />
+					</td>
+					<td class="DocumentType">SAT / ACT</td>
+					<td class="Info">If you’ve taken the SAT or ACT please upload your scores. This is optional.</td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="DocumentType" value="Transcript" />
+					</td>
+					<td class="DocumentType">Transcript</td>
+					<td class="Info">Upload your most current high school transcript. </td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="DocumentType" value="Written Statement" />
+					</td>
+					<td class="DocumentType">Written Statement</td>
+					<td class="Info">Upload a scanned copy of your hand written statement as described on your application letter.</td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="DocumentType" value="Letter of Recommendation" />
+					</td>
+					<td class="DocumentType">Letter of Recommendation</td>
+					<td class="Info">Upload a scanned copy of any letter of recommendation. You may upload more than one.</td>
+				</tr>
+				<tr>
+					<td>
+						<input type="radio" name="DocumentType" value="Photograph" />
+					</td>
+					<td class="DocumentType">Photograph</td>
+					<td class="Info">Upload a photograph of yourself.</td>
+				</tr>
+			</table>
+		</div>
+		<h5>File Upload</h5>
+		<div id="FileUploadPanel" class="Disabled">
+			<div class="Info">Files must be in one of these formats: .jpg, .jpeg, .png, .pdf and smaller than 2MB in size.</div>
+			<input type="file" id="File" style="width: 600px; border: 1px solid #c0c0c0;" accept=".jpg,.jpeg,.png,.pdf" disabled />
+			<button type="button" id="BtnUpload" disabled onclick="uploadFile()">Upload</button>
+			<span id="FileStatus"></span>
+			<div class="Error" style="display: none;"></div>
+		</div>
+	</div>
+	<h4>Files</h4>
+	<div id="DocumentFiles">
+		<h5><i class="fas fa-file-image"></i> Pictures / Images</h5>
+		<ul id="ImageList"></ul>
+		<h5 style="margin-top: 10px;"><i class="fas fa-file-pdf"></i> Documents</h5>
+		<ul id="DocumentList"></ul>
+	</div>
+</div>
+<div id="ViewerHeader">
+	<i class="fas fa-xmark Close" onclick="closeViewer();"></i>
+	<div id="DocumentTypeLabel"></div>
+</div>
+<div id="Image" class="Viewer" style="overflow: auto;"></div>
+<iframe id="Frame" class="Viewer"></iframe>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', 'input[name="DocumentType"]', () => enableUpload());
+		$(document).on('click', '#DocumentTypeSelection .DocumentType', e => pickDocumentType(e.target));
+		$(document).on('click', '#DocumentFiles .DocumentType', e => viewThumbnail(e.target));
+		$(document).on('click', '#DocumentFiles .fa-download', e => downloadImage(e.target));
+		$(document).on('click', '#DocumentFiles .fa-xmark', e => deleteFile(e.target));
+	})
+
+	const enableUpload = () => {
+		$('#FileUploadPanel').removeClass('Disabled').addClass('Enabled');
+		$('#File').prop('disabled', false);
+		$('#BtnUpload').prop('disabled', false);
+	}
+
+	const disableUpload = () => {
+		$('[name="DocumentType"]').prop('checked', false);
+		$('#FileUploadPanel').removeClass('Enabled').addClass('Disabled');
+		$('#File').prop('disabled', true);
+		$('#BtnUpload').prop('disabled', true);
+	}
+
+	const pickDocumentType = (e) => {
+		$(e).closest('tr').find('input').prop('checked', true);
+		enableUpload();
+	}
+
+	const closeViewer = () => {
+		$('#ViewerHeader').hide();
+		$('#DocumentTypeLabel').text('');
+		$('.Viewer').hide();
+	}
+
+	const bindDocuments = () => {
+		$('#ImageList').empty();
+		$('#DocumentList').empty();
+		application.DocumentList.forEach(document => {
+			if (document.DeletedOn === null)
+				buildFile(document);
+		})
+		if ($('#ImageList li').length == 0)
+			$('#ImageList').append('<li>No images</li>');
+		if ($('#DocumentList li').length == 0)
+			$('#DocumentList').append('<li>No documents</li>');
+	}
+
+	const buildFile = (document) => {
+		let li = `<li soid="${document.Soid}">`;
+		li += `<div class="DocumentType">${document.DocumentType}</div>`;
+		li += '<i class="fas fa-download Download"></i>';
+		li += '<i class="fas fa-xmark Delete"></i>';
+		li += '</li>';
+		switch (document.FileType) {
+			case 'Image':
+				$('#ImageList').append(li);
+				break;
+			case 'PDF':
+				$('#DocumentList').append(li);
+				break;
+		}
+	}
+
+	const checkSize = () => {
+		const rejectedFiles = [];
+		const files = $('#File')[0].files;
+		for (let i = 0; i < files.length; i++) {
+			const file = files[i];
+			const fileSize = (file.size / 1024 / 1024).toFixed(4);
+			if (fileSize > 2)
+				rejectedFiles.push(file.name);
+		}
+		return rejectedFiles;
+	}
+
+	const uploadFile = () => {
+		const documentType = $('[name="DocumentType"]:checked').val();
+		if (documentType === undefined) {
+			alert('You have to select a document type');
+			$('#File').val('');
+			return;
+		}
+		const fileInput = $('#File')[0].files[0];
+		if (fileInput === null) {
+			alert('You have to select a file');
+			$('#File').val('');
+			return;
+		}
+		const fileSize = (fileInput.size / 1024 / 1024).toFixed(4);
+		if (fileSize > 2) {
+			alert('The file is too large');
+			$('#File').val('');
+			return;
+		}
+		const formData = new FormData();
+		formData.append('file', fileInput);
+		$('#FileStatus').text('Loading...');
+		const url = `/api/Nomination/Application/${application.Soid}/Document/${btoa(documentType)}/Upload/${btoa(fileInput.type)}`;
+		axiosHelper
+			.post(url, formData)
+			.then(() => {
+				refresh();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+			.finally(() => {
+				$('#File').val('');
+				$('#FileStatus').text('');
+			})
+	}
+
+	const viewThumbnail = (e) => {
+		$('.Viewer').hide();
+		const documentSoid = $(e).closest('li').attr('soid');
+		const document = application.DocumentList.find(d => d.Soid == documentSoid);
+		$('#ViewerHeader').show();
+		$('#DocumentTypeLabel').text(document.DocumentType);
+		const url = `/api/Nomination/Application/${application.Soid}/Document/${documentSoid}/Thumbnail`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				if (result.status === 404 || result.data == null || result.data === '') {
+					setModalState({ message: docName + ' not found.' });
+					return;
+				}
+				let src = '';
+				switch (document.FileType) {
+					case 'Image':
+						src = `data:${document.MimeType};charset=utf-8;base64,${result.data}`;
+						$('#Image').html(`<img style="max-width: 799px; max-height: 600px;" src="${src}" />`).show();
+						break;
+					case 'PDF':
+						src = `data:${document.MimeType};base64,${result.data}`;
+						$('#Frame').attr('src', src).show();
+						break;
+				}
+			})
+			.catch(error => {
+				handleError(error);
+			})
+			.finally(() => {
+				$('#FileStatus').text('');
+			})
+	}
+
+	const downloadImage = (e) => {
+		const documentSoid = $(e).closest('li').attr('soid');
+		const url = `/api/Nomination/Application/${application.Soid}/Document/${documentSoid}/File`;
+		var config = { responseType: 'blob' };
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers['content-disposition'].split('"')[1];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteFile = (e) => {
+		if (confirm('Are you sure that you want to delete this document?')) {
+			const documentSoid = $(e).closest('li').attr('soid');
+			const url = `/api/Nomination/Application/${application.Soid}/Document/${documentSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					refresh();
+				})
+				.catch(error => {
+					handleError(error);
+				})
+		}
+	}
+</script>
+<style>
+	#Documents input[type="radio"] { margin: 0 5px 0 10px; }
+	#Documents #DocumentTypeSelection td.DocumentType { padding: 0 0 4px 0; cursor: pointer; }
+	#Documents #DocumentTypeSelection td.Info { padding: 0 10px; color: dodgerblue; font-size: 8pt; }
+	#Documents .Disabled { margin: 10px; background-color: #f0f0f0; border: 1px solid #c0c0c0; border-radius: 10px; padding: 10px; cursor: no-drop; }
+	#Documents .Enabled { margin: 10px; background-color: #f6f6f6; border: 1px solid #c0c0c0; border-radius: 10px; padding: 10px; cursor: default; }
+	#Documents .Enabled input { background-color: #fff; }
+	#Documents #FileUploadPanel .Info { color: red; margin-bottom: 5px; }
+	#Documents #DocumentFiles ul { margin: 0; list-style: none; }
+	#Documents #DocumentFiles .DocumentType { display: inline-block; width: 200px; cursor: pointer; }
+	#Documents #DocumentFiles .fas { font-size: 20px; margin: 0 5px; }
+	#Documents #DocumentFiles .fa-download { font-size: 12px; color: navy; cursor: pointer; }
+	#Documents #DocumentFiles .fa-xmark { font-size: 12px; color: red; cursor: pointer; }
+	#ViewerHeader { position: fixed; top: 194px; right: 10px; height: 32px; width: 800px; background-color: #f0f0f0; border: 1px solid #c0c0c0; display: none; }
+	#ViewerHeader #DocumentTypeLabel { margin: 3px 10px; font-size: 12pt; cursor: pointer; }
+	#ViewerHeader .Close { float: right; margin: 10px; color: red; cursor: pointer; }
+	.Viewer { position: fixed; top: 224px; right: 10px; height: 600px; width: 800px; background-color: #fff; border: 1px solid #c0c0c0; display: none; }
+</style>

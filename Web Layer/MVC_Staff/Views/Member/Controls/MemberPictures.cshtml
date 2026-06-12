@@ -1,0 +1,23 @@
+﻿<div id="PicturesList">
+</div>
+<script type="text/javascript">
+	const bindPictures = () => {
+		$("#PicturesList").empty();
+		$.each(member.Pictures, (index, picture) => {
+			var div = `<div class="PictureBox" id="pix-${picture.Soid}">`;
+			div += `	<div class="Action Delete" title="Delete">x</div>`;
+			div += `	<div class="Action Accept" title="Accept">A</div>`;
+			div += `	<div class="Action Reject" title="Reject">R</div>`;
+			div += `	<div class="Action Select" title="Select" style="${((picture.ApprovedOn != null && picture.ApprovedOn != "0001-01-01T00:00:00Z") ? "" : "style=display:none;" )}">S</div>`;
+			div += `	<div class="Picture" style="background-image: url('/Content/Pictures/${picture.Reference}.jpg}');"></div>`;
+			div += `	<div class="PictureProperties">`;
+			div += `		<div><b>Name</b> ${picture.OriginalFileName}</div>`;
+			div += `		<div><b>Size</b> ${picture.Size}</div>`;
+			div += `		<div><b>Status</b> <span id="PixStatus">${picture.PictureStatus}</span></div>`;
+			div += `		<div><b>Sent on</b> ${moment(picture.CreatedOn).format("MM/DD/YYYY")}</div>`;
+			div += `	</div>`;
+			div += `</div>`;
+			$("#PicturesList").append(div);
+		})
+	}
+</script>

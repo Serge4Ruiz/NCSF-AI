@@ -1,0 +1,114 @@
+﻿<table border="0" cellpadding="0" cellspacing="0" class="Data" id="MemberProbations">
+	<thead>
+		<tr>
+			<th>Started On</th>
+			<th>Finished On</th>
+			<th>Reason</th>
+			<th>Comments</th>
+		</tr>
+	</thead>
+	<tbody></tbody>
+</table>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addProbation()">Add</div>
+	<div class="Button BtnRefresh" onclick="refreshProbations()">Refresh</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on("click", "#MemberProbations .Delete", e => { deleteProbation(e.target) })
+		$(document).on("click", "#MemberProbations .View", e => { editProbation(e.target) })
+		$(document).on("click", "#MemberProbations .Close", e => { closeProbation(e.target) })
+	})
+
+	const bindProbations = () => {
+		$("#MemberProbations tbody").empty();
+		if (member.Probations && member.Probations.length > 0) {
+			$.each(member.Probations, (index, probation) => {
+				var tr = `<tr id="${probation.Soid}">`;
+				tr += `	<td field="StartedOn">${moment(probation.StartedOn).format("MM/DD/YYYY")}</td>`;
+				tr += `	<td field="FinishedOn">${(probation.FinishedOn != "0001-01-01T00:00:00Z" ? moment(probation.FinishedOn).format("MM/DD/YYYY") : "")}</td>`;
+				tr += `	<td field="Reason">${displayValue(probation.Reason)}</td>`;
+				tr += `	<td field="Comments">${displayValue(probation.Comments)}</td>`;
+				tr += `	<td class="RowAction View">edit</td>`;
+				tr += `	<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#MemberProbations tbody").append(tr);
+			})
+		}
+		else {
+			var tr = `<tr>`;
+			tr += `	<td colspan="8" style="NoData">No Probations</td>`;
+			tr += `</tr>`;
+			$("#MemberProbations tbody").append(tr);
+		}
+	}
+
+	const addProbation = () => {
+		const url = `api/Membership/Member/${member.Soid}/AddProbation`;
+		axiosHelper
+			.post(url)
+			.then(async (result) => {
+				await refreshMember();
+				bindProbations();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteProbation = (e) => {
+		if (confirm("This item will be deleted")) {
+			var probationSoid = $(e).closest("tr").attr("id");
+			const url = `api/Membership/Member/${member.Soid}/DeleteProbation/${probationSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(result => {
+					$(e).closest("tr").remove();
+					member.Probations = member.Probations.filter(a => a.Soid !== probationSoid);
+					bindProbations();
+				})
+			.catch(error => {
+				console.log(error);
+			});
+		}
+	}
+
+	const editProbation = (e) => {
+		$(e).text("close").removeClass("View").addClass("Close");
+		var probationSoid = $(e).closest("tr").attr("id");
+		var probation = member.Probations.find(a => a.Soid == probationSoid);
+		var tr = `<tr id="trDetails-${probation.Soid}" class="NoHighlight"><td colspan="4">`;
+		tr += `<div class="Form">`;
+		tr += `<table border="0" cellpadding="0" cellspacing="0" class="Form Updatable" soid="${member.Soid}|${probation.Soid}" action="/api/Membership/Members/UpdateProbation" updateAction="refreshProbation">`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Started On</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="StartedOn" value="${(probation.StartedOn == "0001-01-01T00:00:00Z" ? "" : moment(probation.StartedOn).format("MM/DD/YYYY"))}" class="DateManual" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Finished On</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="FinishedOn" value="${(probation.FinishedOn != null ? moment(probation.FinishedOn).format("MM/DD/YYYY") : "")}" class="DateManual" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Reason</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Reason" value="${displayValue(probation.Reason)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Comments</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Comments" value="${displayValue(probation.Comments)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `</table>`;
+		tr += `</div>`;
+		tr += `</tr>`;
+		$("#" + probation.Soid).after(tr);
+	}
+
+	const closeProbation = (e) => {
+		$(e).text("edit").removeClass("Close").addClass("View");
+		var id = $(e).closest("tr").attr("id");
+		$(`#trDetails-${id}`).remove();
+	}
+</script>

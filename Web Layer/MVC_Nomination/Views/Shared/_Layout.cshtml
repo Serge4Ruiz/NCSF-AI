@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+	<title>NCSF - @ViewBag.Title</title>
+	<link rel="icon" type="image/png" href="/Content/Icons/favicon.ico">
+	<link href="/Content/SitePublic.css" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="~/Scripts/jQuery/jquery-3.6.0.js"></script>
+	<script type="text/javascript" src="~/Scripts/jQuery-UI/jquery-ui.js"></script>
+	<script type="text/javascript">
+		$(document).ready(function () {
+			$(document).on('click', '.Nav li', function () { activateMenu($(this)); });
+		});
+
+		const activateMenu = (e) => {
+			switch ($(e).text()) {
+				case "Home": window.location = '/'; break;
+				case "Application Process": window.location = '/Home/ApplicationProcess'; break;
+				case "Responsibilities": window.location = '/Home/Responsibilities'; break;
+				case "Requirements": window.location = '/Home/Requirements'; break;
+				case "FAQ": window.location = '/Home/FAQ'; break;
+				case "Contact": window.location = '/Home/Contact'; break;
+			}
+		}
+	</script>
+	<style>
+		.Header a { color: #fff; text-decoration: none; }
+		.Header a:hover { text-decoration: underline; }
+		.ButtonPopupClose { background-color: #c0c0c0; border: 1px solid #333; border-radius: 2px; margin: 10px; float: right; }
+		.Outcome { width: 10px; height: 10px; border: 1px solid #c0c0c0; border-radius: 2px; }
+		.Outcome .Success { background-color: green; }
+	</style>
+</head>
+<body>
+	<div class="Page">
+		<div class="Header">
+			<div style="float: right; margin: 5px 10px;"><a href="/Credentials/Login">login</a></div>
+			<h1>Northern California Scholarships Foundation</h1>
+			<div class="Subtitle">Progress Through Education</div>
+		</div>
+		<div class="Nav">
+			<ul>
+				<li>Home</li>
+				<li>Application Process</li>
+				<li>Responsibilities</li>
+				<li>Requirements</li>
+				<li>FAQ</li>
+				<li>Contact</li>
+			</ul>
+		</div>
+		<div class="Main">
+			@RenderBody()
+		</div>
+	</div>
+</body>
+
+</html>

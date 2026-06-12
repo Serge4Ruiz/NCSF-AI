@@ -1,0 +1,237 @@
+﻿<div class="Form">
+	<form autocomplete="off">
+		<table border="0" cellpadding="0" cellspacing="0" class="Form Editable" id="Banquet">
+			<colgroup>
+				<col style="width: 100px;" />
+			</colgroup>
+			<tr>
+				<td class="Label">Banquet Date</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="datetime-local" id="BanquetDateTime" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Reservation Due By</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="date" id="ReservationDate" />
+					<div class="InputInfo">Target date for reservation with the venue</div>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Reservation Made On</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="date" id="ReservedDate" />
+					<div class="InputInfo">Date of reservation with the venue</div>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Reservation Completed</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="checkbox" id="ReservationCompleted" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Reservation Notes</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="Notes" style="width: 400px;" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Venue</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="Venue" style="width: 400px;" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Street</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="AddrStreet" style="width: 400px;" autocomplete="off"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">City</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="AddrCity" style="width: 400px;" autocomplete="off"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">State</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="AddrState" class="State" style="width: 60px;" autocomplete="off"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Zip Code</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="AddrZipCode" class="Zip" style="width: 80px;"autocomplete="off"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Contact</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="Contact" style="width: 400px;" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Email Address</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="EmailAddress" class="EmailAddress" style="width: 400px;" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Phone Number</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="PhoneNumber" class="Phone" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Url</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="Url" style="width: 400px;" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Map</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="Map" style="width: 400px;" />
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Meal Choices</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="text" id="MealChoices" style="width: 400px;" />
+					<div class="InputInfo">Separate meals by a comma</div>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">RSVP Due By</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="date" id="RSVPDate" />
+					<div class="InputInfo">Limit date for attendees rsvp</div>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Speaker</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<select id="SpeakerSoid">
+						<option>-- select --</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Chaplain</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<select id="ChaplainSoid">
+						<option>-- select --</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td class="Label">Meal Info Sent On</td>
+				<td class="Feedback"></td>
+				<td class="Input">
+					<input type="date" id="MealInfoSentDate" />
+					<div class="InputInfo">Date when the meal information was sent to the catering</div>
+				</td>
+			</tr>
+		</table>
+	</form>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('blur', '#Banquet input:text', (e) => { editField(e.target) });
+		$(document).on('blur', '#Banquet input[type="date"]', (e) => { editField(e.target) });
+		$(document).on('blur', '#Banquet input[type="datetime-local"]', (e) => { editField(e.target) });
+		$(document).on('change', "#Banquet select", (e) => { editField(e.target) });
+		$(document).on('change', "#Banquet input:checkbox", (e) => { editField(e.target) });
+	})
+
+	const bindParameters = () => {
+		$("#SpeakerSoid").html("<option>-- select --</option>")
+		$("#ChaplainSoid").html("<option>-- select --</option>")
+		var fields = [];
+		fields.push("BanquetDateTime");
+		fields.push("ReservationDate");
+		fields.push("ReservedDate");
+		fields.push("Notes");
+		fields.push("Venue");
+		fields.push("AddrStreet");
+		fields.push("AddrCity");
+		fields.push("AddrState");
+		fields.push("AddrZipCode");
+		fields.push("Contact");
+		fields.push("EmailAddress");
+		fields.push("PhoneNumber");
+		fields.push("Url");
+		fields.push("Map");
+		fields.push("MealChoices");
+		fields.push("RSVPDate");
+		fields.push("MealInfoSentDate");
+		$.each(fields, (index, field) => {
+			$(`#${field}`).val(displayValue(banquet[field]))
+		})
+		const students = banquet.RollCall.filter(r => r.IsStudent).sort((a, b) => a.MemberName.localeCompare(b.MemberName));
+		students.forEach(student => {
+			$("#SpeakerSoid").append(`<option value="${student.Soid}" ${(student.Soid == banquet.SpeakerSoid ? "selected" : "")}>${student.MemberName}</option > `)
+			$("#ChaplainSoid").append(`<option value = "${student.Soid}" ${(student.Soid == banquet.ChaplainSoid ? "selected" : "")} >${student.MemberName}</option>`)
+		});
+		$("#ReservationCompleted").attr("checked", banquet.ReservationCompleted);
+	}
+
+	const editField = (e) => {
+		var data = {};
+		data.FieldName = $(e).attr("id");
+		switch (data.FieldName) {
+			case 'ReservationCompleted':
+				data.Data = $(e).prop('checked').toString();
+				break;
+			default:
+				data.Data = $(e).val();
+				break;
+		}
+		data.ObjectSoid = banquet.Soid;
+		const url = "/api/Banquets/BanquetProcesses/UpdateBanquet";
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					var tr = $(e).closest('tr');
+					var feedback = tr.children('.Feedback');
+					if (feedback.length == 0) {
+						tr.append("<td class='Feedback'></td>");
+						feedback = tr.children('.Feedback');
+					}
+					if (feedback.html().indexOf('InFormSuccess') < 0) {
+						feedback.append('<div class="InFormSuccess"></div>');
+					}
+					var outcome = feedback.children('.InFormSuccess');
+					outcome.fadeIn(300).delay(1000).fadeOut(200);
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<style>
+	.InputInfo { font-size: 8pt; color: #888; }
+</style>

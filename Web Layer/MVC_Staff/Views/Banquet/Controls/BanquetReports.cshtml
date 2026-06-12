@@ -1,0 +1,101 @@
+﻿<h3 style="margin-top: 10px;">Members with RSVP</h3>
+<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="Report1">
+		<thead>
+			<tr>
+				<th>First Name</th>
+				<th>Last Name</th>
+				<th>Advisor</th>
+				<th>Phone Number</th>
+				<th>Email Address</th>
+				<th>Table</th>
+				<th>Meal</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData">
+				<td colspan="7">No Data</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<h3 style="margin-top: 10px;">Members with no RSVP</h3>
+<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="Report2">
+		<thead>
+			<tr>
+				<th>First Name</th>
+				<th>Last Name</th>
+				<th>Advisor</th>
+				<th>Phone Number</th>
+				<th>Email Address</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData">
+				<td colspan="5">No Data</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$("#Report1").tablesorter();
+		$("#Report2").tablesorter();
+	});
+
+	const bindReports = () => {
+		$("#Report1 tbody").empty();
+		$("#Report2 tbody").empty();
+		const attendeeList = banquet.RollCall.filter(a => a.RSVP && a.Attending);
+		if (attendeeList && attendeeList.length > 0) {
+			attendeeList.forEach(attendee => {
+				var member = memberList.find(m => m.Soid == attendee.MemberSoid);
+				var tr = `<tr>`;
+				tr += `<td>${displayValue(member.NameFirst)}</td>`;
+				tr += `<td>${displayValue(member.NameLast)}</td>`;
+				tr += `<td>${displayValue(member.AdvisorName)}</td>`;
+				tr += `<td>${displayValue(member.PrimaryPhoneNumber)}</td>`;
+				tr += `<td>${displayValue(member.PrimaryEmailAddress)}</td>`;
+				tr += `<td align="center">${attendee.TableNumber}</td>`;
+				tr += `<td>${displayValue(attendee.Preference)}</td>`;
+				tr += `</tr>`;
+				if (attendeeList.Guests) {
+					attendeeList.Guests.forEach(guest => {
+						tr += `<tr class="${attendee.Type}">`;
+						tr += `<td>${displayValue(guest.Name)}</td>`;
+						tr += `<td></td>`;
+						tr += `<td style="color: #c0c0c0;">${displayValue(attendee.MemberName)}</td>`;
+						tr += `<td align="center">${attendee.TableNumber}</td>`;
+						tr += `<td>${displayValue(guest.MealChoice)}</td>`;
+						tr += `</tr>`;
+					})
+				}
+				$("#Report1 tbody").append(tr);
+			})
+		} else {
+			$("#Report1 tfoot .NoData").show();
+		}
+		const expectedList = banquet.RollCall.filter(a => !a.RSVP);
+		if (expectedList && expectedList.length > 0) {
+			expectedList.forEach(attendee => {
+				var member = memberList.find(m => m.Soid == attendee.MemberSoid);
+				var tr = `<tr class="${member.Type}">`;
+				tr += `<td>${displayValue(member.NameFirst)}</td>`;
+				tr += `<td>${displayValue(member.NameLast)}</td>`;
+				tr += `<td>${displayValue(member.AdvisorName)}</td>`;
+				tr += `<td>${displayValue(member.PrimaryPhoneNumber)}</td>`;
+				tr += `<td>${displayValue(member.PrimaryEmailAddress)}</td>`;
+				tr += `</tr>`;
+				$("#Report2 tbody").append(tr);
+			})
+		} else {
+			$("#Report2 tfoot .NoData").show();
+		}
+	}
+</script>
+<style>
+	.Student { background-color: rgba(0, 0, 241, .1); }
+</style>

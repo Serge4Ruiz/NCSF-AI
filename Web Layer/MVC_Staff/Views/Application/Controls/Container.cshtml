@@ -1,0 +1,81 @@
+﻿<div style="margin-bottom: 4px;">
+	<button type="button" class="Button BtnActive" onclick="submitApplication()">Submit</button>
+	<div style="display: inline-block;">Submit your application once you have completed every field.</div>
+</div>
+<b style="color: red;">As you type or select from provided options, the data will quickly disapear and be filled back. A green square indicates that the data has been sent over.</b>
+<b style="color: red;">If you do not experience this behavior STOP and reach out to us.</b>
+@Html.Partial("/Views/Application/Controls/Application.cshtml")
+<div class="Panel">
+	<div class="Form Editable" id="ApplicationSelf">
+		<h4>Self</h4>
+		@Html.Partial("/Views/Application/Controls/Self.cshtml")
+	</div>
+</div>
+<div class="Panel">
+	<div class="Form Editable" id="ApplicationParent">
+		<h4>Parents</h4>
+		@Html.Partial("/Views/Application/Controls/Parents.cshtml")
+	</div>
+</div>
+<div class="Panel" id="PnlDependents">
+	<div class="Form" id="ApplicationDependents">
+		<h4>Dependents</h4>
+		@Html.Partial("/Views/Application/Controls/Dependents.cshtml")
+	</div>
+</div>
+<div style="height: 40px;"></div>
+<div id="TotalLengthPanel" class="Shadow">
+	<div>You have used <span style="font-weight: bold;" id="ThisLength">0</span> characters in this box</div>
+	<div>The total characters used is <span style="font-weight: bold;" id="TotalLength">0</span>/600</div>
+</div>
+<div id="InstructionsPanel" class="Shadow">
+	<div style="color: #5F0F0B; font-weight: bold;">Instructions</div>
+	<div id="InstructionsText" style="color: #5F0F0B;"></div>
+</div>
+<script type="text/javascript">
+	const getApplication = () => {
+		clearApplicationForm();
+		const id = sessionStorage.Application;
+		if (id && id.length == 24) {
+			const url = `/api/Nomination/Application/${id}`;
+			axiosHelper
+				.get(url)
+				.then(result => {
+					//debugger
+					application = result.data;
+					$('#ScreenUserName').text(`${application.NameFirst} ${application.NameLast}`);
+					bindApplication();
+				})
+				.catch(error => {
+					console.log(error);
+				})
+		} else {
+			sessionStorage.clear();
+			window.location.replace('/Application');
+		}
+	}
+
+	const clearApplicationForm = () => {
+		$('input[type="text"]').val('');
+		$('input[type="number"]').val('0');
+		$('input[type="date"]').val('');
+		$('input[type="radio"]').prop('checked', false);
+		$('select').val('');
+		$('textarea').val('');
+		$('#Dependents tbody').empty();
+		$('#Dependents tfoot .Hourglass').hide();
+		$('#Dependents tfoot .NoData').show();
+	}
+
+	const submitApplication = () => {
+		const url = `/api/Nomination/Application/${application.Soid}/SubmitApplication`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				alert('Your application has been submitted');
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+</script>

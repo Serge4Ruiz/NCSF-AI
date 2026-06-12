@@ -1,0 +1,149 @@
+﻿<div class="Data" id="Address">
+	<table id="SchoolAddresses" class="Data Hightlight">
+		<thead>
+			<tr>
+				<th>Active</th>
+				<th>Primary</th>
+				<th>Type</th>
+				<th>Street</th>
+				<th>Line 2</th>
+				<th>City</th>
+				<th>Zip</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="7">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addAddress()">Add</div>
+	<div class="Button BtnRefresh" onclick="refreshAddress()">Refresh</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '#SchoolAddresses .Edit', e => buildAddressEditForm(e.target));
+		$(document).on('click', '#SchoolAddresses .Close', e => { closeAddress(e.target) })
+	})
+
+	const bindSchoolAddresses = () => {
+		$('#SchoolAddresses tbody').empty();
+		$('#SchoolAddresses tfoot').html('<tr><th colspan="7">Loading...</th></tr>');
+		if (school.Addresses) {
+			$.each(school.Addresses, (index, address) => {
+				var tr = `<tr id="tr-${address.Soid}" soid="${address.Soid}">`;
+				tr += `<td name="Active" align="center"><i class="far fa-${(address.Active ? 'square-check' : 'square')}"></i></td>`;
+				tr += `<td align="center"><i class="far fa-${(address.Primary ? 'square-check' : 'square')} "></i></td>`;
+				tr += `<td name="Type">${displayValue(address.Type)}</td>`;
+				tr += `<td name="Street">${displayValue(address.Street)}</td>`;
+				tr += `<td name="Line2">${displayValue(address.Line2)}</td>`;
+				tr += `<td name="City">${displayValue(address.City)}</td>`;
+				tr += `<td name="Zip">${displayValue(address.Zip)}</td>`;
+				tr += `<td class="RowAction Edit">edit</td>`;
+				tr += `<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#SchoolAddresses tbody").append(tr);
+			});
+			$("#SchoolAddresses tfoot").empty();
+		} else {
+			var tr = '<tr>';
+			tr += `<td colspan="7" class="NoData">No Data</td>`;
+			tr += '</tr>';
+			$("#SchoolAddresses tfoot").html(tr);
+		}
+	}
+
+	const refreshAddress = () => {
+		const url = `/api/Nomination/School/${schoolSoid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				Object.assign(school, result.data);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+		bindSchoolAddresses();
+	}
+
+	const closeAddress = (e) => {
+		var id = $(e).closest("tr").attr("id").replace("tr-", "");
+		$(e).text("view").toggleClass("Edit Close");
+		$(`#trD-${id}`).remove();
+	}
+
+	const buildAddressEditForm = (e) => {
+		$(e).text("close").toggleClass("Edit Close");
+		const addressSoid = $(e).closest('tr').attr('soid');
+		const address = school.Addresses.find(a => a.Soid == addressSoid);
+		var tr = `<tr id="trD-${addressSoid}">`;
+		tr += '<td colspan="7">';
+		tr += `<table class="Form Updatable" action="/api/Nomination/School/UpdateAddress" updateAction="refreshAddress" soid="${schoolSoid}|${addressSoid}">`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Active</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" align="left"><input type="checkbox" id="Active" ${address.Active ? "checked" : ""}/></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Type</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Type" value="${address.Type}"/></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Street</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Street" value="${address.Street}"/></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Line 2</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Line2" value="${address.Line2}"/></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">City</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="City" value="${address.City}"/></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">State</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="State" value="${address.State}"/></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Zip</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Zip" value="${address.Zip}"/></td>`;
+		tr += `	</tr>`;
+		tr += `</table>`;
+		tr += '</td>';
+		tr += '</tr>';
+		$(e).closest('tr').after(tr);
+	}
+
+	const addAddress = () => {
+		const url = `/api/Nomination/School/${school.Soid}/AddAddress`
+		axiosHelper
+			.post(url)
+			.then(result => {
+				var tr = `<tr id="tr-${result.data}">`;
+				tr += `<td name="Active" align="center"><i class="far fa-square"></i</td>`;
+				tr += `<td align="center"><i class="far fa-square"></i></td>`;
+				tr += `<td name="Type"></td>`;
+				tr += `<td name="Street"></td>`;
+				tr += `<td name="Line2"></td>`;
+				tr += `<td name="City"></td>`;
+				tr += `<td name="Zip"></td>`;
+				tr += `<td class="RowAction Edit">edit</td>`;
+				tr += `<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#SchoolAddresses tbody").append(tr);
+				$("#SchoolAddresses tfoot").empty();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

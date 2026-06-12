@@ -1,0 +1,12 @@
+﻿<div class="Paragraph">The data you enter will be saved as you enter it. A green square will indicate that the data was processed.</div>
+@Html.Partial("/Views/School/Controls/Nomination.cshtml")
+<div class="Paragraph">When you are done entering all the student's information, you may submit, which will enter the student into the application phase.</div>
+<div class="Error" id="ErrorMessage"></div>
+<div class="Buttons">
+	<div class="Button BtnActive" onclick="submitNomination()">Submit</div>
+</div>
+<script type="text/javascript" src="/Scripts/ncsf.nominationNominee.js"></script>
+<script type="text/javascript">
+	//var process = mgrNominationProcesses.GetCurrentProcess();
+	//var nominee = process.Nominations.FirstOrDefault(n => n.Soid == student.Soid);
+</script>

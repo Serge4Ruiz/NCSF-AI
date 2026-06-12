@@ -1,0 +1,241 @@
+﻿@{
+	ViewBag.Title = "Backup";
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+}
+<h2>Backup</h2>
+<div class="Buttons">
+	<div class="Button BtnActive" onclick="backupAll()">Backup All</div>
+	<div class="Button BtnActive" onclick="archive()" style="display: none;">Archive</div>
+	<div class="Button BtnActive" onclick="showLog()">Show Log</div>
+	<div style="display: inline-block;">
+		<div id="Wait" style="display: none;">
+			<img src="/Content/Icons/ajax-loader.gif" />
+		</div>
+	</div>
+	<div id="ResultSuccess" style="margin-left: 10px;"></div>
+	<div id="ResultError" style="margin-left: 10px;"></div>
+	<table border="0" cellpadding="0" cellspacing="0" id="ZipProgressBar" style="display: none;"><tr></tr></table>
+</div>
+<div id="SerializationButtons">
+	<ul>
+		<li>
+			<span>Admin</span>
+			<ul>
+				<li>Report Definition</li>
+				<li>Report</li>
+				<li>Task</li>
+				<li>User</li>
+			</ul>
+		</li>
+		<li>
+			<span>Analytics</span>
+			<ul>
+				<li>Account Login</li>
+				<li>Account Usage</li>
+			</ul>
+		</li>
+		<li>
+			<span>Banquet</span>
+			<ul>
+				<li>Area</li>
+				<li>Process</li>
+			</ul>
+		</li>
+		<li>
+			<span>Communication</span>
+			<ul>
+				<li>Advisor Evaluation</li>
+				<li>Blog Post</li>
+				<li>Document Type</li>
+				<li>Email Sent</li>
+				<li>Graduate Form</li>
+				<li>Note</li>
+				<li>Student Evaluation</li>
+				<li>Transcript Form</li>
+			</ul>
+		</li>
+		<li>
+			<span>Membership</span>
+			<ul>
+				<li>Alumni Group</li>
+				<li>Check</li>
+				<li>Member Cache</li>
+				<li>Member Change</li>
+				<li>Member</li>
+				<li>Note</li>
+				<li>University</li>
+			</ul>
+		</li>
+		<li>
+			<span>Nomination</span>
+			<ul>
+				<li>Application Field</li>
+				<li>Application</li>
+				<li>Candidate</li>
+				<li>Nomination Process</li>
+				<li>School</li>
+			</ul>
+		</li>
+	</ul>
+</div>
+<pre id="Log" style="display: none;">
+<div class="CloseButton" style="margin-top: -20px;" onclick="$('#Log').hide()">x</div>
+</pre>
+<script type="text/javascript">
+	var i = 0;
+	var buttons = [];
+	var fctProgress;
+
+	$(document).ready(function () {
+		buttons = $('#SerializationButtons ul ul li');
+		buttons.removeClass('Success').removeClass('Failure').prop('title', '');
+		$("#ZipProgressBar td").remove();
+		$.each(buttons, function (index, item) {
+			var button = $(item);
+			var method = button.text().replace(/ /g, '');
+			var category = button.closest('ul').closest('li').find('span').text();
+			var collectionPath = category + method;
+			$("#ZipProgressBar tr").append('<td id="Zip' + collectionPath + '"></td>');
+		});
+		buttons.click(function () { backupCustom($(this)); });
+		$("#MnuAdmin").addClass("Selected");
+		$("#AdminBackup").addClass("Selected");
+	})
+
+	function backupCustom(e) {
+		if (e.hasClass('Inactive')) {
+			return;
+		}
+		var collectionName = e.text().replace(/ /g, '+');
+		var category = e.closest('ul').closest('li').find('span').text();
+		var collectionPath = category + collectionName;
+		var label = category + ' >> ' + collectionName;
+		$("#ResultSuccess").text('Running: ' + label);
+		$("#Log").text('Running: ' + label);
+		$("#ResultError").text('');
+		$("#Wait").show();
+		$("#PopupModal").show();
+		var data = "{ }";
+		var request = $.ajax({
+			type: "POST",
+			url: "/Ajax/Backup" + collectionPath + "ToXml",
+			contentType: "application/json",
+			data: data,
+			dataType: "json"
+		});
+		request.done(function (result) {
+			$("#PopupModal").hide();
+			if (result.ok) {
+				$("#ResultSuccess").append(' - Done').fadeIn(100).delay(10000).fadeOut(200);
+				$("#Log").append(' - Done</br>')
+			} else {
+				$("#ResultError").text(result.message).show();
+				$("#Log").append(' - failed : ' + result.message + '</br>');
+			}
+			$("#Wait").hide();
+		});
+	}
+
+
+	function backupAll() {
+		i = 0;
+		$("#Wait").show();
+		$("#PopupModal").show();
+		$("#ZipProgressBar td").removeClass('Success').removeClass('Failure');
+		$("#ZipProgressBar").show();
+		buttons.addClass('Inactive');
+		runBackupToXml();
+	}
+
+	function runBackupToXml() {
+		var button = $(buttons[i]);
+		var method = button.text().replace(/ /g, '');
+		var category = button.closest('ul').closest('li').find('span').text();
+		var collectionPath = category + method;
+		var label = category + ' >> ' + button.text();
+		$("#ResultSuccess").text('Running: ' + label);
+		$("#Log").append('Running: ' + label);
+		var config = { responseType: 'blob' };
+		const url = "/api/Admin/Reports/FullDataBackup";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				$("#PopupModal").hide();
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+				$("#Wait").hide();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	function archive() {
+		$("#Wait").show();
+		$("#PopupModal").show();
+		$("#ResultSuccess").text('Archiving...').show();
+		$("#ResultError").text('');
+		$("#ZipProgressBar").show();
+		fctProgress = setInterval(showZippingProgress, 1000);
+		var data = "{ }";
+		var request = $.ajax({
+			type: "POST",
+			url: "/Ajax/ArchiveBackup",
+			contentType: "application/json",
+			data: data,
+			dataType: "json"
+		});
+		request.done(function (result) {
+			$("#PopupModal").hide();
+			$("#Wait").hide();
+			$("#ZipProgressBar").hide();
+			if (result.ok) {
+				var label = 'Archived to file: ' + result.data;
+				$("#ResultSuccess").html(label + '</br>' + result.message).fadeIn(100).delay(10000).fadeOut(200);
+				$("#Log").append(label + '</br>' + result.message + '</br>');
+			} else {
+				$("#ResultError").text(result.message).show();
+			}
+			clearInterval(fctProgress);
+		});
+	}
+
+	function showZippingProgress() {
+		var data = "{ }";
+		var request = $.ajax({
+			type: "POST",
+			url: "/Ajax/GetZippingProgress",
+			contentType: "application/json",
+			data: data,
+			dataType: "json"
+		});
+		request.done(function (result) {
+			if (result.ok) {
+				$("#ResultSuccess").text('Archiving file: ' + result.message);
+				var progress = parseInt(result.data);
+				var tds = $("#ZipProgressBar td");
+				for (j = 0; j < progress; j++) {
+					$(tds[j]).addClass('Success');
+				}
+			} else {
+			}
+		});
+	}
+
+	function showLog() {
+		$("#Log").show();
+	}
+
+</script>
+<style type="text/css">
+	#Buttons ul { margin: 0 0 0 10px; padding: 0 0 0 10px; }
+	#Buttons > ul > li { list-style: none; font-weight: bold; margin: 4px 0 3px 0; }
+	#Buttons ul ul li { background: url('/Content/Icons/ButtonEffect.png') bottom repeat-x #00bb00; border: 1px solid #c0c0c0; border-radius: 4px; color: #fff; cursor: pointer; display: inline-block; margin: 3px 1px; padding: 1px 10px; text-shadow: 1px 1px #333; }
+	#Buttons ul ul li:hover { border-color: gold; }
+	#Buttons ul ul li.Inactive { background-color: #f0f0f0; cursor: default; text-shadow: 1px 1px #eee; }
+</style>

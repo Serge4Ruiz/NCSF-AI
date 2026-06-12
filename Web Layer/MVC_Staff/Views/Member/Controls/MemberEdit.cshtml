@@ -1,0 +1,382 @@
+﻿<div id="MemberEdit" style="margin-bottom: 50px;">
+	<table style="width: min-content;">
+		<tr valign="top">
+			<td style="padding-right: 10px; border-right: 1px solid Silver;">
+				<div class="Section">Personal Info</div>
+				<table class="Form Editable">
+					<tr>
+						<td class="Label">First Name</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="NameFirst" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Middle Name</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="NameMiddle" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Last Name</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="NameLast" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Full Name</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="NameFull" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Date of Birth</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="date" id="BirthdayDate" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Birth Place</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="BirthPlace" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Citizenship</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="Citizenship" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Marital Status</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="MaritalStatus" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Spouse</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="SpouseName" />
+						</td>
+					</tr>
+				</table>
+			</td>
+			<td style="padding: 0 10px; border-right: 1px solid Silver;">
+				<div class="Section">NCSF Info</div>
+				<table class="Form Editable">
+					<tr>
+						<td class="Label" rowspan="8">Type</td>
+						<td class="Feedback Option0"></td>
+						<td class="Value" style="padding-top: 10px">
+							<input type="checkbox" id="IsCandidate" /><div class="CheckboxLabel">Candidate</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="Feedback Option"></td>
+						<td class="Value">
+							<input type="checkbox" id="IsStudent" /><div class="CheckboxLabel">Student</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="Feedback Option"></td>
+						<td class="Value">
+							<input type="checkbox" id="IsGraduated"  /><div class="CheckboxLabel">Graduated</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="Feedback Option"></td>
+						<td class="Value">
+							<input type="checkbox" id="IsAdvisor" /><div class="CheckboxLabel">Advisor</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="Feedback Option"></td>
+						<td class="Value">
+							<input type="checkbox" id="IsTrustee" /><div class="CheckboxLabel">Trustee</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="Feedback Option"></td>
+						<td class="Value">
+							<input type="checkbox" id="IsDonor" /><div class="CheckboxLabel">Donor</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="Feedback Option"></td>
+						<td class="Value">
+							<input type="checkbox" id="IsStaff" /><div class="CheckboxLabel">Staff</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="Feedback Option"></td>
+						<td class="Value">
+							<input type="checkbox" id="IsInactive" /><div class="CheckboxLabel">Inactive</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Banquet Area</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<select id="BanquetAreaName">
+								<option value="">-- select--</option>
+								<option value="Bay Area">Bay Area</option>
+								<option value="Los Angeles">Los Angeles</option>
+								<option value="San Diego">San Diego</option>
+								<option value="San Luis Obispo">San Luis Obispo</option>
+								<option value="None">None</option>
+								<option value="All">All</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Foundation</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<select id="Foundation">
+								<option value="">-- not set--</option>
+								<option value="SCAIFE">SCAIFE</option>
+								<option value="BENJAMIN">BENJAMIN</option>
+								<option value="NCSF">NCSF</option>
+								<option value="LAIRD">LAIRD</option>
+								<option value="BENJ. U.">BENJ. U.</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">University</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="University" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Major</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="Major" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Year in College</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<select id="YearInCollege">
+								<option value="">-- not set--</option>
+								<option value="Freshman">Freshman</option>
+								<option value="Sophomore">Sophomore</option>
+								<option value="Junior">Junior</option>
+								<option value="Senior">Senior</option>
+								<option value="5th Year">5th Year</option>
+								<option value="Graduate 1">Graduate 1</option>
+								<option value="Graduate 2">Graduate 2</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Advisor</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<select id="AdvisorSoid">
+								<option value="">-- not set--</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td colspan="2">
+							<button type="button" id="BtnRefreshCache" class="BtnActive" onclick="refreshCache()">Refresh Cache</button>
+						</td>
+					</tr>
+				</table>
+			</td>
+			<td style="padding-left: 10px;">
+				<div class="Section">Extended Info</div>
+				<table class="Form Editable">
+					<tr>
+						<td class="Label">Occupation</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="Occupation" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Expertise</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="Expertise" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">Company</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="Company" />
+						</td>
+					</tr>
+					<tr>
+						<td class="Label">High School</td>
+						<td class="Feedback"></td>
+						<td class="Value">
+							<input type="text" id="HighSchool" />
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+<div class="Buttons">
+	<div class="Button BtnActive" onclick="saveMember()">Save</div>
+	<div class="Button BtnActive" onclick="refreshMember()">Refresh</div>
+	<div class="Button BtnActive" onclick="archiveMember()">Archive</div>
+	<div style="display: inline-block;">
+		<div id="Wait">
+			<i class="fas fa-spinner fa-spin"></i>
+			working...
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		buildEditForm();
+		$(document).on('blur', '#MemberEdit .Editable input[type="text"]', e => { editMemberField(e.target) })
+		$(document).on('blur', '#MemberEdit .Editable input[type="date"]', e => { editMemberField(e.target) })
+		$(document).on('change', '#MemberEdit .Editable input:checkbox', e => { editMemberField(e.target) })
+		$(document).on('change', '#MemberEdit .Editable select', e => { editMemberField(e.target) })
+	})
+
+	const buildEditForm = () => {
+		const url = '/api/Membership/Members/AdvisorList';
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const advisorList = result.data;
+				if (advisorList && advisorList.length > 0) {
+					advisorList.forEach(advisor => {
+						let option = `<option value="${advisor.Soid}">${advisor.NameFull}</option>`;
+						$('#MemberEdit #AdvisorSoid').append(option);
+					});
+				}
+				bindMemberEdit();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const bindMemberEdit = () => {
+		$('#MemberEdit #NameFirst').val(displayValue(member.NameFirst));
+		$('#MemberEdit #NameMiddle').val(displayValue(member.NameMiddle));
+		$('#MemberEdit #NameLast').val(displayValue(member.NameLast));
+		$('#MemberEdit #NameFull').val(displayValue(member.NameFull));
+		$('#MemberEdit #BirthdayDate').val(member.BirthdayDate);
+		$('#MemberEdit #BirthPlace').val(displayValue(member.BirthPlace));
+		$('#MemberEdit #Citizenship').val(displayValue(member.Citizenship));
+		$('#MemberEdit #MaritalStatus').val(displayValue(member.MaritalStatus));
+		$('#MemberEdit #SpouseName').val(displayValue(member.SpouseName));
+		const types = member.Type.split('/');
+		$('#MemberEdit #IsCandidate').prop('checked', member.IsCandidate);
+		$('#MemberEdit #IsStudent').prop('checked', member.IsStudent);
+		$('#MemberEdit #IsGraduated').prop('checked', member.IsGraduated);
+		$('#MemberEdit #IsAdvisor').prop('checked', member.IsAdvisor);
+		$('#MemberEdit #IsTrustee').prop('checked', member.IsTrustee);
+		$('#MemberEdit #IsDonor').prop('checked', member.IsDonor);
+		$('#MemberEdit #IsStaff').prop('checked', member.IsStaff);
+		$('#MemberEdit #IsInactive').prop('checked', member.IsInactive);
+		$('#MemberEdit  #BanquetAreaName').val(member.BanquetAreaName);
+		$('#MemberEdit  #Foundation').val(member.Foundation);
+		$('#MemberEdit  #University').val(member.University);
+		$('#MemberEdit  #Major').val(member.Major);
+		$('#MemberEdit  #YearInCollege').val(member.YearInCollege)
+		$('#MemberEdit  #AdvisorSoid').val(member.AdvisorSoid);
+		$('#MemberEdit  #Occupation').val(member.Occupation);
+		$('#MemberEdit  #Expertise').val(member.Expertise);
+		$('#MemberEdit  #Company').val(member.Company);
+		$('#MemberEdit  #HighSchool').val(member.HighSchool);
+	}
+
+	const editMemberField = (e) => {
+		var id = member.Soid;
+		var data = {}
+		data.FieldName = $(e).prop("id");
+		if ($(e).attr("type") == "checkbox")
+			data.Data = $(e).is(":checked").toString();
+		else
+			data.Data = $(e).val();
+		data.ObjectSoid = id;
+		const url = `/api/Membership/Member/${member.Soid}`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					var tr = $(e).closest('tr');
+					var feedback = tr.children('.Feedback');
+					if (feedback.length == 0) {
+						tr.append("<td class='Feedback'></td>");
+						feedback = tr.children('.Feedback');
+					}
+					if (feedback.html().indexOf('InFormSuccess') < 0) {
+						feedback.append('<div class="InFormSuccess"></div>');
+					}
+					var outcome = feedback.children('.InFormSuccess');
+					outcome.fadeIn(300).delay(1000).fadeOut(200);
+					$(`#${id}`).find(`td[field='${data.FieldName}']`).text(result.data.Display)
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			})
+			.finally(() => {
+				bindMember();
+			});
+	}
+
+	const refreshCache = () => {
+		$('#BtnRefreshCache').removeClass('BtnActive').prop('disabled', true);
+		const url = `/api/Membership/Member/${member.Soid}/RefreshCache`;
+		axiosHelper
+			.patch(url)
+			.then(() => {
+			})
+			.catch(error => {
+				handleError(error);
+			})
+			.finally(() => {
+				$('#BtnRefreshCache').addClass('BtnActive').prop('disabled', false);
+			})
+	}
+
+	const refreshMember = async () => {
+		bindMember();
+	}
+
+	const saveMember = () => {
+		const data = {};
+		const url = `/api/Membership/Member/${memberSoid}`
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				member = result.data;
+				bindMemberEdit();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const archiveMember = () => {
+
+	}
+</script>
+<style>
+	#MemberEdit td.Feedback { padding-top: 8px; min-width: 24px; }
+	#MemberEdit td.Feedback.Option0 { padding-top: 11px; }
+	#MemberEdit td.Feedback.Option { padding-top: 2px; }
+</style>

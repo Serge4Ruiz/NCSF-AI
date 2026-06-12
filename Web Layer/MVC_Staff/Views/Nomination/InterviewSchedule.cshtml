@@ -1,0 +1,242 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Interview Schedule";
+}
+<h2>Interview Schedule</h2>
+<div class="Legend">
+	<div>
+		<div class="Slot">Slot</div>
+		<div class="GPA">GPA</div>
+		<div class="Rank">Rank</div>
+		<div class="Distance">Distance</div>
+		<div class="Button BtnActive" style="margin-left: 20px;" onclick="resynch()"><span class="glyphicon glyphicon-refresh"></span> Refresh</div>
+	</div>
+</div>
+<table class="Data" id="Teams">
+	<thead></thead>
+	<tbody></tbody>
+</table>
+<div class="Legend">
+	<div style="align-items: center;">
+		<div>Slot 1: </div>
+		<input type="text" class="Num" style="width: 30px;" id="Slot1" />
+		<div>Slot 2:</div>
+		<input type="text" class="Num" style="width: 30px;" id="Slot2" />
+		<div class="Button BtnActive" onclick="switchSlots()"><span class="glyphicon glyphicon-resize-horizontal"></span> Switch</div>
+		<div id="ErrorMessage"></div>
+	</div>
+</div>
+<div><span id="Count"></span> candidates</div>
+<div style="height: 500px; overflow: auto; display: inline-block; border-bottom: 1px solid #c0c0c0;">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="Agenda">
+		<thead>
+			<tr>
+				<th>Slot</th>
+				<th>GPA</th>
+				<th>Rank</th>
+				<th>Distance</th>
+				<th>Candidate</th>
+				<th>Status</th>
+				<th>Time</th>
+				<th>Team</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<div id="Card" style="position: fixed; top: 200px; right: 0; background-color: ivory; border: 1px solid #c0c0c0; border-radius: 3px 0 0 3px;"></div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	let year = parseInt(moment(new Date()).add(2, 'M').format("YYYY"));
+	let agenda;
+	let candidates;
+
+	$(document).ready(() => {
+		bind();
+		bindCandidates();
+		$(document).on('mouseenter', '.Info', e => { findSlot(e.target) })
+		$(document).on('mouseleave', '.Info', e => { shutdownSlots() })
+		$(document).on('blur', '.SlotAssignment', e => { assignSlot(e.target) })
+		$("#NavNominationSchedule").addClass("Selected");
+	})
+
+	const bind = () => {
+		$("#Teams thead").empty();
+		$("#Teams tbody").empty();
+		const url = `/api/Nomination/NominationProcesses/CurrentModelProcess`
+		axiosHelper
+			.get(url)
+			.then(result => {
+				process = result.data;
+				const interview = process.Interview;
+				agenda = interview.Schedules;
+				const start = (new Date(process.InterviewOn)).setHours(8);
+				let tr = '<tr>';
+				tr += '<td style="border: none;"></td>';
+				interview.InterviewTeams.forEach(team => {
+					tr += `<th>${team.Name}</th>`;
+				});
+				tr += '</tr>';
+				$("#Teams thead").append(tr);
+				for (var i = 0; i < 9; i++) {
+					var timeSlot = start + i * 30 * 60 * 1000;
+					var time = moment(timeSlot).format("HH:mm");
+					tr = '<tr>';
+					var iTime = moment(timeSlot).add(1, 'hours').format("HH:mm");
+					tr += `<td>${iTime}</td>`;
+					$.each(interview.InterviewTeams, (index, team) => {
+						var schedule = interview.Schedules.find(s => s.Time.substr(11, 5) === time && s.InterviewTeamSoid === team.Soid);
+						if (typeof schedule != "undefined") {
+							let score = schedule.GPA;
+							if (score && score > 0)
+								score = score.formatDecimal(4)
+							else
+								score = '';
+							let rank = schedule.Rank;
+							if (rank < 1)
+								rank = '';
+							let distance = schedule.Distance;
+							if (distance <= 0)
+								distance = '';
+							tr += `<td id="Calendar-${schedule.Slot}" class="Info CalendarSlot" title="${schedule.CandidateName}" slot="${schedule.Slot}">`
+							tr += `<div>`
+							tr += `<div class="Slot">${schedule.Slot}</div>`
+							tr += `<div class="GPA">${score}</div>`
+							tr += `</div>`
+							tr += `<div>`
+							tr += `<div class="Rank">${rank}</div>`
+							tr += `<div class="Distance">${distance}</div>`
+							tr += `</div>`
+							tr += `</td>`
+						}
+					})
+					tr += `</tr>`;
+					$("#Teams tbody").append(tr);
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const resynch = () => {
+		const url = `/api/Nomination/NominationProcess/${year}/Resynch`;
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				bind();
+				bindCandidates();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const bindCandidates = () => {
+		$("#Agenda tbody").empty();
+		const url = `/api/Nomination/Candidates/Current`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				candidates = result.data;
+				$("#Count").text(candidates.length)
+				$.each(candidates, (index, candidate) => {
+					var tr = `<tr id="Agenda-${candidate.Slot}" class="Info AgendaSlot" soid="${candidate.Soid}" slot="${candidate.Slot}">`;
+					tr += `<td align="right">${candidate.Slot}</td>`;
+					tr += `<td align="right">${candidate.GPANonWeighted.formatDecimal(4)}</td>`;
+					tr += `<td align="right">${candidate.Rank}</td>`;
+					if (isNaN(parseFloat(candidate.Distance)))
+						tr += '<td></td>';
+					else
+						tr += `<td align="right">${parseFloat(candidate.Distance).formatDecimal()}</td>`;
+					tr += `<td>${candidate.FullName}</td>`;
+					tr += `<td>${candidate.Status}</td>`;
+					tr += `<td>${candidate.InterviewTimestamp}</td>`;
+					tr += `<td>${displayValue(candidate.InterviewerNames)}</td>`;
+					if (!candidate.InterviewerNames) {
+						tr += `<td><input type="number" class="SlotAssignment" style="width: 60px;" /></td>`;
+					}
+					tr += `</tr>`;
+					$("#Agenda tbody").append(tr);
+				})
+				$("#Agenda").tablesorter();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const findSlot = (e) => {
+		let slot = $(e).attr('slot');
+		if (!$(e).hasClass('Info'))
+			slot = $(e).closest('.Info').attr('slot');
+		highlightSlot(slot);
+	}
+
+	const highlightSlot = (slot) => {
+		shutdownSlots(slot);
+		$(`#Calendar-${slot}`).addClass('Selected');
+		$(`#Agenda-${slot}`).addClass('Selected');
+		const day = agenda.filter(a => a.Slot == slot)[0];
+		if (day.CandidateName) {
+			//const candidate = candidates.filter(c => c.Slot == slot);
+			let div = '<div>';
+			div += '<ul style="list-style: none; margin: 0 10px; padding: 0;">';
+			//div += `<li>${day.Timestamp}</li>`;
+			div += `<li>${day.Time.substr(11, 5)}</li>`;
+			div += `<li>${day.InterviewTeamName}</li>`;
+			div += `<li>${day.CandidateName}</li>`;
+			div += `<li>Slot ${day.Slot}</li>`;
+			div += `<li>GPA ${day.GPA.formatDecimal(4)}</li>`;
+			div += `<li>Distance ${day.Distance} miles</li>`;
+			div += '</ul>';
+			div += '</div>';
+			$('#Card').append(div);
+		}
+	}
+
+	const shutdownSlots = (slot) => {
+		$('.Info.Selected').removeClass('Selected');
+		$('#Card').empty();
+	}
+
+	const switchSlots = () => {
+		const slot1 = $("#Slot1").val();
+		const slot2 = $("#Slot2").val();
+		const url = `/api/Nomination/NominationProcesses/SwitchSlots?year=${year}&slot1=${slot1}&slot2=${slot2}`;
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				bind();
+				bindCandidates();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const assignSlot = (e) => {
+		const candidateSoid = $(e).closest('tr').attr('soid');
+		const slot = $(e).val();
+		const url = `/api/Nomination/NominationProcesses/Candidates/Assign?year=${year}&candidateSoid=${candidateSoid}&slot=${slot}`;
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				bind();
+				bindCandidates();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<style>
+	table.Data tr.Info { background-color: transparent; }
+	table.Data tr.Info.Selected { background-color: yellow; }
+	td.Info.Selected { background-color: yellow; }
+	td.Info { cursor: help; }
+	div.Slot { display: inline-block; width: 20px; text-align: right; color: Blue; }
+	div.GPA { display: inline-block; width: 44px; text-align: right; color: DarkGreen; }
+	div.Rank { display: inline-block; width: 20px; text-align: right; color: Red; }
+	div.Distance { display: inline-block; width: 44px; text-align: right; color: Purple; }
+</style>

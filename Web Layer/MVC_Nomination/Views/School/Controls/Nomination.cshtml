@@ -1,0 +1,399 @@
+﻿<div class="Form Updatable" id="Nomination" action="/api/Nomination/NominationProcesses/UpdateNomination" updateAction="refreshNomination">
+	<div class="Warning" style="background-color: #ff03; border: 1px solid #c0c0c0; padding: 10px; ">
+		<ul style="margin: 0; padding: 0; list-style: none;">
+			<li>Data is saved when you exit a field. Your nomination is not complete until you click the "Submit" button.</li>
+			<li><i class="fas fa-asterisk" style="color: red;"></i> Mandatory</li>
+			<li><i class="fas fa-asterisk" style="color: blue;"></i> Optional</li>
+		</ul>
+	</div>
+	<h4>Name</h4>
+	<table class="Form">
+		<tr>
+			<td class="Label">First Name</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="NameFirst" style="width: 200px;" maxlength="50" mandatory="2min" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Student’s first Name"></i>
+			<td></td>
+		</tr>
+		<tr>
+			<td class="Label">Middle Name</td>
+			<td></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="NameMiddle" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">Last Name</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="NameLast" style="width: 200px;" maxlength="50" mandatory="2min" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Student’s last name"></i>
+			<td>
+		</tr>
+	</table>
+	<h4>Address</h4>
+	<table class="Form">
+		<tr>
+			<td class="Label">Street</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrStreet" style="width: 200px;" maxlength="50" mandatory="2min" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Number and Street in student’s mailing address"></i>
+			<td>
+		</tr>
+		<tr>
+			<td class="Label">Line 2</td>
+			<td></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrLine2" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">City</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrCity" style="width: 200px;" maxlength="50" mandatory="2min" />
+			</td>
+			<td><i class="fas fa-circle-info" title="City in student’s mailing address"></i>
+			<td>
+		</tr>
+		<tr>
+			<td class="Label">State</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrState" style="width: 50px;" readonly="readonly" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">Zip Code</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrZip" style="width: 70px;" class="ZipCode" mandatory="5digit" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Zip Code of student’s mailing address"></i>
+			<td>
+		</tr>
+	</table>
+	<h4>Contact</h4>
+	<table class="Form">
+		<tr>
+			<td class="Label">Phone Type</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<select id="PhoneType" mandatory="pick">
+					<option value="">-- select --</option>
+					<option value="Cell">Cell</option>
+					<option value="Home">Home</option>
+					<option value="Other">Other</option>
+				</select>
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">Phone Number</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="PhoneNumber" class="PhoneNumber" style="width: 200px;" mandatory="phoneNumber" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Student’s telephone number (Either Cell or Home is acceptable)"></i>
+			<td>
+		</tr>
+		<tr>
+			<td class="Label">Email Address</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="EmailAddress" style="width: 200px;" maxlength="50" mandatory="emailAddress" />
+			</td>
+			<td>
+				<i class="fas fa-circle-info" title="Student’s email address - This will be our way to communicate with the student and the student's username"></i>
+			<td>
+		</tr>
+	</table>
+	<h4>Academics</h4>
+	<table class="Form">
+		<tr>
+			<td class="Label">GPA non-Weighted</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="GPANonWeighted" class="Num" mandatory="number" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Non-Weighted GPA if used by your school"></i>
+			<td>
+		</tr>
+		<tr>
+			<td class="Label">GPA Weighted</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="GPAWeighted" class="Num" mandatory="number" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Weighted GPA if used by your school"></i>
+			<td>
+		</tr>
+		<tr>
+			<td class="Label">SAT English Reading/Writing</td>
+			<td><i class="fas fa-asterisk" style="color: blue;"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="SATCriticalReading" class="Num" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Enter score"></i>
+			<td>
+		</tr>
+		<tr>
+			<td class="Label">SAT Math</td>
+			<td><i class="fas fa-asterisk" style="color: blue;"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="SATMath" class="Num" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Enter score"></i>
+			<td>
+		</tr>
+		<tr>
+			<td class="Label">SAT Total</td>
+			<td><i class="fas fa-asterisk" style="color: blue;"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="SATTotal" class="Num" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Enter score"></i>
+			<td>
+		</tr>
+		<tr>
+			<td class="Label">Composite ACT</td>
+			<td><i class="fas fa-asterisk" style="color: blue;"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="CompositeAct" class="Num" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Enter if ACT was taken.  Enter “0” if not taken"></i>
+			<td>
+		</tr>
+	</table>
+	<h4>Recommendation</h4>
+	<table class="Form">
+		<tr>
+			<td class="Label">Recommended By</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="RecommendedBy" style="width: 200px;" mandatory="2min" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Name of Recommender"></i>
+			<td>
+				<button type="button" class="Button BtnActive" style="height: 25px;" onclick="updateSchoolFromNomination('Contact')">Update School's info</button>
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">Counselor's Phone Number</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="CounselorPhoneNumber" class="PhoneNumber" style="width: 200px;" mandatory="phoneNumber" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Recommender’s telephone number"></i>
+			<td>
+				<button type="button" class="Button BtnActive" style="height: 25px;" onclick="updateSchoolFromNomination('PhoneNumber')">Update School's info</button>
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">Counselor's Email Address</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="CounselorEmailAddress" style="width: 200px;" mandatory="emailAddress" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Recommender’s telephone number"></i>
+			<td>
+				<button type="button" class="Button BtnActive" style="height: 25px;" onclick="updateSchoolFromNomination('EmailAddress')">Update School's info</button>
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">Job Title</td>
+			<td><i class="fas fa-asterisk"></i></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="SchoolTitle" style="width: 200px;" mandatory="2min" />
+			</td>
+			<td><i class="fas fa-circle-info" title="Recommender’s job title"></i>
+			<td>
+		</tr>
+	</table>
+</div>
+<div style="margin-top: 10px;">
+	<div id="ErrorMessage" class="Error"></div>
+</div>
+<div style="margin-top: 10px;">
+	<div>
+		<button type="button" class="Button BtnActive" style="width: 80px;" onclick="submitNomination()">Submit</button>
+		to finalize and send your nomination to us. Your nomination cannot be edited afterwards<sup title="You can request the office to manually unsubmit the nomintation if time permits.">1</sup>.
+	</div>
+	<div>
+		<button type="button" class="Button BtnDelete" style="width: 80px;" onclick="cancelNomination()">Cancel</button>
+		to remove the nomination for the year. You will be able to create a new one if needed.
+	</div>
+</div>
+<script type="text/javascript">
+	let formValid = true;
+
+	$(document).ready(() => {
+		$(document).on("blur", "#Nomination input[type='text']", e => saveField(e.target));
+		$(document).on("change", "#Nomination select", e => saveField(e.target));
+	})
+
+	const bindNomination = () => {
+		if (nomination) {
+			Object.keys(nomination).forEach(key => {
+				$(`#${key}`).val(nomination[key]);
+			})
+			validateForm();
+		}
+	}
+
+	const saveField = (e) => {
+		validateField(e);
+		const data = {};
+		data.FieldName = $(e).attr('id');
+		data.Data = $(e).val().trim();
+		$(e).val(data.Data);
+		const url = `/api/Nomination/Schools/${school.Soid}/Nomination/${nomination.Soid}`;
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+				switch (data.FieldName) {
+					case 'NameFirst':
+					case 'NameLast':
+						refreshSchool();
+						break;
+				}
+				if (result.data.Changed) {
+					const outcome = $(e).closest('tr').find('td.Outcome');
+					$(outcome).html('<div class="InFormSuccess" style="margin: 6px 0 0 6px;"></div>');
+					$(outcome).find('.InFormSuccess').fadeIn(250).delay(1000).fadeOut(500);
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const validateForm = () => {
+		formValid = true;
+		$("#ErrorMessage").hide().text('');
+		$('.fa-asterisk').removeClass('fa-spin');
+		$('#Nomination').find('input[mandatory], select[mandatory], textarea[mandatory]').each(() => {
+			validateField(this);
+		})
+		return formValid;
+	}
+
+	const validateField = (e) => {
+		const checkType = $(e).attr('mandatory');
+		if (!checkType)
+			return;
+		let value = $(e).val().trim();
+		$(e).val(value);
+		let valid = true;
+		if (value) {
+			switch (checkType) {
+				case '2min':
+					valid = value.length >= 2;
+					break;
+				case '5digit':
+					valid = /^\d{5}$/.test(value);
+					break;
+				case 'pick':
+					valid = value.length > 0;
+					break;
+				case 'number':
+					valid = value !== '' && !Number.isNaN(Number(value));
+				break;
+				case 'phoneNumber':
+					valid = /^\d{10}$/.test(value);
+					break;
+				case 'emailAddress':
+					valid = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(value);
+					break;
+				default:
+					valid = true;
+					break;
+			}
+		} else {
+			valid = false;
+		}
+		formValid &= valid;
+		if (valid) {
+			$(e).closest('tr').find('.fa-asterisk').removeClass('fa-spin');
+		} else {
+			$(e).closest('tr').find('.fa-asterisk').addClass('fa-spin');
+		}
+	}	
+
+	const submitNomination = () => {
+		if (!validateForm()) {
+			$("#ErrorMessage").text("Please fill all mandatory fields correctly.").show();
+			return;
+		}
+		const url = `/api/Nomination/NominationProcess/${year}/SubmitNomination/${nomination.Soid}`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				window.location.reload();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const updateSchoolFromNomination = (fieldName) => {
+		const schoolSoid = localStorage.Soid;
+		let value = '';
+		switch (fieldName) {
+			case 'Contact': value = $('#RecommendedBy').val(); break;
+			case 'PhoneNumber': value = $('#CounselorPhoneNumber').val(); break;
+			case 'EmailAddress': value = $('#CounselorEmailAddress').val(); break;
+		}
+		value = value.trim();
+		if (value.length == 0)
+			value = 'null';
+		const url = `api/Nomination/Schools/${schoolSoid}/UpdateSchoolFromNomination?fieldName=${fieldName}&value=${value}`;
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				getSchool();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const cancelNomination = () => {
+		if (confirm('Are you sure that you want to withdraw the nomination?')) {
+			const url = `/api/Nomination/Schools/${school.Soid}/Nominate/${year}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					window.location.reload();
+				})
+				.catch(error => {
+					console.log(error)
+				})
+		}
+	}
+</script>

@@ -1,0 +1,390 @@
+﻿<div id="Self" class="Updatable" action="/api/Nomination/Applications/UpdateApplicationSelf">
+	<table class="Form">
+		<tr valign="top">
+			<td class="Label">Gender</td>
+			<td class="Outcome"></td>
+			<td class="Input Radio">
+				<input type="radio" id="GenderMale" name="GenderName" value="Male" style="margin: 4px 4px 0 10px; height: unset;" />Male
+				<input type="radio" id="GenderFemale" name="GenderName" value="Female" style="margin: 4px 4px 0 10px; height: unset;" />Female
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Birth Date</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="date" id="BirthdayDate" style="width: 120px;" />
+				<i class="fas fa-circle-info" title="Enter your date of birth."></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Birth Place</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="BirthPlace" style="width: 200px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="Where were you born?  Country, City and State"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Citizenship</td>
+			<td class="Outcome"></td>
+			<td class="Input Radio">
+				<input type="radio" id="CitizenshipUS" name="Citizenship" value="United States" style="margin: 4px 4px 0 10px; height: unset;" />United States
+				<input type="radio" id="CitizenshipOther" name="Citizenship" value="Other" style="margin: 4px 4px 0 10px; height: unset;" />Other
+				<i class="fas fa-circle-info" title="Of what country are you currently a citizen?"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Marital Status</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<select id="MaritalStatus">
+					<option value="">-- select --</option>
+					<option>Single</option>
+					<option>Married</option>
+					<option>Divorced</option>
+				</select>
+				<i class="fas fa-circle-info" title="Are you married?  Single?"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Graduation Date</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="GraduationDate" style="width: 200px;" />
+				<i class="fas fa-circle-info" title="When do you plan to graduate from high school?"></i>
+				<i class="fas fa-circle-check" title="example: Spring 2021"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Masonic Relatives</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="MasonicRelatives" style="width: 200px;" maxlength="50" />
+				<i class="fas fa-circle-info"
+				   title="Do you have any relatives who are Masons? If so, please tell us who they are."></i>
+				<i class="fas fa-circle-check" title="example: Yes. My grandfather, Jim Smith."></i>
+			</td>
+		</tr>
+	</table>
+	<h5>Goals</h5>
+	<table class="Form" id="ApplicationSelf">
+		<tr valign="top">
+			<td class="Label">University</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="University" style="width: 200px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="What university do you plan to attend?  If you have not yet been notified of your acceptance, tell us where you would most like to attend."></i>
+				<i class="fas fa-circle-check" title="example: UC Davis"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Enrollment</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="EnrollmentDate" style="width: 200px;" />
+				<i class="fas fa-circle-info" title="When do you plan to enroll?"></i>
+				<i class="fas fa-circle-check" title="example: June 2015"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Major</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="Major" style="width: 200px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="What major do you plan to pursue?  If you're undecided, enter &quot;undecided&quot;."></i>
+				<i class="fas fa-circle-check" title="example:  Physics"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Profession</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="Profession" style="width: 200px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="In what profession do you see yourself following graduation from university?"></i>
+				<i class="fas fa-circle-check" title="example: Quantum Engineer"></i>
+			</td>
+		</tr>
+	</table>
+	<h5>Activities</h5>
+	<table class="Form" id="ApplicationSelf">
+		<tr valign="top" style="height: 72px; margin-top: 4px;">
+			<td class="Label">Clubs</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="Clubs" rows="4" style="width:400px;"></textarea>
+				<i class="fas fa-circle-info" title="List any clubs to which you currently belong."></i>
+				<i class="fas fa-circle-check" title="example: GSA,Debate, 4-H"></i>
+			</td>
+		</tr>
+		<tr valign="top" style="height: 72px; margin-top: 4px;">
+			<td class="Label">Student Body Offices</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="StudentBodyOffices" rows="4" style="width:400px;"></textarea>
+				<i class="fas fa-circle-info" title="List any Student Body Office you have held."></i>
+				<i class="fas fa-circle-check" title="example: President, Student Body"></i>
+			</td>
+		</tr>
+		<tr valign="top" style="height: 72px; margin-top: 4px;">
+			<td class="Label">Music And Drama</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="MusicAndDrama" rows="4" style="width:400px;"></textarea>
+				<i class="fas fa-circle-info" title="Did you participate in music or drama?"></i>
+				<i class="fas fa-circle-check" title="example: Orchestra and Band"></i>
+			</td>
+		</tr>
+		<tr valign="top" style="height: 72px; margin-top: 4px;">
+			<td class="Label">Sports</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="Sports" rows="4" style="width:400px;"></textarea>
+				<i class="fas fa-circle-info" title="List any sports you played."></i>
+				<i class="fas fa-circle-check" title="example: Soccer, Tennis"></i>
+			</td>
+		</tr>
+		<tr valign="top" style="height: 72px; margin-top: 4px;">
+			<td class="Label">Church Activities</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="ChurchActivities" rows="4" style="width:400px;"></textarea>
+				<i class="fas fa-circle-info" title="Are you involved in any church activities?"></i>
+				<i class="fas fa-circle-check" title="example: Royal Ambasadors"></i>
+			</td>
+		</tr>
+		<tr valign="top" style="height: 72px; margin-top: 4px;">
+			<td class="Label">Community</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="Community" rows="4" style="width:400px;"></textarea>
+				<i class="fas fa-circle-info"
+				   title="List any community groups you belong to or have volunteered for."></i>
+				<i class="fas fa-circle-check" title="example: Volunteered with Boys and Girls Club"></i>
+			</td>
+		</tr>
+		<tr valign="top" style="height: 72px; margin-top: 4px;">
+			<td class="Label">Other</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="Other" rows="4" style="width:400px;"></textarea>
+				<i class="fas fa-circle-info" title="What other activities have you participated in?"></i>
+				<i class="fas fa-circle-check" title="example:  Tutored math and science to ESL students"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Job</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="Job" style="width: 200px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="Do you currently have a job?"></i>
+				<i class="fas fa-circle-check" title="example: Yes.  I work at Forever 21"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Job Hrs Per Week</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="JobHrsPerWeek" style="width: 200px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="How many hours per week do you work?"></i>
+				<i class="fas fa-circle-check" title="example: 12 hours per week"></i>
+			</td>
+		</tr>
+	</table>
+	<h5>Student Financials</h5>
+	<table class="Form" id="ApplicationSelf">
+		<tr valign="top">
+			<td class="Label">Assets</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="Assets" style="width: 100px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="Do you have savings or other monetary assets?  If so, please tell us their value."></i>
+				<i class="fas fa-circle-check" title="example:  5000"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Asset Details</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AssetDetails" style="width: 200px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="Please tell us what kind of assets these are (savings, stocks, inheritance, etc.)."></i>
+				<i class="fas fa-circle-check" title="example:  Savings"></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Applications</td>
+			<td class="Outcome"></td>
+			<td class="Input Radio">
+				<input type="radio" id="ApplicationsY" name="Applications" value="Yes" style="margin: 4px 4px 0 10px; height: unset;" />Yes
+				<input type="radio" id="ApplicationsN" name="Applications" value="No" style="margin: 4px 4px 0 10px; height: unset;" />No
+				<i class="fas fa-circle-info" title="Have you applied for any other scholarships?"></i>
+				<i class="fas fa-circle-check" title="Yes or No"></i>
+			</td>
+		</tr>
+		<tr valign="top" class="HasApplication">
+			<td class="Label">Scholarship Granted</td>
+			<td class="Outcome"></td>
+			<td class="Input Radio">
+				<input type="radio" id="ScholarshipGrantedY" name="ScholarshipGrantedFlag" value="Yes" style="margin: 4px 4px 0 10px; height: unset;" />Yes
+				<input type="radio" id="ScholarshipGrantedU" name="ScholarshipGrantedFlag" value="Unsure" style="margin: 4px 4px 0 10px; height: unset;" />Unsure
+				<input type="radio" id="ScholarshipGrantedN" name="ScholarshipGrantedFlag" value="No" style="margin: 4px 4px 0 10px; height: unset;" />No
+				<i class="fas fa-circle-info" title="Was the scholarship awarded to you?"></i>
+			</td>
+		</tr>
+		<tr valign="top" class="HasApplication IsGranted">
+			<td class="Label">Scholarship Amount</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="number" id="ScholarshipAmount" style="width: 100px;" maxlength="50" />
+				<i class="fas fa-circle-info" title="If you have other scholarships, How much are they for?"></i>
+				<i class="fas fa-circle-check" title="Total value of all other scholarships"></i>
+			</td>
+		</tr>
+		<tr valign="top" class="HasApplication IsGranted">
+			<td class="Label">Scholarship Renewable</td>
+			<td class="Outcome"></td>
+			<td class="Input Radio">
+				<input type="radio" id="ScholarshipRenewableY" name="ScholarshipRenewableFlag" value="Yes" style="margin: 4px 4px 0 10px; height: unset;" />Yes
+				<input type="radio" id="ScholarshipRenewableN" name="ScholarshipRenewableFlag" value="No" style="margin: 4px 4px 0 10px; height: unset;" />No
+				<i class="fas fa-circle-info" title="Are any of your other scholarships renewable or are they one time awards?"></i>
+				<i class="fas fa-circle-check" title="example: Yes. Renewable every year for four years."></i>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Other Source</td>
+			<td class="Outcome"></td>
+			<td class="Input Radio">
+				<input type="radio" id="IsOtherSourceY" name="IsOtherSourceFlag" value="Yes" style="margin: 4px 4px 0 10px; height: unset;" />Yes
+				<input type="radio" id="IsOtherSourceN" name="IsOtherSourceFlag" value="No" style="margin: 4px 4px 0 10px; height: unset;" />No
+			</td>
+		</tr>
+		<tr valign="top" class="HasOhterSource">
+			<td class="Label"></td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<textarea id="OtherSource" rows="4" style="width:400px;"></textarea>
+				<i class="fas fa-circle-info" title="Will you rely on any other source of assistance for money to help you with your expenses?  If so, please tell us the amount of the assistance you will receive each academic year."></i>
+				<i class="fas fa-circle-check" title="example: Yes.  My parents will provide $10,000 per year."></i>
+			</td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	const bindApplicationSelf = () => {
+		$('#Self').attr('Soid', application.Soid);
+		$('#GenderMale').prop('checked', false);
+		$('#GenderFemale').prop('checked', false);
+		switch (application.ApplicationSelf.GenderName) {
+			case 'Male':
+				$('#GenderMale').prop('checked', true);
+				break;
+			case 'Female':
+				$('#GenderFemale').prop('checked', true);
+				break;
+		}
+		$('#BirthdayDate').val(application.ApplicationSelf.BirthdayDate);
+		$('#BirthPlace').val(application.ApplicationSelf.BirthPlace);
+		$('#CitizenshipUS').prop('checked', false);
+		$('#CitizenshipOther').prop('checked', false);
+		switch (application.ApplicationSelf.Citizenship) {
+			case 'United States':
+				$('#CitizenshipUS').prop('checked', true);
+				break;
+			case 'Other':
+				$('#CitizenshipOther').prop('checked', true);
+				break;
+		}
+		$('#MaritalStatus').val(application.ApplicationSelf.MaritalStatus);
+		$('#GraduationDate').val(application.ApplicationSelf.GraduationDate);
+		$('#University').val(application.ApplicationSelf.University);
+		$('#EnrollmentDate').val(application.ApplicationSelf.EnrollmentDate);
+		$('#Major').val(application.ApplicationSelf.Major);
+		$('#Profession').val(application.ApplicationSelf.Profession);
+		$('#Clubs').val(application.ApplicationSelf.Clubs);
+		$('#StudentBodyOffices').val(application.ApplicationSelf.StudentBodyOffices);
+		$('#MusicAndDrama').val(application.ApplicationSelf.MusicAndDrama);
+		$('#Sports').val(application.ApplicationSelf.Sports);
+		$('#ChurchActivities').val(application.ApplicationSelf.ChurchActivities);
+		$('#Community').val(application.ApplicationSelf.Community);
+		$('#Other').val(application.ApplicationSelf.Other);
+		$('#CoverLetter').val(application.ApplicationSelf.CoverLetter);
+		$('#Job').val(application.ApplicationSelf.Job);
+		$('#JobHrsPerWeek').val(application.ApplicationSelf.JobHrsPerWeek);
+		$('#MasonicRelatives').val(application.ApplicationSelf.MasonicRelatives);
+		$('#Assets').val(application.ApplicationSelf.Assets);
+		$('#AssetDetails').val(application.ApplicationSelf.AssetDetails);
+		$('#ApplicationsY').prop('checked', application.ApplicationSelf.Applications === 'Yes');
+		$('#ApplicationsN').prop('checked', application.ApplicationSelf.Applications === 'No');
+		$('#ScholarshipGrantedY').prop('checked', application.ApplicationSelf.ScholarshipGrantedFlag === 'Yes');
+		$('#ScholarshipGrantedU').prop('checked', application.ApplicationSelf.ScholarshipGrantedFlag === 'Unsure');
+		$('#ScholarshipGrantedN').prop('checked', application.ApplicationSelf.ScholarshipGrantedFlag === 'No');
+		$('#ScholarshipAmount').val(application.ApplicationSelf.ScholarshipAmount);
+		$('#ScholarshipRenewableY').prop('checked', application.ApplicationSelf.ScholarshipRenewableFlag === 'Yes');
+		$('#ScholarshipRenewableN').prop('checked', application.ApplicationSelf.ScholarshipRenewableFlag === 'No');
+		$('#IsOtherSourceY').prop('checked', application.ApplicationSelf.IsOtherSourceFlag === 'Yes');
+		$('#IsOtherSourceN').prop('checked', application.ApplicationSelf.IsOtherSourceFlag === 'No');
+		$('#OtherSource').val(application.ApplicationSelf.OtherSource);
+		switch (application.ApplicationSelf.Applications) {
+			case 'Yes':
+				$('.HasApplication').show();
+				switch (application.ApplicationSelf.ScholarshipGrantedFlag) {
+					case 'Yes':
+					case 'Unsure':
+						$('.IsGranted').show();
+						break;
+					default:
+						$('.IsGranted').hide();
+						break;
+				}
+				break;
+			default:
+				$('.HasApplication').hide();
+				$('.IsGranted').hide();
+				break;
+		}
+		switch (application.ApplicationSelf.IsOtherSourceFlag) {
+			case 'Yes':
+				$('.HasOhterSource').show();
+				break;
+			default:
+				$('.HasOhterSource').hide();
+				break;
+		}
+	}
+
+	const saveApplicationSelf = () => {
+		const genderName = $('input:radio[name="Gender"]:checked').val();
+		application.ApplicationSelf.GenderName = genderName;
+		application.ApplicationSelf.BirthdayDate = $('#BirthdayDate').val();
+		application.ApplicationSelf.BirthPlace = $('#BirthPlace').val();
+		const citizenship = $('input:radio[name="Citizenship"]:checked').val();
+		if (citizenship == undefined)
+			application.ApplicationSelf.Citizenship = null;
+		else
+			application.ApplicationSelf.Citizenship = citizenship;
+		application.ApplicationSelf.MaritalStatus = $('#MaritalStatus').val();
+		application.ApplicationSelf.GraduationDate = $('#GraduationDate').val();
+		application.ApplicationSelf.University = $('#University').val();
+		application.ApplicationSelf.EnrollmentDate = $('#EnrollmentDate').val();
+		application.ApplicationSelf.Major = $('#Major').val();
+		application.ApplicationSelf.Profession = $('#Profession').val();
+		application.ApplicationSelf.Clubs = $('#Clubs').val();
+		application.ApplicationSelf.StudentBodyOffices = $('#StudentBodyOffices').val();
+		application.ApplicationSelf.MusicAndDrama = $('#MusicAndDrama').val();
+		application.ApplicationSelf.Sports = $('#Sports').val();
+		application.ApplicationSelf.ChurchActivities = $('#ChurchActivities').val();
+		application.ApplicationSelf.Community = $('#Community').val();
+		application.ApplicationSelf.Other = $('#Other').val();
+		application.ApplicationSelf.CoverLetter = $('#CoverLetter').val();
+		application.ApplicationSelf.Job = $('#Job').val();
+		application.ApplicationSelf.JobHrsPerWeek = $('#JobHrsPerWeek').val();
+		application.ApplicationSelf.MasonicRelatives = $('#MasonicRelatives').val();
+		application.ApplicationSelf.Assets = $('#Assets').val();
+		application.ApplicationSelf.AssetDetails = $('#AssetDetails').val();
+		application.ApplicationSelf.Applications = $('#ApplicationsY').prop('checked') ? 'Yes' : 'No';
+		application.ApplicationSelf.ScholarshipGrantedFlag = $('[name="ScholarshipGranted"]').val();
+		application.ApplicationSelf.ScholarshipAmount = $('#ScholarshipAmount').val();
+		application.ApplicationSelf.ScholarshipRenewable = $('#ScholarshipRenewableY').prop('checked');
+		application.ApplicationSelf.IsOtherSource = $('#IsOtherSourceY').prop('checked');
+		application.ApplicationSelf.OtherSource = $('#OtherSource').val();
+	}
+</script>

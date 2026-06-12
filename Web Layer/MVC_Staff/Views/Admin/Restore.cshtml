@@ -1,0 +1,81 @@
+﻿@{
+	ViewBag.Title = "Restore";
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+}
+<h2>Restore</h2>
+<div class="Buttons">
+	<div class="Button BtnActive" onclick="restoreAll()">Restore All</div>
+	<div class="Button BtnActive" onclick="showLog()">Show Log</div>
+	<div style="display: inline-block;">
+		<div id="Wait" style="display: none;">
+			<img src="/Content/Icons/ajax-loader.gif" />
+		</div>
+	</div>
+	<div id="ResultSuccess" style="margin-left: 10px;"></div>
+	<div id="ResultError" style="margin-left: 10px;"></div>
+	<table border="0" cellpadding="0" cellspacing="0" id="ZipProgressBar" style="display: none;"><tr></tr></table>
+</div>
+<div id="SerializationButtons">
+	<ul>
+		<li><span>Admin</span>
+			<ul>
+				<li>Report Definition</li>
+				<li>Report</li>
+				<li>Task</li>
+				<li>User</li>
+			</ul>
+		</li>
+		<li><span>Analytics</span>
+			<ul>
+				<li>Account Login</li>
+				<li>Account Usage</li>
+			</ul>
+		</li>
+		<li><span>Banquet</span>
+			<ul>
+				<li>Area</li>
+				<li>Process</li>
+			</ul>
+		</li>
+		<li><span>Communication</span>
+			<ul>
+				<li>Advisor Evaluation</li>
+				<li>Blog Post</li>
+				<li>Document Type</li>
+				<li>Email Sent</li>
+				<li>Graduate Form</li>
+				<li>Note</li>
+				<li>Student Evaluation</li>
+				<li>Transcript Form</li>
+			</ul>
+		</li>
+		<li><span>Membership</span>
+			<ul>
+				<li>Alumni Group</li>
+				<li>Check</li>
+				<li>Member Cache</li>
+				<li>Member Change</li>
+				<li>Member</li>
+				<li>Note</li>
+				<li>University</li>
+			</ul>
+		</li>
+		<li><span>Nomination</span>
+			<ul>
+				<li>Application Field</li>
+				<li>Application</li>
+				<li>Candidate</li>
+				<li>Nomination Process</li>
+				<li>School</li>
+			</ul>
+		</li>
+	</ul>
+</div>
+<div class="Buttons">
+	<div style="margin-left: 10px; font-weight: bold; font-size: 12pt;">Available Archives</div>
+	<ul id="Files"></ul>
+</div>
+<pre id="Log" style="display: none;">
+	<div class="CloseButton" style="margin-top: -20px;" onclick="$('#Log').hide()">x</div>
+</pre>
+<script type="text/javascript" src="/Scripts/ncsf.serializationRestore.js"></script>

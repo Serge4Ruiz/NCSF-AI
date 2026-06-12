@@ -1,0 +1,40 @@
+﻿@{
+	Layout = "~/Views/Shared/_LayoutApplication.cshtml";
+	ViewBag.Title = "XYZ";
+}
+<h2>NCSF Application XYZ</h2>
+<div id="LoginForm">
+	<div>Welcome to the Student Application page, which will guide you through the steps necessary for you to successfully submit your application to NCSF.</div>
+	<div>For the first step, you will need to login to our system, using the username and password that were sent to you by mail.</div>
+	@Html.Partial("/Views/Application/Controls/Login.cshtml")
+</div>
+<div id="ApplicationForm" style="display: none;">
+	@Html.Partial("/Views/Application/Controls/Container.cshtml")
+</div>
+<script type="text/javascript">
+	const year = moment(new Date()).add(2, 'M').format("YYYY");
+	let application;
+
+	$(document).ready(() => {
+	})
+
+	const displayRegistrationForm = () => {
+		$("#LoginForm").hide();
+		$("#ApplicationForm").show();
+		getApplication();
+	}
+
+	const refresh = () => {
+	}
+</script>
+<style>
+	input[type="number"] { text-align: right; }
+	textarea { font-family: inherit; }
+	div.Input.Radio { padding-top: 1px; }
+	div.Outcome { width: 15px; height: 15px; border-radius: 3px; }
+	div.Outcome.Success { background-color: green; border: 1px solid darkgreen; margin: 6px 0 0 5px; }
+	div.Outcome.Failure { background-color: red; border: 1px solid darkred; margin: 6px 0 0 5px; }
+	.Form .fas.fa-circle-info { margin-left: 10px; cursor: help; }
+	.Form .fas.fa-circle-check { margin-left: 10px; cursor: help; font-size: 12pt; color: indigo; }
+	.Data .Edit, .Data .View, .Data .Close, .Data .Delete { cursor: pointer; }
+</style>

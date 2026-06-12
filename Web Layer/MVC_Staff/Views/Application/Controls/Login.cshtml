@@ -1,0 +1,53 @@
+﻿<div class="Box">
+	<table border="0" cellpadding="0" cellspacing="0" class="Form">
+		<tr>
+			<td class="Label">Username</td>
+			<td class="Input">
+				<input type="text" id="UserName" style="width: 200px" />
+			</td>
+		</tr>
+		<tr>
+			<td class="Label">Password</td>
+			<td class="Input">
+				<input type="password" id="Password" style="width: 200px" />
+			</td>
+		</tr>
+		<tr>
+			<td></td>
+			<td>
+				<div id="Wait"></div>
+			</td>
+		</tr>
+		<tr>
+			<td></td>
+			<td>
+				<div id="ErrorMessage" class="Error"></div>
+			</td>
+		</tr>
+		<tr>
+			<td></td>
+			<td>
+				<button type="button" id="BtnLogin" class="Button BtnActive" onclick="login()" style="padding: 2px 10px;">Login</button>
+			</td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	const login = () => {
+		var username = $("#UserName").val()
+		var password = $("#Password").val();
+		const url = `/api/Nomination/Applications/LoginApplicant?username=${username}&password=${password}`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				const key = result.data;
+				sessionStorage.Application = key.split('|')[0];
+				sessionStorage.Role = 'Applicant';
+				sessionStorage.Token = key.split('|')[1];
+				window.location.reload();
+			})
+			.catch(error => {
+				$('#ErrorMessage').text('Error with login process');
+			})
+	}
+</script>

@@ -1,0 +1,136 @@
+﻿<div class="Updatable" action="/api/Nomination/Applications/UpdateApplication">
+	<h4>Name</h4>
+	<table class="Form">
+		<tr valign="top">
+			<td class="Label">First Name</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="NameFirst" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Middle Name</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="NameMiddle" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Last Name</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="NameLast" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+	</table>
+	<h4>Address</h4>
+	<table class="Form">
+		<tr valign="top">
+			<td class="Label">Street</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrStreet" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Line 2</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrLine2" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">City</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrCity" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">State</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrState" value="CA" readonly="readonly" />
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Zip</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="AddrZip" class="Zip" />
+			</td>
+		</tr>
+	</table>
+	<h4>Contact</h4>
+	<table class="Form">
+		<tr valign="top">
+			<td class="Label">Phone Type</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<select id="PhoneType">
+					<option value="">-- select --</option>
+					<option value="Home">Home</option>
+					<option value="Cell">Cell</option>
+					<option value="Other">Other</option>
+				</select>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Phone Number</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="PhoneNumber" class="Phone" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Label">Email Address</td>
+			<td class="Outcome"></td>
+			<td class="Input">
+				<input type="text" id="EmailAddress" style="width: 200px;" maxlength="50" />
+			</td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	const bindApplication = () => {
+		$("#NameFirst").val(application.NameFirst);
+		$("#NameMiddle").val(application.NameMiddle);
+		$("#NameLast").val(application.NameLast);
+		$("#AddrStreet").val(application.AddrStreet);
+		$("#AddrLine2").val(application.AddrLine2);
+		$("#AddrCity").val(application.AddrCity);
+		$("#AddrState").val(application.AddrState);
+		$("#AddrZip").val(application.AddrZip);
+		$("#PhoneType").val(application.PhoneType);
+		$("#PhoneNumber").val(application.PhoneNumber);
+		$("#EmailAddress").val(application.EmailAddress);
+		bindApplicationSelf();
+		bindApplicationParents();
+		bindApplicationDependents();
+	}
+
+	const saveApplication = () => {
+		application.NameFirst = $("#NameFirst").val();
+		application.NameMiddle = $("#NameMiddle").val();
+		application.NameLast = $("#NameLast").val();
+		application.AddrStreet = $("#AddrStreet").val();
+		application.AddrLine2 = $("#AddrLine2").val();
+		application.AddrCity = $("#AddrCity").val();
+		application.AddrState = $("#AddrState").val();
+		application.AddrZip = $("#AddrZip").val();
+		application.PhoneType = $("#PhoneType").val();
+		application.PhoneNumber = $("#PhoneHome").val();
+		application.EmailAddress = $("#EmailAddress").val();
+		saveApplicationSelf();
+		saveApplicationParents();
+		const url = `/api/Nomination/Application/${application.Soid}/Full`;
+		axiosHelper
+			.patch(url, application)
+			.then(() => {
+				getApplication();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+</script>

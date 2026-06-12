@@ -1,0 +1,175 @@
+﻿<table id="DragDrop">
+	<tr valign="top">
+		<td style="padding-right: 10px; border-right: 1px solid #c0c0c0;">
+			<div class="Button BtnActive" onclick="addTable()">Add Table</div>
+			<div id="Tables"></div>
+		</td>
+		<td style="padding-left: 10px;">
+			<div class="Button BtnActive" onclick="bindBanquet()" title="Pulls the Tables from the DB to check if the display is correct">Refresh</div>
+			<ol class="sortable-list" id="TableMemberList"></ol>
+		</td>
+	</tr>
+</table>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '.Toggler', e => { toggleTable(e.target) });
+		$(document).on('click', '.DeleteFromTable', e => { removeTableAttendee(e.target) });
+		$(document).find('#DragDrop ol').sortable({
+			update: function (event, ui) {
+				moveAttendee(this);
+			}
+		})
+	})
+
+	const bindTables = () => {
+		$("#Tables").empty();
+		$("#TableMemberList").empty();
+		if (banquet.TableCount > 0) {
+			var div = '';
+			for (var i = 0; i < banquet.TableCount; i++) {
+				div += `<div class="TableHeader">`;
+				div += `<div style="float: right; cursor: pointer;" class="Toggler" id="Toggle-${i}">-</div>`;
+				var guestCount = 0;
+				$.each(banquet.RollCall.filter(a => a.TableNumber == (i + 1)), (index, rollCall) => {
+					guestCount += rollCall.Guests.length;
+				});
+				div += `<span id="Header-${i}">Table ${i + 1} (${banquet.RollCall.filter(a => a.TableNumber == (i + 1)).length + guestCount})</span>`;
+				div += `</div>`;
+				div += `<ol id="Table-${i}" class="Table sortable-list Expanded">`;
+				const attendees = banquet.RollCall.filter(r => r.TableNumber == (i + 1));
+				attendees.forEach(attendance => {
+					div += `<li id="${attendance.Soid}" isStudent="${attendance.IsStudent}" isAdvisor="${attendance.IsAdvisor}" isTrustee="${attendance.IsTrustee}">`;
+					div += '<i class="fas fa-xmark DeleteFromTable"></i>';
+					div += attendance.MemberName;
+					if (attendance.IsStudent) {
+						div += `<span style="font-style: italic; margin-left: 5px;">[${attendance.AdvisorName}]</span>`;
+					}
+					div += `</li>`;
+					$.each(attendance.Guests, (index, guest) => {
+						div += `<li id="${guest.Soid}" isGuest="true">${guest.Name} (${attendance.MemberName})</li>`;
+					})
+				})
+				div += `</ol>`;
+			}
+			div += `<div class= "Button BtnActive" onclick="removeTable()">Remove Table</div>`;
+			$("#Tables").append(div);
+		}
+		const attendees = banquet.RollCall.filter(a => a.RSVP && a.Attending && a.TableNumber == 0).sort((a, b) => a.MemberName.localeCompare(b.MemberName));
+		if (attendees && attendees.length > 0) {
+			attendees.forEach(member => {
+				var li = `<li id="${member.Soid}" class="Participant" isStudent="${member.IsStudent}" isAdvisor="${member.IsAdvisor}" isTrustee="${member.IsTrustee}">`;
+				li += `	${member.MemberName}`;
+				if (member.IsStudent) {
+					li += `<span style="font-style: italic; margin-left: 5px;">[${member.AdvisorName}]</span>`;
+				}
+				if (member.Guests.length > 0)
+					li += `<span class="GuestCount">${member.Guests.length}</li>`;
+				li += `</li>`;
+				//$.each(member.Guests, (index, guest) => {
+				//	li += `<li id="${guest.Soid}" isGuest="true">${guest.Name} (${member.MemberName})</li>`;
+				//})
+				$("#TableMemberList").append(li)
+			})
+			$("#DragDrop .sortable-list").sortable({
+				connectWith: '#DragDrop .sortable-list', opacity: 0.6, cursor: 'move',
+				update: (event, ui) => { moveAttendee(this); }
+			});
+		} else {
+			$("#TableMemberList").append('<li>No more unssigned attendee</li>');
+		}
+	}
+
+	const toggleTable = (e) => {
+		var id = $(e).prop('id').replace('Toggle-', '');
+		var table = $("#Table-" + id);
+		if (table.hasClass('Collapsed')) {
+			$(e).text('-');
+			table.removeClass('Collapsed').addClass('Expanded');
+		} else {
+			$(e).text('+');
+			table.addClass('Collapsed').removeClass('Expanded');
+		}
+	}
+
+	const moveAttendee = (e) => {
+		const banquetSoid = banquet.Soid;
+		const tables = $('#Tables').find('ol').toArray();
+		const assignments = [];
+		tables.forEach(table => {
+			const tableIndex = $(table).prop('id').replace('Table-', '');
+			const attendanceSoids = [];
+			const lis = $(table).find('li').toArray();
+			if (lis && lis.length > 0) {
+				lis.forEach(li => {
+					attendanceSoids.push($(li).prop('id'));
+				});
+			}
+			const ids = attendanceSoids.join(',');
+			assignments.push({ 'tableIndex': tableIndex, 'ids': ids });
+		});
+		assignments.forEach(assignment => {
+			const tableIndex = assignment.tableIndex;
+			const attendanceSoids = assignment.ids;
+			const url = `/api/Banquets/BanquetProcess/${banquetSoid}/Attendee/${attendanceSoids}/Table/${tableIndex}/AssignTable`;
+			axiosHelper
+				.post(url)
+				.then(result => {
+					var count = $("#Table-" + tableIndex).find('li').length;
+					$("#Header-" + tableIndex).text("Table " + (parseInt(tableIndex) + 1) + " (" + count + ")");
+					bindBanquet();
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		})
+	}
+
+	const removeTableAttendee = (e) => {
+		const banquetSoid = banquet.Soid;
+		const attendanceSoid = $(e).closest('li').prop('id');
+		const url = `/api/Banquets/BanquetProcess/${banquetSoid}/Attendee/${attendanceSoid}`;
+		axiosHelper
+			.delete(url)
+			.then(() => {
+				bindBanquet();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const addTable = () => {
+		const url = `/api/Banquets/BanquetProcess/${banquet.Soid}/AddTable`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				bindBanquet();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const removeTable = () => {
+		const url = `/api/Banquets/BanquetProcess/${banquet.Soid}/RemoveTable`;
+		axiosHelper
+			.delete(url)
+			.then(result => {
+				$("#Tables .TableHeader").last().remove();
+			})
+			.catch(error => {
+				console.log(error.response.data);
+			})
+	}
+
+	const refreshTables = () => {
+		bindBanquet();
+	}
+</script>
+<style type="text/css">
+	.Collapsed { display: none; }
+	.Expanded { display: block; }
+	.DeleteFromTable { float: right; color: red; margin: 4px 8px 0; cursor: pointer; }
+	.Participant { cursor: pointer; }
+	.GuestCount { margin: 0 4px; color: navy; background-color: gold; padding: 0 2px; }
+</style>

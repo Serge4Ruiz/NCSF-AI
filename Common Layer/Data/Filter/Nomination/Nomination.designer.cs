@@ -1,0 +1,55 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace NCSF.Portal.CommonLayer.Data.Filter.Nomination
+{
+	public partial class Nomination : Model
+	{
+		public string SchoolSoid { set; get; }
+		public string SchoolName { set; get; }
+		public string Notes { set; get; }
+		public DateTime? SubmittedOn { set; get; }
+		public DateTime? DocsSentOn { set; get; }
+		public DateTime? CompletedOn { set; get; }
+		public string NameFirst { set; get; }
+		public string NameMiddle { set; get; }
+		public string NameLast { set; get; }
+		public string AddrStreet { set; get; }
+		public string AddrLine2 { set; get; }
+		public string AddrCity { set; get; }
+		public string AddrState { set; get; }
+		public string AddrZip { set; get; }
+		public string AddrZipCode { set; get; }
+		public string PhoneNumber { set; get; }
+		public string PhoneType { set; get; }
+		public string EmailAddress { set; get; }
+		public bool? HasRecommendation { set; get; }
+		public bool? HasTranscript { set; get; }
+		public float? GPANonWeighted { set; get; }
+		public float? GPAWeighted { set; get; }
+		public bool? HasSATScore { set; get; }
+		public bool? SATTotalNoScore { set; get; }
+		public int? SATCriticalReading { set; get; }
+		public int? SATMath { set; get; }
+		public int? SATWriting { set; get; }
+		public int? SATTotal { set; get; }
+		public int? CompositeAct { set; get; }
+		public string RecommendedBy { set; get; }
+		public string CounselorPhone { set; get; }
+		public string CounselorPhoneNumber { set; get; }
+		public string CounselorEmailAddress { set; get; }
+		public string SchoolTitle { set; get; }
+		public string AccessCode { set; get; }
+		public string Password { set; get; }
+		public string MasonicSponsor { set; get; }
+		public string MasonName { set; get; }
+		public string MasonPhoneNumber { set; get; }
+		public string MasonicLodges { set; get; }
+		public string MasonicTitles { set; get; }
+		public string MasonicTie { set; get; }
+		public string Outcome { set; get; }
+
+	}
+}

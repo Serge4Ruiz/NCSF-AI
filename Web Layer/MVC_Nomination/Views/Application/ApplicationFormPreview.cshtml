@@ -1,0 +1,103 @@
+﻿@{
+	ViewBag.Title = "Application Form";
+	Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<h2>Application Form Preview</h2>
+<div class="Link"><a href="/Nomination/ApplicationFormParameters">Parameter</a></div>
+<div id="ApplicationForm" class="Form"></div>
+<div style="height: 40px;"></div>
+<div id="TotalLengthPanel" class="Shadow">
+	<div>The total characters of free text is <span style="font-weight: bold;" id="TotalLength">0</span></div>
+</div>
+<script type="text/javascript" src="/Scripts/ncsf.nominationApplication.js"></script>
+<script type="text/javascript">
+	const bind = () => {
+		const url = "/api/Nomination/Applications/All";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				sections = result.data;
+				$.each(sections, (index, sectionName) => {
+	
+				});
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+	// var mgrApplicationFields = new NCSF.Portal.BusinessLayer.Nomination.ApplicationFieldManager();
+	// var fields = mgrApplicationFields.GetApplicationFieldList().Where(f => f.Visible);
+	// List<string> sections = new List<string>() { "ApplicationSelf", "ApplicationParent", "ApplicationDependent" };
+	//	foreach (string sectionName in sections)
+	//	{
+	//		var categories1 = fields.Where(f => f.Section == sectionName).Select(f => f.Category1).Distinct();
+	//		<h3>@@sectionName</h3>
+	//		foreach (string category1 in categories1)
+	//		{
+	//		<h4>@@category1</h4>
+	//			var categories2 = fields.Where(f => f.Section == sectionName && f.Category1 == category1).Select(f => f.Category2).Distinct();
+	//			foreach (string category2 in categories2)
+	//			{
+	//				var localFields = fields.Where(f => f.Section == sectionName && f.Category1 == category1 && f.Category2 == category2).OrderBy(f => f.Order);
+	//				{
+	//		<h4>@@category2</h4>
+	//					foreach (var field in localFields)
+	//					{
+	//		<div class="Field">
+	//			<div class="Label">@@field.Label</div>
+	//						@@if (field.StudentInfo != null && field.StudentInfo.Trim().Length > 0)
+	//						{
+	//			<div class="Info" title="@@field.StudentInfo"></div>
+	//						} else {
+	//			<div class="NoInfo" title="@@field.StudentInfo"></div>
+	//						}
+	//			<div class="Input">
+	//						@@switch (field.InputType)
+	//						{
+	//							case "textbox":
+	//								if (field.Size > 0)
+	//								{
+	//			<input type="text" id="@@field.Name" class="@@field.Validation" maxlength="@@field.Size"/>
+	//								} else {
+	//			<input type="text" id="@@field.Name" class="@@field.Validation"/>
+	//								}
+	//								break;
+	//							case "textarea":
+	//								if (field.Size > 0)
+	//								{
+	//			<textarea style="width: 400px; height: 40px;" class="@@field.Validation" maxlength="@@field.Size"></textarea>
+	//								} else {
+	//			<textarea style="width: 400px; height: 40px;" class="@@field.Validation"></textarea>
+	//								}
+	//								break;
+	//							case "dropdown":
+	//			<select>
+	//				<option>-- select --</option>
+	//								@@foreach (string option in field.Parameters.Split(','))
+	//								{
+	//				<option value="@@option">@@option</option>
+	//								}
+	//			</select>	
+	//								break;
+	//							case "checkbox":
+	//			<input type="checkbox" id="@@field.Name" />
+	//								break;
+	//							case "radiobutton":
+	//								foreach (string option in field.Parameters.Split(','))
+	//								{
+	//			<input type="radio" name="@@field.Name" /> @@option
+	//								}
+	//								break;
+	//						}
+	//			</div>
+	//						@@if (field.Instructions != null && field.Instructions.Trim().Length > 0)
+	//						{
+	//			<div class="Instructions" title="@@field.Instructions"></div>
+	//						}
+	//		</div>
+	//					}
+	//				}
+	//			}
+	//		}
+	//	}
+</script>

@@ -1,0 +1,340 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Nominations";
+}
+<h2>Nominations</h2>
+<div class="Legend">
+	<div style="margin-bottom: 3px;">
+		<ul class="Buckets">
+			<li>
+				<b>Summary</b>
+			</li>
+			<li class="Bucket">
+				<div class="InlineValue" id="CountNominations">...</div>
+				<div>Nominations</div>
+			</li>
+			<li class="Bucket">
+				<div class="InlineValue" id="CountCompleted">...</div>
+				<div>Completed</div>
+			</li>
+			<li class="Bucket">
+				<div class="InlineValue" id="CountSubmitted">...</div>
+				<div>Submitted (incomplete)</div>
+			</li>
+			<li class="Bucket">
+				<div class="InlineValue" id="CountInProcess">...</div>
+				<div>In Process (not submitted)</div>
+			</li>
+		</ul>
+	</div>
+	<div style="margin-bottom: 3px;">
+		<ul class="Flags">
+			<li>
+				<b>Flags</b>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #fff;"></i>
+				<div>Assign</div>
+			</li>
+			<li class="Flag">
+				<i class="fas fa-flag" style="color: #4bacc6;"></i>
+				<div>Completed</div>
+			</li>
+		</ul>
+	</div>
+	<div>
+		<button type="button" class="Active" onclick="createMasonicNomination()"><i class="fa-solid fa-gears"></i> Create Nomination</button>
+		<button type="button" id="BtnApplications" class="Active" onclick="createApplications()"><i class="fa-solid fa-gears"></i> Create Applications</button>
+	</div>
+</div>
+<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight" id="List">
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>School</th>
+				<th>Zip Code</th>
+				<th>Phone Number</th>
+				<th>GPA (nw)</th>
+				<th>GPA (w)</th>
+				<th>Submitted On</th>
+				<th>Completed On</th>
+				@*<th>Docs Sent On</th>*@
+				<th>Flags</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="10">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+<div id="MasonicNominationForm" class="Popup" style="top: 200px; left: 200px; width: 600px; height: 700px;">
+	@Html.Partial("/Views/Nomination/Controls/NominationMasonic.cshtml")
+</div>
+<script type="text/javascript">
+	var year = moment(new Date()).add(2, 'M').format("YYYY");
+	var nominations;
+
+	$(document).ready(() => {
+		bind();
+		$(document).on("click", ".View", e => { viewNomination(e.target) })
+		$(document).on("click", ".Close", e => { closeNomination(e.target) })
+		$(document).on("click", ".Delete", e => { deleteNomination(e.target) })
+		$(document).on("click", ".Flag", e => { toggleFlag(e.target) })
+		$("#MasonicNominationForm").draggable();
+		$("#NavNominationNominations").addClass("Selected");
+	});
+
+	const bind = () => {
+		$("#List tbody").empty();
+		$("#List tfoot").html('<tr><td colspan="10">loading ...</td></tr>');
+		const url = '/api/Nomination/NominationProcesses/CurrentNominees';
+		axiosHelper
+			.get(url)
+			.then(result => {
+				nominations = result.data;
+				var countSubmitted = 0;
+				var countCompleted = 0;
+				if (nominations.length > 0) {
+					nominations.forEach(nomination => {
+						var tr = ''
+						tr += `<tr soid="${nomination.Soid}" schoolSoid="${nomination.SchoolSoid}">`;
+						tr += `<td><a href="/Nomination/Nomination/${nomination.Soid}">${displayValue(nomination.NameFirst)} ${displayValue(nomination.NameMidle)}${displayValue(nomination.NameLast)}</a></td>`;
+						if (nomination.MasonicSponsor) {
+							tr += `<td>${displayValue(nomination.MasonName)}</td>`;
+						} else {
+							tr += `<td><a href="/Nomination/School/${nomination.SchoolSoid}">${displayValue(nomination.SchoolName)}</a></td>`;
+						}
+						tr += `<td>${displayValue(nomination.AddrZip)}</td>`;
+						tr += `<td>${displayValue(nomination.PhoneNumber)}</td>`;
+						tr += `<td align="right">${nomination.GPANonWeighted.formatDecimal(4)}</td>`;
+						tr += `<td align="right">${nomination.GPAWeighted.formatDecimal(4)}</td>`;
+						//tr += `<td align="right">${(nomination.SATTotalNoScore ? "No Score" : nomination.SATTotal.formatDecimal())} </td>`;
+						tr += `<td align="right">${(nomination.SubmittedOn != null ? moment(nomination.SubmittedOn).format("MM/DD/YYYY HH:mm") : "")}</td>`;
+						tr += `<td align="right">${(nomination.CompletedOn != null ? moment(nomination.CompletedOn).format("MM/DD/YYYY HH:mm") : "")}</td>`;
+						//tr += `<td align="right">${(nomination.DocsSentOn != null ? moment(nomination.DocsSentOn).format("MM/DD/YYYY") : "")}</td>`;
+						tr += `<td class="Flags">`;
+						tr += `<div>`;
+						tr += `<div class="Flag ${(nomination.CompletedOn != null ? " HasCompleted" : "")}" title="Completed" flag="Completed"></div>`;
+						tr += `</div>`;
+						tr += `</td >`;
+						tr += `<td class="RowAction View">view</td>`;
+						if (nomination.MasonicSponsor) {
+							tr += '<td align="center" style="border-style: none;">&there4;</td>';
+						} else {
+							tr += `<td class="RowAction Edit" onclick="accessNomination('${nomination.SchoolSoid}')">access</td>`;
+						}
+						tr += `<td class="RowAction Delete">delete</td>`;
+						tr += `</tr >`;
+						$("#List tbody").append(tr);
+						if (nomination.SubmittedOn && !nomination.CompletedOn) countSubmitted++;
+						if (nomination.CompletedOn) countCompleted++;
+					});
+					$("#List tfoot").empty();
+				} else {
+					$("#List tfoot").html('<tr><td colspan="10">No Application found</td></tr>');
+				}
+				$("#CountNominations").text(nominations.length);
+				$("#CountInProcess").text(nominations.length - countCompleted - countSubmitted);
+				$("#CountSubmitted").text(countSubmitted);
+				$("#CountCompleted").text(countCompleted);
+				$("#List").tablesorter({
+					headers: {
+						2: { sorter: '' }
+					}
+				});
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const viewNomination = (e) => {
+		var soid = $(e).closest('tr').attr('soid');
+		const schoolSoid = $(e).closest('tr').attr('schoolSoid');
+		if (schoolSoid) {
+			$(e).text('close');
+			$(e).removeClass('View').addClass('Close');
+			const url = `api/Nomination/NominationProcesses/CurrentModelProcess/${schoolSoid}`;
+			axiosHelper
+				.get(url)
+				.then(result => {
+					var nomination = result.data;
+					var tr = `<tr id="trDetails-${soid}" class="Detail"><td id="tdDetails-${soid}" colspan="9">`;
+					tr += `<div class="Button BtnActive" style="float: right; padding: 0 4px;" onclick="accessNomination('${nomination.SchoolSoid}')" title="Access the school site as a School">access nomination</div>`;
+					tr += `<div class="ViewPanel">`;
+					tr += `<div class="Section HighlightedSection">`;
+					tr += `<div>`;
+					tr += `<div class="Caption">Created On</div>`;
+					tr += `<div class="Value">${(moment(nomination.CreatedOn).format("ddd MM/DD/YYYY"))}</div>`;
+					tr += `<div class="Caption">Submitted On</div>`;
+					tr += `<div class="Value">${(nomination.SubmittedOn != null ? moment(nomination.SubmittedOn).format("ddd MM/DD/YYYY") : "")}</div>`;
+					tr += `<div class="Caption">Completed On</div>`;
+					tr += `<div class="Value">${(nomination.CompletedOn != null ? moment(nomination.CompletedOn).format("ddd MM/DD/YYYY") : "")}</div>`;
+					tr += `<div class="Caption">Docs Sent On</div>`;
+					tr += `<div class="Value">${(nomination.DocsSentOn != null ? moment(nomination.DocsSentOn).format("ddd MM/DD/YYYY") : "")}</div>`;
+					tr += `</div>`;
+					tr += `</div>`;
+					tr += `<div class="Section">`;
+					tr += `<div>`;
+					tr += `<div class="Caption">First Name</div>`;
+					tr += `<div class="Value">${displayValue(nomination.NameFirst)}</div>`;
+					tr += `<div class="Caption">Middle Name</div>`;
+					tr += `<div class="Value">${displayValue(nomination.NameMiddle)}</div>`;
+					tr += `<div class="Caption">Last Name</div>`;
+					tr += `<div class="Value">${displayValue(nomination.NameLast)}</div>`;
+					tr += `</div>`;
+					tr += `<div>`;
+					tr += `<div class="Caption">Email Address</div>`;
+					tr += `<div class="Value">${nomination.EmailAddress}</div>`;
+					tr += `</div>`;
+					tr += `<div>`;
+					tr += `<div class="Caption">Phone Number</div>`;
+					tr += `<div class="Value">${nomination.PhoneType}</div>`;
+					tr += `<div class="Value">${nomination.PhoneNumber}</div>`;
+					tr += `</div>`;
+					tr += `<div>`;
+					tr += `<div class="Caption">Address</div>`;
+					tr += `<div class="Value">${nomination.AddrStreet} - ${nomination.AddrCity}, ${nomination.AddrState} ${nomination.AddrZip}</div>`;
+					tr += `</div>`;
+					tr += `</div>`;
+					tr += `<div class="Section">`;
+					tr += `<div>`;
+					tr += `<div class="Caption">GPA, non-weighted</div>`;
+					tr += `<div class="Value">${nomination.GPANonWeighted.formatDecimal()}</div>`;
+					tr += `<div class="Caption">GPA, weighted</div>`;
+					tr += `<div class="Value">${nomination.GPAWeighted.formatDecimal()}</div>`;
+					tr += `</div>`;
+					tr += `</div>`;
+					if (nomination.MasonicSponsor) {
+						tr += `<div class="Section">`;
+						tr += '<div>';
+						tr += `<div class="Caption">Recommended By</div>`;
+						tr += `<div class="Value">${displayValue(nomination.MasonName)}</div>`;
+						tr += `<div class="Caption">Counselor' Phone Number</div>`;
+						tr += `<div class="Value">${displayValue(nomination.MasonPhoneNumber)}</div>`;
+						tr += `<div class="Caption">Lodge(s)</div>`;
+						tr += `<div class="Value">${displayValue(nomination.MasonicLodges)}</div>`;
+						tr += `<div class="Caption">Masonic Title(s)</div>`;
+						tr += `<div class="Value">${displayValue(nomination.MasonicTitles)}</div>`;
+						tr += `<div class="Caption">Relationship to the student</div>`;
+						tr += `<div class="Value">${displayValue(nomination.MasonicTie)}</div>`;
+						tr += `</div>`;
+						tr += `</div>`;
+					} else {
+						tr += `<div class="Section">`;
+						tr += `<div>`;
+						tr += `<div class="Caption">Recommended By</div>`;
+						tr += `<div class="Value">${nomination.RecommendedBy}</div>`;
+						tr += `<div class="Caption">Title</div>`;
+						tr += `<div class="Value">${nomination.SchoolTitle}</div>`;
+						tr += `<div class="Caption">at</div>`;
+						tr += `<div class="Value">${displayValue(nomination.SchoolName)}</div>`;
+						tr += `<div class="Caption">Phone Number</div>`;
+						tr += `<div class="Value">${nomination.CounselorPhone}</div>`;
+						tr += `</div>`;
+						tr += `</div>`;
+					}
+					tr += `</div>`;
+					tr += `</td>`;
+					tr += `</tr>`;
+					$(e).closest('tr').after(tr);
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const closeNomination = (e) => {
+		var tr = $(e).closest('tr');
+		var soid = tr.attr('soid').replace('tr-', '');
+		$("#trDetails-" + soid).remove();
+		$(e).text('view');
+		$(e).removeClass('Close').addClass('View');
+	}
+
+	const deleteNomination = (e) => {
+		if (confirm("Are you sure? You won't be able to revert this!")) {
+			var tr = $(e).closest('tr');
+			var soid = tr.attr('soid').replace('tr-', '');
+			const url = `api/Nomination/NominationProcess/${year}/DeleteNomination/${soid}`;
+			axiosHelper
+				.delete(url)
+				.then(function() {
+					$('#tr-' + soid).remove();
+					$('#trDetails-' + soid).remove();
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const toggleFlag = (e) => {
+		var tr = $(e).closest('tr');
+		var soid = tr.attr('soid').replace('tr-', '');
+		var flag = $(e).attr('flag');
+		var url = `/api/Nomination/NominationProcesses/ToggleNominationFlag?year=${year}&nominationSoid=${soid}&flag=${flag}`;
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				var cssClass = 'Has' + flag;
+				var submitted = parseInt($("#CountSubmitted").text());
+				var completed = parseInt($("#CountCompleted").text());
+				if ($(e).hasClass(cssClass)) {
+					$(e).removeClass(cssClass);
+					if (flag == 'Submitted') {
+						$("#CountSubmitted").text(submitted - 1);
+					}
+					if (flag == 'Completed') {
+						$("#CountSubmitted").text(submitted + 1);
+						$("#CountCompleted").text(completed - 1);
+					}
+				} else {
+					$(e).addClass(cssClass);
+					if (flag == 'Submitted') {
+						$("#CountSubmitted").text(submitted + 1);
+					}
+					if (flag == 'Completed') {
+						$("#CountSubmitted").text(submitted - 1);
+						$("#CountCompleted").text(completed + 1);
+					}
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const createMasonicNomination = () => {
+		$("#MasonicNominationForm").show();
+	}
+
+	const createApplications = () => {
+		$('#BtnApplications').addClass('Delete');
+		$("#CreateApplicationsWait").html("");
+		const url = `/api/Nomination/Applications/CreateApplications`;
+		axiosHelper
+			.post(url)
+			.then(() => {
+				bind();
+				$("#CreateApplicationsWait").html("");
+			})
+			.catch(error => {
+				console.log(error);
+			})
+			.finally(() => {
+				$('#BtnApplications').removeClass('Delete');
+			})
+	}
+
+	const accessNomination = (schoolSoid) => {
+		var url = `/Nomination/School?soid=${schoolSoid}`;
+		window.open(url, '_blank').focus();
+	}
+</script>

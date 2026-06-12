@@ -1,0 +1,172 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Interview Teams";
+}
+<h2>Interview Teams</h2>
+<table id="DragDrop">
+	<tr valign="top">
+		<td style="padding-right: 10px;">
+			<div id="Teams" class="List"></div>
+		</td>
+		<td style="padding-left: 10px;">
+			<div id="Members" class="List">
+				<h3>Trustees</h3>
+				<ol id="MembersTrustee" class="sortable-list ui-sortable"></ol>
+				<div style="margin-bottom: 5px;">
+					<h3>Advisors</h3>
+					<div>
+						<label for="Search">Full name</label>
+						<input type="text" id="Search" style="margin-left: 10px;" placeholder="Search..." />
+					</div>
+				</div>
+				<ol id="MembersAdvisor" class="sortable-list ui-sortable"></ol>
+			</div>
+		</td>
+	</tr>
+</table>
+<script type="text/javascript">
+	var existing = [];
+
+	$(document).ready(() => {
+		bind();
+		$(document).on('click', '.fa-xmark', (e) => { removeFromTeam(e.target) })
+		$(document).on('keyup', '#Search', (e) => { search() })
+		$(document).find('#DragDrop ol').sortable({
+			update: function (event, ui) {
+				//moveInterviewer(this);
+			}
+		})
+		$('#NavNominationTeams').addClass('Selected');
+	})
+
+	const bind = () => {
+		$("#Teams").empty();
+		const url = '/api/Nomination/NominationProcess/InterviewTeams'
+		axiosHelper
+			.get(url)
+			.then(result => {
+				$("#Teams").empty();
+				var teams = result.data;
+				teams.forEach(team => {
+					var div = `<h3>${team.Name}</h3>`;
+					div += `<ol id="${team.Soid}" class="Team sortable-list ui-sortable">`;
+					team.Interviewers.forEach(interviewer => {
+						existing.push(interviewer.MemberSoid);
+						var cssClass = 'Member';
+						if (interviewer.IsAdvisor) { cssClass += ' Advisor'; }
+						if (interviewer.IsTrustee) { cssClass += ' Trustee'; }
+						div += `<li soid="${interviewer.Soid}" membersoid="${interviewer.MemberSoid}" class="Drag ${cssClass}">${interviewer.MemberName} <i class="fa-solid fa-xmark"></i></li>`;
+					});
+					div += `</ol>`;
+					$("#Teams").append(div);
+				});
+				bindMembers();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const bindMembers = () => {
+		$(`#MembersTrustee`).empty();
+		$(`#MembersAdvisor`).empty();
+		$(`#MembersOther`).empty();
+		const url = "api/Members/Short";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var members = result.data;
+				members.forEach(member => {
+					if (existing.includes(member.Soid))
+						return;
+					var type = "Other"
+					if (member.IsTrustee)
+						type = "Trustee";
+					else if (member.IsAdvisor)
+						type = "Advisor";
+					$(`#Members${type}`).append(`<li soid="${member.Soid}" class="${type}">${member.NameFull}</li>`);
+				})
+				var trustees = document.querySelectorAll('.Drag');
+				for (var i = 0; i < trustees.length; i++) {
+					var trustee = trustees[i];
+					trustee.draggable = true;
+					trustee.addEventListener('dragstart', (event) => {
+						event.dataTransfer.setData('text/plain', event.target.id);
+					});
+				}
+				$("#DragDrop .sortable-list").sortable({
+					connectWith: '#DragDrop .sortable-list', opacity: 0.6, cursor: 'move',
+					update: (event, ui) => { moveInterviewer(); }
+				});
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const search = () => {
+		$('#MembersAdvisor').empty();
+		let searchStr = $('#Search').val();
+		if (searchStr.length < 3)
+			return;
+		searchStr = searchStr.toLowerCase();
+		const filter = {};
+		filter.NameFull = searchStr;
+		const url = `/api/Membership/Members/SearchSummary`;
+		axiosHelper
+			.post(url, filter)
+			.then(result => {
+				const list = result.data;
+				if (list && list.length > 0) {
+					list.forEach(item => {
+						let li = `<li soid="${item.Soid}" class="${item.Type}">`;
+						li += item.NameFull;
+						li += '</li>';
+						$('#MembersAdvisor').append(li);
+					})
+				}
+			})
+	}
+
+	const moveInterviewer = () => {
+		const teams = $('#Teams').find('ol').toArray();
+		const assignments = [];
+		teams.forEach(team => {
+			const teamId = $(team).prop('id');
+			const memberSoids = [];
+			const lis = $(team).find('li').toArray();
+			if (lis && lis.length > 0) {
+				lis.forEach(li => {
+					memberSoids.push($(li).attr('soid'));
+				});
+			}
+			assignments.push({ 'TeamSoid': teamId, 'MemberSoidList': memberSoids });
+		});
+		const url = `/api/Nomination/NominationProcess/Team/Interviewers`;
+		axiosHelper
+			.post(url, assignments)
+			.then(() => {
+				bind();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const removeFromTeam = (e) => {
+		$(e).closest('li').remove();
+		moveInterviewer();
+	}
+</script>
+<style>
+	div.List { display: inline-block; background: #f0f0f0; border: 1px solid silver; border-radius: 5px; margin-right: 10px; padding: 10px; overflow: auto; width: 400px; height: 800px; }
+	div.List h3 { margin: 4px 0 2px; padding: 0; font-size: 12pt; }
+	ol.Team { min-height: 20px; background-color: #f2f2f2; border: 1px dashed #c0c0c0; }
+	li { list-style-type: none1; cursor: pointer; }
+	div.List ul { background-color: #e0e0e0; border: 1px dashed silver; min-height: 10px; padding: 0; }
+	li.Member { border: 1px solid Silver; border-radius: 4px; background-color: White; padding: 0 3px; margin: 1px; }
+	li.Trustee { border-color: Gold; }
+	li.Advisor { background-color: Snow; }
+	#MembersAdvisor li.Advisor { display: none; }
+	.fa-xmark { color: Red; float: right; margin-top: 2px; }
+</style>

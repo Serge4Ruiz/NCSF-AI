@@ -1,0 +1,150 @@
+﻿<div class="ViewPanel">
+	<div class="Section">
+		<div>
+			<div class="Caption">First Name</div>
+			<div class="Value" id="NameFirst"></div>
+			<div class="Caption">Middle Name</div>
+			<div class="Value" id="NameMiddle"></div>
+			<div class="Caption">Last Name</div>
+			<div class="Value" id="NameLast"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Date of Birth</div>
+			<div class="Value" id="BornOn"></div>
+			<div class="Caption">Birth Place</div>
+			<div class="Value" id="BirthPlace"></div>
+			<div class="Caption">Citizenship</div>
+			<div class="Value" id="Citizenship"></div>
+			<div class="Caption">Marital Status</div>
+			<div class="Value" id="MaritalStatus"></div>
+			<div class="Caption">Spouse</div>
+			<div class="Value" id="SpouseName"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Foundation</div>
+			<div class="Value" id="Foundation"></div>
+			<div class="Caption">since</div>
+			<div class="Value" id="EnteredOn"></div>
+			<div class="Caption">High School</div>
+			<div class="Value" id="HighSchool"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">University</div>
+			<div class="Value" id="University"></div>
+			<div class="Caption">Major</div>
+			<div class="Value" id="Major"></div>
+			<div class="Caption">Year</div>
+			<div class="Value" id="YearInCollege"></div>
+			<div class="Caption">GPA</div>
+			<div class="Value" id="GPA"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Banquet</div>
+			<div class="Value" id="BanquetAreaName"></div>
+			<div class="Caption">Attendance</div>
+			<div class="Value" id="BanquetAttendance"></div>
+			<div class="Caption">Last Attendance</div>
+			<div class="Value" id="BanquetLastAttendance"></div>
+			<div class="Caption">Next Scheduled</div>
+			<div class="Value" id="BanquetNextScheduled"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Last Check</div>
+			<div class="Value" id="LastCheckOn"></div>
+			<div class="Caption">Amount</div>
+			<div class="Value" id="LastCheckAmount"></div>
+			<div class="Caption">Check Count</div>
+			<div class="Value" id="CheckCount"></div>
+			<div class="Caption">Total to Date</div>
+			<div class="Value" id="CheckTotalToDate"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div>
+			<div class="Caption">Occupation</div>
+			<div class="Value" id="Occupation"></div>
+			<div class="Caption">Expertise</div>
+			<div class="Value" id="Expertise"></div>
+			<div class="Caption">Company</div>
+			<div class="Value" id="Company"></div>
+		</div>
+	</div>
+	<div class="Section">
+		<div class="DashedBox" style="display: flex;">
+			<div class="Caption">Advisor</div>
+			<div class="Value" id="AdvisorName"></div>
+			<div class="Caption">Phone #</div>
+			<div class="Value" id="AdvisorPhoneNumber"></div>
+			<div class="Caption">Email Address</div>
+			<div class="Value"><a id="AdvisorEmailAddress"></a></div>
+			<div class="Link"><a id="AdvisorSoid">See Advisor</a></div>
+		</div>
+	</div>
+@*@foreach (var x in Model.Addresses)
+{
+	<div class="Section">
+		<div>
+			<div class="Caption">Address</div>
+			<div class="Value">@Html.Raw(string.Format("<div class='Primary {0}'></div><div class='Verified {1}'></div>[{2}] {3} - {4}, {5} {6}", x.Primary ? "Prim" : "Sec", x.Verified ? "OK" : "KO", x.Type, x.Street, x.City, x.State, x.ZipCode))</div>
+	@if (!x.Notes.IsNullOrEmpty())
+	{
+			<div class="Caption">Notes</div>
+			<div class="Value Notes">@x.Notes</div>
+	}
+	@if (!x.Notes.IsNullOrEmpty())
+	{
+			<div class="Caption">Error</div>
+			<div class="Value Error">@x.Error</div>
+	}
+		</div>
+	</div>
+}
+@foreach (var x in Model.PhoneNumbers)
+{
+	<div class="Section">
+		<div>
+			<div class="Caption">Phone Number</div>
+			<div class="Value">@Html.Raw(string.Format("<div class='Primary {0}'></div><div class='Verified {1}'></div>[{2}] {3}", x.Primary ? "Prim" : "Sec", x.Verified ? "OK" : "KO", x.Type, x.Number))</div>
+	@if (!x.Notes.IsNullOrEmpty())
+	{
+			<div class="Caption">Notes</div>
+			<div class="Value Notes">@x.Notes</div>
+	}
+	@if (!x.Notes.IsNullOrEmpty())
+	{
+			<div class="Caption">Error</div>
+			<div class="Value Error">@x.Error</div>
+	}
+		</div>
+	</div>
+}
+@foreach (var x in Model.EmailAddresses)
+{
+	<div class="Section">
+		<div>
+			<div class="Caption">Email Address</div>
+			<div class="Value">@Html.Raw(string.Format("<div class='Primary {0}'></div><div class='Verified {1}'></div>[{2}] {3}", x.Primary ? "Prim" : "Sec", x.Verified ? "OK" : "KO", x.Type, x.Address))</div>
+	@if (!x.Notes.IsNullOrEmpty())
+	{
+			<div class="Caption">Notes</div>
+			<div class="Value Notes">@x.Notes</div>
+	}
+	@if (!x.Notes.IsNullOrEmpty())
+	{
+			<div class="Caption">Error</div>
+			<div class="Value Error">@x.Error</div>
+	}
+		</div>
+	</div>
+}*@
+</div>

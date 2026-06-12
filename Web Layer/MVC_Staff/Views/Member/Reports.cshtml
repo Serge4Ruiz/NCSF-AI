@@ -1,0 +1,617 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Reports";
+}
+<h2>Reports</h2>
+<h3>Existing Reports</h3>
+<div style="margin-bottom: 20px;">
+	<div><span id="ReportCount">...</span> reports</div>
+	<table id="List" class="Data Highlight TableSorter">
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Description</th>
+				<th>Criteria</th>
+				<th>Field Names</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData">
+				<td colspan="4">No Data</td>
+			</tr>
+			<tr class="Hourglass">
+				<td colspan="4">
+					<i class="fas fa-spinner fa-spin"></i> loading...
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+	<div id="RunStatus"></div>
+</div>
+<h3>New Report</h3>
+<div id="ReportParameters">
+	<h4>Filtering</h4>
+	<form id="ParametersCriteria" style="display: inline-block;">
+		<table border="0" cellpadding="0" cellspacing="0">
+			<tr valign="top">
+				<td style="padding-right: 10px; border-right: 1px solid Silver;">
+					<div class="Section">Personal Info</div>
+					<table class="Form">
+						<tr>
+							<td class="Label">First Name</td>
+							<td class="Value">
+								<input type="text" name="NameFirst" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Middle Name</td>
+							<td class="Value">
+								<input type="text" name="NameMiddle" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Last Name</td>
+							<td class="Value">
+								<input type="text" name="NameLast" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Full Name</td>
+							<td class="Value">
+								<input type="text" name="NameFull" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Birth Year</td>
+							<td class="Value">
+								<input type="text" name="BornOn" class="Num" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Birth Place</td>
+							<td class="Value">
+								<input type="text" name="BirthPlace" />
+							</td>
+						</tr>
+					</table>
+				</td>
+				<td style="padding: 0 10px; border-right: 1px solid Silver;">
+					<div class="Section">NCSF Info</div>
+					<table border="0" cellpadding="0" cellspacing="0">
+						<tr valign="top">
+							<td style="padding-right: 10px; border-right: 1px solid #c0c0c0;">
+								<table class="Form" style="float: left; margin-top: 5px;">
+									<tr>
+										<td class="Label" rowspan="8" style="padding-top: 0;">Type</td>
+										<td class="Value">
+											<input type="checkbox" name="IsCandidate" /><div class="CheckboxLabel">Candidate</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsStudent" /><div class="CheckboxLabel">Student</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsGraduated" /><div class="CheckboxLabel">Graduated</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsAdvisor" /><div class="CheckboxLabel">Advisor</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsTrustee" /><div class="CheckboxLabel">Trustee</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsDonor" /><div class="CheckboxLabel">Donor</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsStaff" /><div class="CheckboxLabel">Staff</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsInactive" /><div class="CheckboxLabel">Inactive</div>
+										</td>
+									</tr>
+								</table>
+							</td>
+							<td style="padding-right: 10px; border-right: 1px solid #c0c0c0;">
+								<table class="Form" style="float: left; margin-top: 5px;">
+									<tr>
+										<td class="Label" rowspan="8" style="padding-top: 0;">Year</td>
+										<td class="Value">
+											<input type="checkbox" name="IsFreshman" /><div class="CheckboxLabel">Freshman</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsSophomore" /><div class="CheckboxLabel">Sophomore</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsJunior" /><div class="CheckboxLabel">Junior</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsSenior" /><div class="CheckboxLabel">Senior</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="Is5thYear" /><div class="CheckboxLabel">5th Year</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsGraduate1" /><div class="CheckboxLabel">Graduate 1</div>
+										</td>
+									</tr>
+									<tr>
+										<td class="Value">
+											<input type="checkbox" name="IsGraduate2" /><div class="CheckboxLabel">Graduate 2</div>
+										</td>
+									</tr>
+								</table>
+							</td>
+							<td style="padding-left: 10px;">
+								<table class="Form">
+									<tr>
+										<td class="Label">Banquet Area</td>
+										<td class="Value">
+											<select name="BanquetAreaName" style="width: 154px;">
+												<option value="">-- select--</option>
+												<option value="Bay Area">Bay Area</option>
+												<option value="Los Angeles">Los Angeles</option>
+												<option value="San Diego">San Diego</option>
+												<option value="San Luis Obispo">San Luis Obispo</option>
+												<option value="None">None</option>
+												<option value="All">All</option>
+											</select>
+										</td>
+									</tr>
+									<tr>
+										<td class="Label">Foundation</td>
+										<td class="Value">
+											<select name="Foundation" style="width: 154px;">
+												<option value="">-- not set--</option>
+												<option value="SCAIFE">SCAIFE</option>
+												<option value="BENJAMIN">BENJAMIN</option>
+												<option value="NCSF">NCSF</option>
+												<option value="LAIRD">LAIRD</option>
+												<option value="BENJ. U.">BENJ. U.</option>
+											</select>
+										</td>
+									</tr>
+									<tr>
+										<td class="Label">University</td>
+										<td class="Value">
+											<input type="text" name="University" />
+										</td>
+									</tr>
+									<tr>
+										<td class="Label">Major</td>
+										<td class="Value">
+											<input type="text" name="Major" />
+										</td>
+									</tr>
+									<tr>
+										<td class="Label">Advisor</td>
+										<td class="Value">
+											<select name="AdvisorSoid" style="width: 154px;">
+												<option value="">-- not set--</option>
+											</select>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+					</table>
+				</td>
+				<td style="padding-left: 10px;">
+					<div class="Section">Extended Info</div>
+					<table class="Form">
+						<tr>
+							<td class="Label">Occupation</td>
+							<td class="Value">
+								<input type="text" name="Occupation" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Expertise</td>
+							<td class="Value">
+								<input type="text" name="Expertise" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Company</td>
+							<td class="Value">
+								<input type="text" name="Company" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">High School</td>
+							<td class="Value">
+								<input type="text" name="HighSchool" />
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+	</form>
+	<h4>Columns</h4>
+	<form id="ParametersColumns" style="display: inline-block">
+		<table border="0" cellpadding="0" cellspacing="0">
+			<tr valign="top">
+				<td style="padding-right: 10px; border-right: 1px solid Silver;">
+					<div class="Section">Personal Info</div>
+					<table class="Form AllChecks">
+						<tr>
+							<td class="Label">First Name</td>
+							<td class="Value">
+								<input type="checkbox" name="ColNameFirst" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Last Name</td>
+							<td class="Value">
+								<input type="checkbox" name="ColNameLast" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Full Name</td>
+							<td class="Value">
+								<input type="checkbox" name="ColNameFull" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Email Address</td>
+							<td class="Value">
+								<input type="checkbox" name="ColEmailAddress" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Phone Number</td>
+							<td class="Value">
+								<input type="checkbox" name="ColPhoneNumber" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Address</td>
+							<td class="Value">
+								<input type="checkbox" name="ColAddress" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Date of Birth</td>
+							<td class="Value">
+								<input type="checkbox" name="ColBornOn" />
+							</td>
+						</tr>
+					</table>
+				</td>
+				<td style="padding: 0 10px; border-right: 1px solid Silver;">
+					<div class="Section">NCSF Info</div>
+					<table class="Form AllChecks">
+						<tr>
+							<td class="Label">Type</td>
+							<td class="Value">
+								<input type="checkbox" name="ColType" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Banquet Area</td>
+							<td class="Value">
+								<input type="checkbox" name="ColBanquetAreaName" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Foundation</td>
+							<td class="Value">
+								<input type="checkbox" name="ColFoundation" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">University</td>
+							<td class="Value">
+								<input type="checkbox" name="ColUniversity" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Major</td>
+							<td class="Value">
+								<input type="checkbox" name="ColMajor" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Year in College</td>
+							<td class="Value">
+								<input type="checkbox" name="ColYearInCollege" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Advisor</td>
+							<td class="Value">
+								<input type="checkbox" name="ColAdvisor" />
+							</td>
+						</tr>
+					</table>
+				</td>
+				<td style="padding-left: 10px;">
+					<div class="Section">Extended Info</div>
+					<table class="Form AllChecks">
+						<tr>
+							<td class="Label">Occupation</td>
+							<td class="Value">
+								<input type="checkbox" name="ColOccupation" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Expertise</td>
+							<td class="Value">
+								<input type="checkbox" name="ColExpertise" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Company</td>
+							<td class="Value">
+								<input type="checkbox" name="ColCompany" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">High School</td>
+							<td class="Value">
+								<input type="checkbox" name="ColHighSchool" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Spouse</td>
+							<td class="Value">
+								<input type="checkbox" name="ColSpouse" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">Total Checks Amount</td>
+							<td class="Value">
+								<input type="checkbox" name="ColChecks" />
+							</td>
+						</tr>
+						<tr>
+							<td class="Label">GPA</td>
+							<td class="Value">
+								<input type="checkbox" name="ColGPA" />
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+	</form>
+	<div style="margin: 5px 0 10px;">
+		<div class="Button BtnActive" id="BtnSubmitReport" onclick="submitReport()">Submit</div>
+		<oiv style="display: inline-block">
+			<div style="display: none;" id="Wait">
+				<img src="/Content/Icons/ajax-loader.gif" /> building the report...
+			</div>
+		</oiv>
+	</div>
+</div>
+<div id="ReportResult" style="display: none;">
+	<h3>Result</h3>
+	<div>Download the report <u id="ReportLink" class="Link" onclick="downloadReport()">here</u></div>
+	<div><b>Filter</b></div>
+	<ul id="FieldsFilter"></ul>
+	<div><b>Columns</b></div>
+	<ul id="FieldsColumns"></ul>
+	<div id="ReportSerialization">
+		<div><b>Report</b></div>
+		<div>Name</div>
+		<div><input type="text" id="ReportName" /></div>
+		<div>Description</div>
+		<div><textarea id="ReportDescription" style="width: 600px; height: 100px;"></textarea></div>
+		<div><button class="Active" onclick="saveReport()">Save</button></div>
+	</div>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	let members;
+	let fileName;
+	let criteria;
+	let fieldNames;
+
+	$(document).ready(() => {
+		$(document).on('click', '#List .Run', e => runReport(e.target));
+		$(document).on('click', '#List .Delete', e => deleteReport(e.target));
+		$("#NavMembersReports").addClass("Selected");
+		bindReports();
+		bindDropdowns();
+	});
+
+	const bindReports = () => {
+		$('#List tbody').empty();
+		$('#List .NoData').hide();
+		$('#List .Hourglass').show();
+		$('#ReportCount').text('0');
+		const url = '/api/Membership/MemberReport';
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const list = result.data;
+				if (list && list.length) {
+					list.forEach(item => {
+						let tr = `<tr valign="top" soid="${item.Soid}" name="${item.Name}">`;
+						tr += `<td style="padding-top: 4px;">${item.Name}</td>`;
+						tr += `<td style="padding-top: 4px; max-width: 600px; white-space: normal;">${item.Description}</td>`;
+						tr += '<td style="max-width: 400px; white-space: normal;">';
+						const definition = JSON.parse(item.Definition);
+						tr += '<ul class="Itemized">';
+						Object.keys(definition.Criteria).forEach(fieldName => {
+							tr += `<li>${fieldName} = ${definition.Criteria[fieldName]}</li>`;
+						})
+						tr += '</ul>';
+						tr += '</td>';
+						tr += '<td style="max-width: 400px; white-space: normal;">';
+						tr += '<ul class="Itemized">';
+						definition.FieldNames.forEach(fieldName => {
+							tr += `<li>${fieldName}</li>`;
+						})
+						tr += '</ul>';
+						tr += '</td>';
+						tr += `<td class="RowAction Run">run</td>`;
+						tr += `<td class="RowAction Delete">delete</td>`;
+						tr += '</tr>';
+						$('#List tbody').append(tr);
+					})
+				} else {
+					$('#List .NoData').show();
+				}
+				$('#List .Hourglass').hide();
+				$('#ReportCount').text($('#List tbody tr').length);
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const runReport = (e) => {
+		const reportSoid = $(e).closest('tr').attr('soid');
+		const reportName = $(e).closest('tr').attr('name');
+		const config = { responseType: 'blob' };
+		const url = `/api/Members/Report/Run/${reportSoid}`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = `Report_${reportName}_${moment().format('YYYY-MM-DD-HH-mm')}.xlsx`;
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+
+	const deleteReport = (e) => {
+		if (confirm('You are about to delete a report.')) {
+			const soid = $(e).closest('tr').attr('soid');
+			const url = `/api/Membership/MemberReport/${soid}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					$(e).closest('tr').remove()
+				})
+				.catch(error => {
+					console.log(error);
+				})
+		}
+	}
+
+	const bindDropdowns = () => {
+		const url = `api/Membership/Member`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				members = result.data;
+				$.each(members.filter(m => m.IsAdvisor === true).sort((a, b) => a.NameFull.localeCompare(b.NameFull)), (index, advisor) => {
+					$("select[name='AdvisorSoid']").append(`<option value="${advisor.Soid}">${advisor.NameFull}</option>`);
+				})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const submitReport = () => {
+		$("#ReportResult").hide();
+		$("#ReportResult ul").empty();
+		$("#Wait").show();
+		$("#BtnSubmitReport").removeClass('BtnActive');
+		$("#BtnSubmitReport").unbind('click');
+		$("#Result").html('<h3>Report</h3><div>...</div>');
+		const filter = $("#ParametersCriteria").serializeArray();
+		const columns = $("#ParametersColumns").serializeArray();
+		const data = {};
+		data.Filters = filter;
+		data.IncludedColumns = columns;
+		const url = `/api/Membership/Members/RequestReport`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				const response = JSON.parse(result.data);
+				fileName = response.fileName;
+				criteria = response.criteria;
+				fieldNames = response.fieldNames;
+				$("#Wait").hide();
+				$("#BtnSubmitReport").addClass('BtnActive');
+				$("#BtnSubmitReport").click(() => { submitReport(); });
+				$("#ReportResult").show();
+				Object.keys(criteria).forEach(fieldName => {
+					$('#FieldsFilter').append(`<li>${fieldName} = ${response.criteria[fieldName]}</li>`);
+				})
+				fieldNames.forEach(fieldName => {
+					$('#FieldsColumns').append(`<li>${fieldName.replace('Col', '')}</li>`);
+				})
+				$('#ReportSerialization').show();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const downloadReport = () => {
+		const config = { responseType: 'blob' };
+		const url = `/api/Admin/Reports/Download/${btoa(fileName)}`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = `Report_${moment().format('YYYY-MM-DD-HH-mm')}.xlsx`;
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	function saveReport() {
+		const data = {};
+		data.Name = $('#ReportName').val();
+		data.Description = $('#ReportDescription').val();
+		data.Definition = JSON.stringify({ 'Criteria': criteria, 'FieldNames': fieldNames });
+		const url = '/api/Membership/MemberReport';
+		axiosHelper
+			.post(url, data)
+			.then(() => {
+				bindReports();
+				$('#ReportSerialization input, textarea').val('').hide();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+	}
+</script>
+<style>
+	table.Form td:first-child { width: unset; }
+	u.Link { color: blue; cursor: pointer; }
+	ul.Itemized { margin: 0; padding: 0; list-style: none; }
+	ul.Itemized li { background-color: #f0f0f0; border: 1px solid #c0c0c0; border-radius: 3px; padding: 0px 3px; margin: 1px; display: inline-block; }
+</style>

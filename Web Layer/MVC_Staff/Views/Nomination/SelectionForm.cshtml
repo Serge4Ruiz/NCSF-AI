@@ -1,0 +1,163 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Selection";
+}
+<h2>Selection</h2>
+<div class="Button BtnActive" onclick="resetStatuses()">Reset</div>
+<div>
+	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight Status" id="List" method="Application">
+		<thead>
+			<tr>
+				<th>Rank</th>
+				<th>GPA NW</th>
+				<th>GPA W</th>
+				<th>Name</th>
+				<th>Approved</th>
+				<th>Pending</th>
+				<th>Rejected</th>
+				<th>Alternate</th>
+				<th>Underachiever</th>
+				<th>Declined</th>
+				<th>Not Considered</th>
+				<th>Reset</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="11">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+<div style="position: fixed; top: 160px; right: 0; background-color: #f0f0f0; border: 1px solid Silver; border-right: none; border-radius: 10px 0 0 10px; padding: 10px;">
+	<table border="0" cellpadding="0" cellspacing="0" class="FixedReport">
+		<tr><td>Approved</td><td align="right" id="Sum-Approved">0</td></tr>
+		<tr><td>Pending</td><td align="right" id="Sum-Pending">0</td></tr>
+		<tr><td>Rejected</td><td align="right" id="Sum-Rejected">0</td></tr>
+		<tr><td>Alternate</td><td align="right" id="Sum-Alternate">0</td></tr>
+		<tr><td>Underachiever</td><td align="right" id="Sum-Underachiever">0</td></tr>
+		<tr><td>Declined</td><td align="right" id="Sum-Declined">0</td></tr>
+		<tr><td>Not Considered</td><td align="right" id="Sum-NotConsidered">0</td></tr>
+	</table>
+</div>
+<script type="text/javascript">
+	var applications;
+
+	$(document).ready(() => {
+		bind();
+		$(document).on('click', '.Status', e => { toggleStatus(e.target) });
+		$('#NavNominationSelection').addClass('Selected');
+	});
+
+	const bind = () => {
+		$("#List tbody").empty();
+		$("#List tfoot").html('<tr><td colspan="12">loading ...</td></tr>');
+		const url = '/api/Nomination/Applications/Current';
+		axiosHelper
+			.get(url)
+			.then(result => {
+				applications = result.data;
+				if (applications.length > 0) {
+					var sorted = applications.sort((a, b) => { return a.Rank - b.Rank; });
+					$.each(sorted, (index, application) => {
+						if (application.Rank == "0")
+							return;
+						var tr = `<tr soid="${application.Soid}">`;
+						tr += `<td align="right">${application.Rank}</td>`;
+						tr += `<td align="right">${application.GPANonWeighted.formatDecimal(4)}</td>`;
+						tr += `<td align="right">${application.GPAWeighted.formatDecimal(4)}</td>`;
+						tr += `<td><a href="/Nomination/Application/${application.Soid}">${application.NameFull}</a></td>`;
+						tr += `<td align="center"><div class="Status ${application.Status == "Approved" ? "StatusApproved" : ""}">Approved</div></td>`;
+						tr += `<td align="center"><div class="Status ${application.Status == "Pending" ? "StatusPending" : ""}">Pending</div></td>`;
+						tr += `<td align="center"><div class="Status ${application.Status == "Rejected" ? "StatusRejected" : ""}">Rejected</div></td>`;
+						tr += `<td align="center"><div class="Status ${application.Status == "Alternate" ? "StatusAlternate" : ""}">Alternate</div></td>`;
+						tr += `<td align="center"><div class="Status ${application.Status == "Underachiever" ? "StatusUnderachiever" : ""}">Underachiever</div></td>`;
+						tr += `<td align="center"><div class="Status ${application.Status == "Declined" ? "StatusDeclined" : ""}">Declined</div></td>`;
+						tr += `<td align="center"><div class="Status ${application.Status == "Not Considered" ? "StatusNotConsidered" : ""}">Not Considered</div></td>`;
+						switch (application.Status) {
+							case null:
+							case '':
+							case '_':
+							case 'Complete':
+								tr += `<td align="center"><div class="Status Reset" style="display: none;">Reset</div></td>`;
+								break;
+							default:
+								tr += `<td align="center"><div class="Status Reset">Reset</div></td>`;
+								break;
+						}
+						tr += `</tr>`;
+						$("#List tbody").append(tr);
+					});
+					$("#List tfoot").empty();
+					$("#Sum-Approved").text(applications.filter(a => a.Status == "Approved").length);
+					$("#Sum-Pending").text(applications.filter(a => a.Status == "Pending").length);
+					$("#Sum-Rejected").text(applications.filter(a => a.Status == "Rejected").length);
+					$("#Sum-Alternate").text(applications.filter(a => a.Status == "Alternate").length);
+					$("#Sum-Underachiever").text(applications.filter(a => a.Status == "Underachiever").length);
+					$("#Sum-Declined").text(applications.filter(a => a.Status == "Declined").length);
+					$("#Sum-NotConsidered").text(applications.filter(a => a.Status == "Not Considered").length);
+				} else {
+					$("#List tfoot").html('<tr><td colspan="12">No Data</td></tr>');
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const toggleStatus = (e) => {
+		var soid = $(e).closest('tr').attr('soid');
+		if (soid) {
+			$(e).closest('tr').find('.Status').removeClass("StatusApproved");
+			$(e).closest('tr').find('.Status').removeClass("StatusPending");
+			$(e).closest('tr').find('.Status').removeClass("StatusRejected");
+			$(e).closest('tr').find('.Status').removeClass("StatusAlternate");
+			$(e).closest('tr').find('.Status').removeClass("StatusUnderachiever");
+			$(e).closest('tr').find('.Status').removeClass("StatusDeclined");
+			$(e).closest('tr').find('.Status').removeClass("StatusNotConsidered");
+			$(e).closest('tr').find('.Reset').hide();
+			var status = $(e).text();
+			if (status == 'Reset') {
+				status = '_';
+			} else {
+				$(e).closest('tr').find('.Reset').show();
+			}
+			var url = `api/Nomination/Application/${soid}/ToggleApplicationStatus?status=${status}`;
+			axiosHelper
+				.patch(url)
+				.then(result => {
+					$(e).addClass('Status' + status.replace(' ', ''));
+					const url = 'api/Nomination/Applications/Current';
+					axiosHelper
+						.get(url)
+						.then(result => {
+							applications = result.data;
+							$("#Sum-Approved").text(applications.filter(a => a.Status == "Approved").length);
+							$("#Sum-Pending").text(applications.filter(a => a.Status == "Pending").length);
+							$("#Sum-Rejected").text(applications.filter(a => a.Status == "Rejected").length);
+							$("#Sum-Alternate").text(applications.filter(a => a.Status == "Alternate").length);
+							$("#Sum-Underachiever").text(applications.filter(a => a.Status == "Underachiever").length);
+							$("#Sum-Declined").text(applications.filter(a => a.Status == "Declined").length);
+							$("#Sum-NotConsidered").text(applications.filter(a => a.Status == "Not Considered").length);
+						});
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const resetStatuses = () => {
+		const url = 'api/Nomination/Applications/ResetApplicantStatus';
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				bind();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>

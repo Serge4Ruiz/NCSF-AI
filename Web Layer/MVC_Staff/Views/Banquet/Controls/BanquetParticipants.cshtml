@@ -1,0 +1,421 @@
+﻿<table>
+	<tr valign="top">
+		<td style="padding: 3px 3px 0 3px;">Add</td>
+		<td><input id="MemberSearch" style="width: 250px;" /></td>
+		<td style="padding: 2px 0 0 2px;"><div id="Members"></div></td>
+	</tr>
+</table>
+<div><span id="RollCallCount"></span> participants</div>
+<div class="Data">
+	<table id="Participants" class="Data Highlight TableSorter">
+		<thead>
+			<tr>
+				<th>First Name</th>
+				<th>Last Name</th>
+				<th>Advisor</th>
+				<th>College</th>
+				<th title="Student?">S</th>
+				<th title="Advisor?">A</th>
+				<th title="Trustee?">T</th>
+				<th title="Document Created">D</th>
+				<th title="Email Sent">E</th>
+				<th>RSVP</th>
+				<th title="Will Attend">A</th>
+				<th title="Drive">Dr</th>
+				<th title="Present">P</th>
+				<th title="# of Guests">G</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	$(document).on('keyup', '#MemberSearch', delay(() => { searchMembers() }, 300));
+	$(document).on('click', '.MemberSelection', e => { addMember(e.target) });
+	$(document).on('click', '#Participants .Edit', e => { editParticipant(e.target) });
+	$(document).on('click', '#Participants .View', e => { viewParticipant(e.target) });
+	$(document).on('click', '#Participants .Close', e => { closeParticipant(e.target) });
+	$(document).on('click', '#Participants .Delete', e => { removeParticipant(e.target) });
+	$(document).on('click', '#Participants .Email', e => { sendEmailInvitation(e.target) });
+	$(document).on('click', '#Participants .AddGuest', e => { addGuest(e.target) });
+	$(document).on('click', '#Participants .RemoveGuest', e => { removeGuest(e.target) });
+	$(document).on('blur', '#Participants .BanquetAttendance input:text', e => { editAttendance(e.target, $(e.target).val()) });
+	$(document).on('change', '#Participants .BanquetAttendance select', e => { editAttendance(e.target, $(e.target).val()) });
+	$(document).on('change', '#Participants .BanquetAttendance input:checkbox', e => { editAttendance(e.target, $(e.target).is(':checked')) });
+	$(document).on('blur', '#Participants .BanquetGuest input:text', e => { editGuest(e.target) });
+	$(document).on('change', '#Participants .BanquetGuest select', e => { editGuest(e.target) });
+
+	const searchMembers = () => {
+		var members = $("#Members");
+		members.html('');
+		var memberName = $("#MemberSearch").val();
+		if (memberName.length < 3) { return; }
+		const url = `/api/Membership/Members/${btoa(memberName)}/SearchMember`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				$.each(result.data, (index, member) => {
+					members.append(`<div class="MemberSelection" membersoid="${member.Soid}">${member.NameFull}</div>`);
+				});
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const addMember = (e) => {
+		var memberSoid = $(e).attr("membersoid");
+		const url = `/api/Banquets/BanquetProcess/${banquet.Soid}/AddMemberToBanquet/${memberSoid}`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				banquet = result.data;
+				bindSummary();
+				bindParticipants();
+				$("#MemberSearch").val("");
+				$("#Members").empty();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const bindParticipants = () => {
+		$('#Participants tbody').empty();
+		if (banquet.RollCall && banquet.RollCall.length > 0) {
+			$('#RollCallCount').text(banquet.RollCall.length);
+			const participants = banquet.RollCall.sort((a, b) => a.MemberName.localeCompare(b.MemberName));
+			participants.forEach(participant => {
+				bindParticipant(participant);
+			})
+			$('#Participants').tablesorter();
+		}
+	}
+
+	const bindParticipant = (participant) => {
+		const member = memberList.find(m => m.Soid == participant.MemberSoid);
+		const $record = $(`#Participants #tr-${participant.Soid}`);
+		const addNew = $record.length == 0;
+		let cssClass = '';
+		if (participant.IsStudent)
+			cssClass = "Student";
+		let tr = `<td><a href="/Member/Member/${participant.MemberSoid}">${member.NameFirst}</a></td>`;
+		tr += `<td><a href="/Member/Member/${participant.MemberSoid}">${member.NameLast}</a></td>`;
+		tr += `<td><a href="/Member/Member/${participant.AdvisorSoid}">${displayValue(participant.AdvisorName)}</a></td>`;
+		tr += `<td>${displayValue(participant.YearInCollege)}</td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.IsStudent ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.IsAdvisor ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.IsTrustee ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.DocumentSoid != null ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.EmailSoid != null ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.RSVP ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.Attending ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.Driver ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center"><i class="fa-regular ${(participant.Present ? 'fa-square-check' : 'fa-square')}"></i></td>`;
+		tr += `<td align="center" id="tdGuests-${participant.Soid}">${participant.Guests.length}</td>`;
+		if (addNew)
+			tr += `<td class="RowAction Edit">edit</td>`;
+		else
+			tr += `<td class="RowAction Close">close</td>`;
+		tr += `<td class="RowAction View">access</td>`;
+		tr += `<td class="RowAction Email" style="cursor: pointer;">send email</td>`;
+		tr += `<td class="RowAction Delete">remove</td>`;
+		if (addNew) {
+			tr = `<tr id="tr-${participant.Soid}" class="${cssClass}" soid="${participant.Soid}" membersoid="${participant.MemberSoid}">${tr}</tr>`;
+			$('#Participants > tbody').append(tr);
+		} else {
+			$record.html(tr);
+		}
+	}
+
+	const viewParticipant = (e) => {
+		const memberSoid = $(e).closest('tr').attr('memberSoid');
+		const url = `/api/Membership/Member/${memberSoid}/Token`;
+		axiosHelper
+			.get(url)
+			.then(response => {
+				const token = response.data;
+				const url = `/Banquet/DirectAccess?t=${btoa(token)}`;
+				window.open(url, '_blank');
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const editParticipant = (e) => {
+		$(e).removeClass('Edit').addClass('Close').text('close');
+		const attendanceSoid = $(e).closest('tr').attr('soid');
+		bindAttendance(attendanceSoid);
+	}
+
+	const bindAttendance = (attendanceSoid) => {
+		const banquetSoid = banquet.Soid;
+		const url = `/api/Banquets/BanquetProcess/${banquetSoid}/Member/${attendanceSoid}`;
+		axiosHelper
+			.get(url)
+			.then(response => {
+				const attendance = response.data;
+				var tr = buildAttendance(attendance);
+				$(`#tr-${attendance.Soid}`).after(tr);
+				$(`#trD-${attendance.Soid} .RSVP`).attr('checked', attendance.RSVP)
+				$(`#trD-${attendance.Soid} .Attending`).attr('checked', attendance.Attending)
+				if (attendance.IsStudent)
+					$(`#trD-${attendance.Soid} .Driver`).attr('checked', attendance.Driver)
+			})
+	}
+
+	const buildAttendance = (attendance) => {
+		var tr = `<tr class="Attendance NoHighlight" id="trD-${attendance.Soid}" soid="${attendance.Soid}">`;
+		tr += `<td colspan="14">`;
+		tr += `<div class="Form">`;
+		tr += `	<table border="0" cellpadding="0" cellspacing="0" class="Form Editable BanquetAttendance">`;
+		tr += `		<colgroup>`;
+		tr += `			<col style="width: 100px;" />`;
+		tr += `		</colgroup>`;
+		tr += `		<tr class="NoHighlight">`;
+		tr += `			<td class="Label">RSVP</td>`;
+		tr += `			<td class="Feedback"></td>`;
+		tr += `			<td class="Input">`;
+		tr += `				<input type="checkbox" class="RSVP" ${attendance.RSVP ? "checked" : ""}/>`;
+		tr += `			</td>`;
+		tr += `		</tr>`;
+		tr += `		<tr class="NoHighlight">`;
+		tr += `			<td class="Label">Attending</td>`;
+		tr += `			<td class="Feedback"></td>`;
+		tr += `			<td class="Input">`;
+		tr += `				<input type="checkbox" class="Attending" ${attendance.Attending ? "checked" : ""}/>`;
+		tr += `			</td>`;
+		tr += `		</tr>`;
+		tr += `		<tr class="NoHighlight">`;
+		tr += `			<td class="Label">Preference</td>`;
+		tr += `			<td class="Feedback"></td>`;
+		tr += `			<td class="Input">`;
+		tr += `				<select class="Preference">`;
+		tr += `					<option>- select --</option>`;
+		if (banquet.MealChoices != null) {
+			$.each(banquet.MealChoices.split(','), (index, mealChoice) => {
+				tr += `					<option value="${mealChoice}" ${(attendance.Preference == mealChoice ? "selected" : "")}>${mealChoice}</option>`;
+			})
+		}
+		tr += `				</select>`;
+		tr += `			</td>`;
+		tr += `		</tr>`;
+		tr += `		<tr class="NoHighlight">`;
+		tr += `			<td class="Label">Notes</td>`;
+		tr += `			<td class="Feedback"></td>`;
+		tr += `			<td class="Input">`;
+		tr += `				<input type="text" class="Comment" value="${displayValue(attendance.Comment)}" />`;
+		tr += `			</td>`;
+		tr += `		</tr>`;
+		if (attendance.IsStudent) {
+			tr += `		<tr class="NoHighlight">`;
+			tr += `			<td class="Label">Driver</td>`;
+			tr += `			<td class="Feedback"></td>`;
+			tr += `			<td class="Input">`;
+			tr += `				<input type="checkbox" class="Driver" ${attendance.Driver ? "checked" : ""} />`;
+			tr += `			</td>`;
+			tr += `		</tr>`;
+		}
+		tr += `	</table>`;
+		if (attendance.Guests && attendance.Guests.length > 0) {
+			tr += `	<h4>Guests</h4>`;
+			tr += `	<table border="0" cellpadding="0" cellspacing="0" class="Data Editable BanquetGuest NoHighlight" style="margin-bottom: 4px;">`;
+			tr += `		<tr>`;
+			tr += `			<th>Name</th>`;
+			tr += `			<th>Relationship</th>`;
+			tr += `			<th>Meal</th>`;
+			tr += `		</tr>`;
+			$.each(attendance.Guests, (index, guest) => {
+				tr += `		<tr id="${guest.Soid}">`;
+				tr += `			<td>`;
+				tr += `				<input type="text" class="Name" value="${displayValue(guest.Name)}" />`;
+				tr += `			</td>`;
+				tr += `			<td>`;
+				tr += `				<input type="text" class="Relationship" value="${displayValue(guest.Relationship)}" />`;
+				tr += `			</td>`;
+				tr += `			<td>`;
+				tr += `				<select class="MealChoice">`;
+				tr += `					<option>- select --</option>`;
+				if (banquet.MealChoices != null) {
+					$.each(banquet.MealChoices.split(','), (index, mealChoice) => {
+						tr += `					<option value="${mealChoice}" ${(guest.MealChoice == mealChoice ? "selected" : "")}>${mealChoice}</option>`;
+					})
+				}
+				tr += `				</select>`;
+				tr += `				</td>`;
+				tr += `			<td style="border: none;"><div class="RemoveGuest" style="cursor: pointer;">x</div></td>`;
+				tr += `			<td style="border: none;" class="Feedback"></td>`;
+				tr += `		</tr>`;
+			})
+			tr += `	</table>`;
+		}
+		tr += `<div class="Button BtnActive AddGuest")">Add Guest</div>`
+		tr += `</div>`;
+		tr += `</td>`;
+		tr += `</tr>`;
+		return tr;
+	}
+
+	const editAttendance = (e, val) => {
+		var data = {};
+		if (val == true)
+			val = "true";
+		if (val == false)
+			val = "false";
+		const memberSoid = $(e).closest("tr.Attendance").attr("soid");
+		data.FieldName = $(e).attr("class");
+		data.Data = val;
+		data.ObjectSoid = memberSoid;
+		const banquetSoid = banquet.Soid;
+		const url = `/api/Banquets/BanquetProcesses/${banquetSoid}/UpdateBanquetAttendance`;
+		axiosHelper
+			.patch(url, data)
+			.then(response => {
+				const update = response.data;
+				if (update.Changed) {
+					const $feedback = $(e).closest('tr').find('.Feedback');
+					$feedback.empty();
+					const outcomeId = `${update.ObjectSoid}-${update.FieldName}`;
+					const outcome = `<div id="${outcomeId}" class="Outcome Success" style="margin-top: 6px;"></div>`;
+					$feedback.append(outcome);
+					$(`#${outcomeId}`).fadeIn(100).delay(5000).fadeOut(200);
+					const urlParticipant = `/api/Banquets/BanquetProcess/${banquetSoid}/Member/${memberSoid}`;
+					axiosHelper
+						.get(urlParticipant)
+						.then(response => {
+							const participant = response.data;
+							bindParticipant(participant);
+						})
+						.catch(error => {
+							handleError(error);
+						})
+				}
+			})
+			.catch(error => {
+				handleError(error);
+			});
+	}
+
+	const closeParticipant = (e) => {
+		$(e).removeClass("Close").addClass("Edit").text("edit");
+		var attendanceSoid = $(e).closest("tr").attr("id").replace("tr-", "");
+		$(`#trD-${attendanceSoid}`).remove();
+	}
+
+	const removeParticipant = (e) => {
+		var memberSoid = $(e).closest("tr").attr("membersoid");
+		const url = `api/Banquets/BanquetProcess/${banquet.Soid}/RemoveMemberFromBanquet/${memberSoid}`;
+		axiosHelper
+			.delete(url)
+			.then(result => {
+				$(`#trD-${memberSoid}`).remove();
+				$(e).closest("tr").remove();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const addGuest = (e) => {
+		var attendanceSoid = $(e).closest("tr.Attendance").attr("id").replace("trD-", "");
+		const url = `api/Banquets/BanquetProcess/${banquet.Soid}/AddGuest/${attendanceSoid}`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				banquet = result.data;
+				const banquetSoid = banquet.Soid;
+				var attendance = banquet.RollCall.find(r => r.Soid == attendanceSoid)
+				var tr = buildAttendance(attendance);
+				$(`#trD-${attendance.Soid}`).replaceWith(tr);
+				$(`#trD-${attendance.Soid} .RSVP`).attr("checked", attendance.RSVP)
+				$(`#trD-${attendance.Soid} .Attending`).attr("checked", attendance.Attending)
+				if (attendance.IsStudent)
+					$(`#trD-${attendance.Soid} .Driver`).attr("checked", attendance.Driver)
+				bindSummary();
+				const urlParticipant = `/api/Banquets/BanquetProcess/${banquetSoid}/Member/${attendance.Soid}`;
+				axiosHelper
+					.get(urlParticipant)
+					.then(response => {
+						const participant = response.data;
+						bindParticipant(participant);
+					})
+					.catch(error => {
+						handleError(error);
+					})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const removeGuest = (e) => {
+		var attendanceSoid = $(e).closest("tr.Attendance").attr("id").replace("trD-", "");
+		var guestSoid = $(e).closest('tr').attr("id");
+		const url = `api/Banquets/BanquetProcess/${banquet.Soid}/RemoveMemberFromBanquet/${attendanceSoid}/Delete/${guestSoid}`;
+		axiosHelper
+			.delete(url)
+			.then(result => {
+				banquet = result.data;
+				const banquetSoid = banquet.Soid;
+				var attendance = banquet.RollCall.find(r => r.Soid == attendanceSoid)
+				var tr = buildAttendance(attendance);
+				$(`#trD-${attendance.Soid}`).replaceWith(tr);
+				$(`#trD-${attendance.Soid} .RSVP`).attr("checked", attendance.RSVP)
+				$(`#trD-${attendance.Soid} .Attending`).attr("checked", attendance.Attending)
+				if (attendance.IsStudent)
+					$(`#trD-${attendance.Soid} .Driver`).attr("checked", attendance.Driver)
+				bindSummary();
+				const urlParticipant = `/api/Banquets/BanquetProcess/${banquetSoid}/Member/${attendance.Soid}`;
+				axiosHelper
+					.get(urlParticipant)
+					.then(response => {
+						const participant = response.data;
+						bindParticipant(participant);
+					})
+					.catch(error => {
+						handleError(error);
+					})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const editGuest = (e) => {
+		var attendanceSoid = $(e).closest("tr.Attendance").attr("id").replace("trD-", "");
+		var data = {};
+		data.FieldName = $(e).attr("class");
+		data.Data = $(e).val();
+		data.ObjectSoid = $(e).closest('tr').attr("id");
+		const url = `/api/Banquets/BanquetProcesses/${banquet.Soid}/UpdateBanquetGuest/${attendanceSoid}`;
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const sendEmailInvitation = (e) => {
+		if (confirm('Confirm that you want to send the RSVP email to this participant.')) {
+			var memberSoid = $(e).closest("tr").attr("membersoid");
+			const url = `/api/Banquets/BanquetProcess/${banquet.Soid}/SendEmailBanquetInvitation/${memberSoid}`;
+			axiosHelper
+				.post(url)
+				.then(() => {
+					alert("Email Sent");
+				})
+				.catch(error => {
+					handleError(error);
+					alert("Error sending Email");
+				})
+		}
+	}
+</script>
+<style>
+	#Participants .Student { background-color: rgba(0, 0, 241, 0.1); }
+</style>

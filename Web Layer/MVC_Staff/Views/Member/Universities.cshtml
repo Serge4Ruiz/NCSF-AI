@@ -1,0 +1,117 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Universities";
+}
+<h2>Universities</h2>
+<div>
+	<span id="TotalUniversities">...</span> records found
+</div>
+<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data TableSorter Higlight" id="UniversityList">
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>City</th>
+				<th>State</th>
+				<th>Zip</th>
+				<th>Students</th>
+				<th>Advisors</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="6">Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+@*<script type="text/javascript" src="/Scripts/ncsf.memberUniversity.js"></script>*@
+<script type="text/javascript">
+	$(document).ready(() => {
+		bind();
+		$(document).on("click", ".Delete", () => { deleteUniversity($(this)) })
+		$(document).on("click", ".View", () => { editUniversity($(this)) })
+		$(document).on("click", ".Edit", () => { validateChange($(this)) })
+		$("#NavMembersUniversities").addClass("Selected")
+	})
+
+	const bind = () => {
+		$("#UniversityList tbody").empty();
+		const url = "/api/Membership/Universities/FullList";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var universities = result.data;
+				var tr;
+				$.each(universities, (index, university) => {
+					tr += `<tr class="${(university.Soid == null ? "Null" : "")}" id="${university.Soid}">`;
+					tr += `	<td class="Name"> ${displayValue(university.Name)}</td>`;
+					tr += `	<td> ${displayValue(university.AddrCity)}</td>`;
+					tr += `	<td> ${displayValue(university.AddrState)}</td>`;
+					tr += `	<td> ${displayValue(university.AddrZipCode)}</td>`;
+					tr += `	<td align="right">${university.Students}</td>`;
+					tr += `	<td align="right"> ${university.Advisors}</td>`;
+					tr += `	<td class="View">edit</td>`;
+					tr += `	<td class="Delete">delete</td>`;
+					tr += `</tr>`;
+				})
+				$("#UniversityList tbody").append(tr);
+				$("#TotalUniversities").text(universities.length);
+				$("#UniversityList").tablesorter();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+			.finally(() => {
+				$("#List tfoot").hide();
+			})
+	}
+
+	const deleteUniversity = (e) => {
+		if (confirm("You are deleting an University.Continue ?")) {
+			var soid = $(e).closest("tr").attr("id");
+			const url = `api/Membership/University/${soid}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					$(e).closest("tr").remove();
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const editUniversity = (e) => {
+		$(e).text("done").removeClass("View").addClass("Edit");
+		var val = $(e).closest("tr").find(".Name").text();
+		$(e).closest("tr").find(".Name").html(`<input style="width: 100%;" type="text" value="${val}" />`);
+	}
+
+	const validateChange = (e) => {
+		$(e).text("edit").removeClass("Edit").addClass("View");
+		var soid = $(e).closest("tr").attr("id");
+		var val = $(e).closest("tr").find("input").val();
+		$(e).closest("tr").find(".Name").html(val);
+		var data = {};
+		data.FieldName = "Name";
+		data.Data = val;
+		data.ObjectSoid = soid;
+		const url = `api/Membership/Universities/${soid}/Update`;
+		axiosHelper
+			.patch(url, data)
+			.then(() => {
+				$(e).closest("tr").find(".Name").text(val);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<style>
+	tr.Null td {
+		background-color: lightcoral;
+	}
+</style>

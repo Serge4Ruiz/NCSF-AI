@@ -1,0 +1,102 @@
+﻿<div class="ViewPanel">
+	<div class="Section">
+		<table id="SchoolSummary" class="Card NoBorder">
+			<tbody>
+				<tr>
+					<td class="Caption">Name</td>
+					<td class="Value" id="SchoolName"></td>
+				</tr>
+				<tr>
+					<td class="Caption">Contact</td>
+					<td class="Value" id="SchoolContact"></td>
+				</tr>
+				<tr>
+					<td class="Caption">District</td>
+					<td class="Value" id="SchoolDistrict"></td>
+				</tr>
+				<tr>
+					<td class="Caption">Addresses</td>
+					<td class="Value" id="SchoolAddresses"></td>
+				</tr>
+				<tr>
+					<td class="Caption">Phone Numbers</td>
+					<td class="Value" id="SchoolPhoneNumbers"></td>
+				</tr>
+				<tr>
+					<td class="Caption">Email Addresses</td>
+					<td class="Value" id="SchoolEmailAddresses"></td>
+				</tr>
+				<tr>
+					<td class="Caption">Students</td>
+					<td class="Value" id="SchoolStudents">
+						<ul id="StudentList"></ul>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	const refreshSchool = () => {
+		if (sessionStorage.SchoolId) {
+			const url = `/api/Nomination/School/${sessionStorage.SchoolId}`;
+			axiosHelper
+				.get(url)
+				.then(result => {
+					school = result.data;
+					$('#SchoolSummary .Value').text('');
+					bindSchoolSummary();
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const bindSchoolSummary = () => {
+		$('#LoginForm').hide();
+		$('#SchoolName').text(school.Name);
+		$('#SchoolContact').text(school.Contact);
+		$('#SchoolDistrict').text(school.District);
+		$('#SchoolAddresses').empty();
+		$.each(school.Addresses, (index, address) => {
+			let cssClass = address.Active ? 'Active' : 'Inactive';
+			let primary = address.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
+			$('#SchoolAddresses').append(`<div class="${cssClass}">${primary}<div class="ItemType">${address.Type}</div>${address.Street} - ${address.City}, ${address.State} ${address.Zip}</div>`);
+		})
+		$('#SchoolPhoneNumbers').empty();
+		$.each(school.PhoneNumbers, (index, phoneNumber) => {
+			let cssClass = phoneNumber.Active ? 'Active' : 'Inactive';
+			let primary = phoneNumber.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
+			let name = isNullOrEmpty(phoneNumber.Name) ? '' : `<span class="Name">${phoneNumber.Name}</span>`;
+			$('#SchoolPhoneNumbers').append(`<div class="${cssClass}">${primary}${name}<div class="ItemType">${phoneNumber.Type}</div>${phoneNumber.Number}</div>`);
+
+		})
+		$('#SchoolEmailAddresses').empty();
+		$.each(school.EmailAddresses, (index, emailAddress) => {
+			var cssClass = emailAddress.Active ? 'Active' : 'Inactive';
+			var primary = emailAddress.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '';
+			var name = isNullOrEmpty(emailAddress.Name) ? '' : `<span class="Name">${emailAddress.Name}</span>`;
+			$('#SchoolEmailAddresses').append(`<div class="${cssClass}">${primary}${name}<div class="ItemType">${emailAddress.Type}</div>${emailAddress.Address}</div>`);
+		})
+		$('#StudentList').empty();
+		school.Students.sort((a, b) => b.YearInNCSF - a.YearInNCSF).forEach(student => {
+			if (student.NominationSoid) {
+				let li = `<li soid="${student.Soid}">`;
+				li += `<div class="Year">${student.YearInNCSF}</div>`;
+				li += `<div class="Name">${displayValue(student.FullName)}</div>`;
+				li += `<div class="Status">${student.Status}</div>`;
+				li += '</li>';
+				$('#StudentList').append(li);
+			}
+		});
+	}
+</script>
+<style>
+	#StudentList { margin: 0; padding: 0; list-style: none; }
+	#StudentList li { margin: 0 0 2px 0; }
+	#StudentList div { display: inline-block; margin-right: 10px; }
+	#StudentList .Year { background: linear-gradient(0deg,#c0c0c0 0%, #a0a0a0 50%, #c0c0c0 100%); text-shadow: 0 1px 0 #fff6; font-size: 9pt; padding: 0 4px; color: #000; border: 1px solid #c0c0c0; border-radius: 3px; }
+	#StudentList .Name { }
+	#StudentList .Status { color: dodgerblue; font-style: italic; background: none; border: none; float: none; margin: 0; padding: 0; }
+</style>

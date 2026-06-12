@@ -1,0 +1,217 @@
+﻿<div id="Application" class="Updatable" action="/api/Nomination/Applications/UpdateApplication">
+	<div id="" class="Form">
+		<h4>Application Progress</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Letter Sent On</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="datetime-local" id="LetterSentDate" style="width: 150px;" />
+					<button type="button" class="Timestamp Inline Active">Set</button>
+					<button type="button" class="Timestamp Inline Delete">Unset</button>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Started On</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="datetime-local" id="StartedDate" style="width: 150px;" />
+					<button type="button" class="Timestamp Inline Active">Set</button>
+					<button type="button" class="Timestamp Inline Delete">Unset</button>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Submitted On</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="datetime-local" id="SubmittedDate" style="width: 150px;" />
+					<button type="button" class="Timestamp Inline Active">Set</button>
+					<button type="button" class="Timestamp Inline Delete">Unset</button>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Completed On</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="datetime-local" id="CompletedDate" style="width: 150px;" />
+					<button type="button" class="Timestamp Inline Active">Set</button>
+					<button type="button" class="Timestamp Inline Delete">Unset</button>
+				</td>
+			</tr>
+		</table>
+		<h4>Name</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">First Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameFirst" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Middle Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameMiddle" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Last Name</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="NameLast" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+		</table>
+		<h4>Address</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Street</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrStreet" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Line 2</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrLine2" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">City</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrCity" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">State</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrState" style="width: 50px;" readonly="readonly" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Zip</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="AddrZip" style="width: 50px;" class="Zip" />
+				</td>
+			</tr>
+		</table>
+		<h4>Contact</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">Phone Type</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<select id="PhoneType">
+						<option value="">-- select --</option>
+						<option value="Home">Home</option>
+						<option value="Cell">Cell</option>
+						<option value="Other">Other</option>
+					</select>
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Phone Number</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="PhoneNumber" class="Phone" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">Email Address</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="EmailAddress" style="width: 200px;" maxlength="50" />
+				</td>
+			</tr>
+		</table>
+		<h4>Academics</h4>
+		<table class="Form">
+			<tr valign="top">
+				<td class="Label">GPA non-Weighted</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="GPANonWeighted" class="Num" />
+				</td>
+			</tr>
+			<tr valign="top">
+				<td class="Label">GPA Weighted</td>
+				<td class="Outcome"></td>
+				<td class="Input">
+					<input type="text" id="GPAWeighted" class="Num" />
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', 'button.Timestamp', e => adjustTimestamp(e.target));
+	})
+
+	const bindApplication = () => {
+		model = application;
+		$('#Application').attr('Soid', model.Soid);
+		$("#Application #LetterSentDate").val(model.LetterSentDate);
+		$("#Application #StartedDate").val(model.StartedDate);
+		$("#Application #SubmittedDate").val(model.SubmittedDate);
+		$("#Application #CompletedDate").val(model.CompletedDate);
+		$("#Application #NameFirst").val(model.NameFirst);
+		$("#Application #NameMiddle").val(model.NameMiddle);
+		$("#Application #NameLast").val(model.NameLast);
+		$("#Application #AddrStreet").val(model.AddrStreet);
+		$("#Application #AddrLine2").val(model.AddrLine2);
+		$("#Application #AddrCity").val(model.AddrCity);
+		$("#Application #AddrState").val(model.AddrState);
+		$("#Application #AddrZip").val(model.AddrZip);
+		$("#Application #PhoneNumber").val(model.PhoneNumber);
+		$("#Application #PhoneType").val(model.PhoneType);
+		$("#Application #EmailAddress").val(model.EmailAddress);
+		$("#Application #GPANonWeighted").val(model.GPANonWeighted.formatDecimal(4));
+		$("#Application #GPAWeighted").val(model.GPAWeighted.formatDecimal(4));
+	}
+
+	const readApplication = () => {
+		model = {};
+		model.NameFirst = $("#NameFirst").val();
+		model.NameMiddle = $("#NameMiddle").val();
+		model.NameLast = $("#NameLast").val();
+		model.AddrStreet = $("#AddrStreet").val();
+		model.AddrLine2 = $("#AddrLine2").val();
+		model.AddrCity = $("#AddrCity").val();
+		model.AddrState = $("#AddrState").val();
+		model.AddrZip = $("#AddrZip").val();
+		model.PhoneNumber = $("#PhoneNumber").val();
+		model.PhoneType = $("#PhoneType").val();
+		model.EmailAddress = $("#EmailAddress").val();
+		model.GPANonWeighted = $("#GPANonWeighted").val();
+		model.GPAWeighted = $("#GPAWeighted").val();
+	}
+
+	const adjustTimestamp = (e) => {
+		const fieldName = $(e).closest('tr').find('input').prop('id');
+		const label = $(e).closest('tr').find('.Label').text();
+		let rule = 'set';
+		if ($(e).hasClass('Delete'))
+			rule = 'unset';
+		if (confirm(`You are about to ${rule} the ${label}`)) {
+			const url = `/api/Nomination/Application/${application.Soid}/Timestamp/${fieldName}/Rule/${rule}`;
+			axiosHelper
+				.patch(url)
+				.then(() => {
+					bind();
+				})
+				.catch(error => {
+					handleError(error);
+				})
+		}
+	}
+</script>
+<style>
+	button.Inline { height: 21px; line-height: 12px; }
+</style>

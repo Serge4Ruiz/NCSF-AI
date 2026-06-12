@@ -1,0 +1,254 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutMembership.cshtml";
+}
+<div class="ButtonsPanel" style="float: right;">
+	<button type="button" class="Refresh" onclick="bind()">Refresh</button>
+</div>
+<table>
+	<tr valign="top">
+		<td rowspan="2">
+			<div class="ProfileThumbnail" style=""></div>
+		</td>
+		<td>
+			<h1 id="PageMemberName"></h1>
+		</td>
+		<td style="padding-left: 100px;">
+			<table class="Tabs">
+				<tr>
+					<td class="Tab Selected" id="TabA">Main</td>
+					<td class="Tab" id="TabB">Edit</td>
+					<td class="Tab" id="TabC">Notes</td>
+					@*<td class="Tab" id="TabD">Pictures</td>*@
+					@*<td class="Tab" id="TabE">Info</td>*@
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td id="PageMemberType"></td>
+	</tr>
+</table>
+<div class="Panels">
+	<div id="PnlA" class="Panel">
+		<table style="width: min-content;">
+			<tr valign="top">
+				<td>
+					<div class="Box">
+						<h2>Personal Information</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberInfoNew.cshtml")
+					</div>
+					<div id="PnlBanquet" class="Box">
+						<h2>Banquet</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberBanquet.cshtml")
+					</div>
+					<div id="PnlDocuments" class="Box">
+						<h2>Documents</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberDocuments.cshtml")
+					</div>
+				</td>
+				<td>
+					<div id="PnlAdvisor" class="Box">
+						<h2>Advisor</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberAdvisor.cshtml")
+					</div>
+					<div id="PnlYearInCollege" class="Box">
+						<h2>Year in College</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberYear.cshtml")
+					</div>
+				</td>
+				<td>
+					<div id="PnlTranscripts" class="Box">
+						<h2>Transcripts</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberTranscripts.cshtml")
+					</div>
+					<div id="PnlScholarship" class="Box">
+						<h2>Scholarship</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberChecks.cshtml")
+					</div>
+				</td>
+				<td>
+					<div id="PnlProbations" class="Box">
+						<h2>Probations</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberProbations.cshtml")
+					</div>
+					<div id="PnlLeaves" class="Box">
+						<h2>Leaves</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberLeaves.cshtml")
+					</div>
+				</td>
+				<td>
+					<div id="PnlStudents" class="Box">
+						<h2>Students</h2>
+						@Html.Partial("/Views/Membership/Controls/MemberStudents.cshtml")
+					</div>
+				</td>
+			</tr>
+		</table>
+		<div>
+		</div>
+	</div>
+	<div id="PnlB" class="Panel">
+		<div id="Pnl18" class="Box">
+			<h2>Edit</h2>
+			@Html.Partial("/Views/Membership/Controls/MemberEdit.cshtml")
+			@Html.Partial("/Views/Membership/Controls/MemberAddresses.cshtml")
+			@Html.Partial("/Views/Membership/Controls/MemberPhoneNumbers.cshtml")
+			@Html.Partial("/Views/Membership/Controls/MemberEmailAddresses.cshtml")
+		</div>
+		<div id="Pnl16" class="Box">
+			<h2>Credentials</h2>
+			@Html.Partial("/Views/Membership/Controls/MemberCredentials.cshtml")
+		</div>
+	</div>
+	<div id="PnlC" class="Panel">
+		<div id="Pnl17" class="Box">
+			<h2>Notes</h2>
+			@Html.Partial("/Views/Membership/Controls/MemberNotes.cshtml")
+		</div>
+	</div>
+	<div id="PnlD" class="Panel">
+		<div id="Pnl19" class="Box">
+			<h2>Pictures</h2>
+			@Html.Partial("/Views/Membership/Controls/MemberPictures.cshtml")
+		</div>
+	</div>
+	<div id="PnlE" class="Panel">
+		<div id="Pnl01" class="Box">
+			<h2>Itemized Info</h2>
+			@Html.Partial("/Views/Membership/Controls/MemberInfo.cshtml")
+		</div>
+	</div>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	let user;
+
+	$(document).ready(() => {
+		$(document).on('click', '.Tab', e => toggleTab(e.target));
+		//hasBanquetRSVP();
+		bind();
+		$('.PhoneNumber').mask('(999) 999-9999');
+	});
+
+	const hasBanquetRSVP = () => {
+		const userSoid = sessionStorage.UserSoid;
+		const url = `/api/Membership/Member/${userSoid}/HasBanquetRSVP`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				const hasBanquetRSVP = result.data;
+				if (hasBanquetRSVP)
+					window.location.replace('/Membership/BanquetRSVP');
+				bind();
+			})
+			.catch(error => {
+				handleError(error);
+			})
+	}
+
+	const bind = () => {
+		const userSoid = localStorage.Soid;
+		const url = `/api/Membership/Member/${userSoid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				user = result.data;
+				$('#PageMemberName').text(user.NameFull);
+				$('#PageMemberType').text(user.Type);
+				bindInfo();
+				bindInfoOld();
+				bindDataTable(structureAddress);
+				bindDataTable(structureCheck);
+				bindDataTable(structureDocument);
+				bindDataTable(structureEmailAddress);
+				bindDataTable(structureLeave);
+				bindDataTable(structurePhoneNumber);
+				bindDataTable(structureProbation);
+				bindDataTable(structureStudent);
+				bindDataTable(structureTranscript);
+				bindDataTable(structureYearInCollege);
+				bindAdvisor();
+				bindBanquets();
+				bindNotes();
+				bindData();
+				bindPictures();
+				bindCredentials();
+				$('#PnlAdvisor').hide();
+				$('#PnlBanquet').hide();
+				$('#PnlDocuments').hide();
+				$('#PnlLeaves').hide();
+				$('#PnlProbations').hide();
+				$('#PnlScholarship').hide();
+				$('#PnlStudents').hide();
+				$('#PnlTranscripts').hide();
+				$('#PnlYearInCollege').hide();
+				const types = user.Type.split('/');
+				types.forEach(type => {
+					switch (type.trim()) {
+						case 'Candidate':
+							$('#PnlTranscripts').show();
+							break;
+						case 'Student':
+							$('#PnlAdvisor').show();
+							$('#PnlBanquet').show();
+							$('#PnlDocuments').show();
+							$('#PnlLeaves').show();
+							$('#PnlProbations').show();
+							$('#PnlScholarship').show();
+							$('#PnlTranscripts').show();
+							$('#PnlYearInCollege').show();
+							break;
+						case 'Graduated':
+							$('#PnlAdvisor').show();
+							$('#PnlDocuments').show();
+							$('#PnlScholarship').show();
+							break;
+						case 'Advisor':
+							$('#PnlBanquet').show();
+							$('#PnlDocuments').show();
+							$('#PnlStudents').show();
+							break;
+						case 'Trustee':
+							$('#PnlBanquet').show();
+							$('#PnlDocuments').show();
+							$('#PnlStudents').show();
+							break;
+						case 'Donor':
+							$('#PnlBanquet').show();
+							break;
+						case 'Staff':
+							$('#PnlAdvisor').show();
+							$('#PnlBanquet').show();
+							$('#PnlDocuments').show();
+							$('#PnlLeaves').show();
+							$('#PnlProbations').show();
+							$('#PnlScholarship').show();
+							$('#PnlStudents').show();
+							$('#PnlTranscripts').show();
+							$('#PnlYearInCollege').show();
+							break;
+						case 'Inactive':
+							break;
+					}
+				})
+				$('#PnlA').show();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<style>
+	.ProfileThumbnail { width: 56px; height: 56px; background-color: #f0f0f0; border: 1px solid #c0c0c0; border-radius: 50%; margin: 5px 20px 0 0; }
+	div.Box { background-color: #fff; margin: 10px; padding: 20px; box-shadow: inset 0 -3em 3em rgb(200 200 200 / 30%), 0 0 0 2px white, 0.3em 0.3em 1em rgb(100 100 100 / 60%); overflow: auto; margin: 5px; vertical-align: top; }
+	div.Box h2 { font-size: 1.5rem; }
+	.CardPanel table.Card td { background-color: transparent; border: none; padding-top: 5px; vertical-align: top; }
+	.CardPanel table.Card td.Label { color: #888; font-style: italic; }
+	.CardPanel table.Card td.Value { color: #000; font-weight: 500; }
+	.CardPanel ul { margin: 0; padding: 0; list-style: none; }
+	.CardPanel .fas { margin: 0 5px; }
+	.fa-square-check { color: darkgreen; }
+	.fa-certificate { color: gold; }
+	table.Data th { background-color: ivory; white-space: nowrap; }
+	table.Data td { white-space: nowrap; }
+</style>

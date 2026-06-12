@@ -1,0 +1,50 @@
+﻿<div>
+	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="Documents">
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Emailed</th>
+				<th>Mailed</th>
+				<th>Replied</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on('click', '#Documents .Delete', e => deleteDocument(e.target));
+	})
+
+	const bindDocuments = () => {
+		$("#Documents tbody").empty();
+		if (member.Documents && member.Documents.length > 0) {
+			member.Documents.forEach(document => {
+				var tr = `<tr id="tr-${document.DocumentKey}">`;
+				tr += `	<td>${document.Name}</td>`;
+				tr += `	<td>${(document.EmailedOn != "0001-01-01T00:00:00Z" ? moment(document.EmailedOn).format("MM/DD/YYYY") : "")}</td>`;
+				tr += `	<td>${(document.MailedOn != "0001-01-01T00:00:00Z" ? moment(document.MailedOn).format("MM/DD/YYYY") : "")}</td>`;
+				tr += `	<td>${(document.Replied != "0001-01-01T00:00:00Z" ? moment(document.Replied).format("MM/DD/YYYY") : "")}</td>`;
+				//tr += `	<td class="RowAction Edit">edit</td>`;
+				tr += `	<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$("#Documents tbody").append(tr);
+			})
+		} else {
+			var tr = `<tr>`;
+			tr += `	<td colspan="6" style="NoData">No Document</td>`;
+			tr += `</tr>`;
+			$("#Documents tbody").append(tr);
+		}
+	}
+
+	const deleteDocument = (e) => {
+		if (confirm("Are you sure that you want to delete this document from the Member?")) {
+			const keys = $(e).closest('tr').prop('id').split('-');
+			const documetTypeSoid = keys[1];
+			const banquetSoid = keys[2];
+			const documentSoid = keys[3];
+			const url = `/api/`
+		}
+	}
+</script>

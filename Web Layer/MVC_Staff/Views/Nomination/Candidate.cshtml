@@ -1,0 +1,90 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Nominee";
+}
+<div class="Title" id="FullName"></div>
+<div id="ApplicationForm">
+	<div class="Tabs">
+		<div id="TabSummary" class="Tab Selected">Interview</div>
+		<div id="TabGuests" class="Tab">Interview Guests</div>
+		<div id="TabApplication" class="Tab">Application</div>
+	</div>
+	<div class="Panels">
+		<div id="PnlSummary" class="Panel Selected Editable">
+			@Html.Partial("/Views/Nomination/Controls/Candidate.cshtml")
+		</div>
+		<div id="PnlGuests" class="Panel">
+			@Html.Partial("/Views/Nomination/Controls/CandidateGuests.cshtml")
+		</div>
+		<div id="PnlApplication" class="Panel">
+			@Html.Partial("/Views/Nomination/Controls/CandidateApplicationSummary.cshtml")
+		</div>
+	</div>
+</div>
+<div style="height: 40px;"></div>
+<script type="text/javascript">
+	var mpg;
+	var fuelPrice;
+	var candidate;
+	var application;
+
+	$(document).ready(() => {
+		bind();
+		$(document).on("blur", "input:text", e => { editCandidate(e.target) })
+		$(document).on("change", "select", e => { editCandidate(e.target) })
+		$(document).on('click', '.Tabs .Tab', e => { toggleTab(e.target); });
+		$(document).on('keyup', '.Cost', () => { compute(); });
+	})
+
+	const bind = () => {
+		var candidateSoid = window.location.pathname.split("/").pop();
+		const url = `/api/Nomination/Candidate/${candidateSoid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				candidate = result.data;
+				bindCandidate();
+				bindCandidateGuest();
+				bindApplication();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const editCandidate = (e) => {
+		var data = {};
+		data.FieldName = $(e).attr("id").replace("Candidate", "");
+		data.Data = $(e).val();
+		data.ObjectSoid = candidate.Soid;
+		const url = `/api/Nomination/Candidate/${candidate.Soid}`;
+		axiosHelper
+			.post(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					$(e).val(result.data.Display);
+					var successMark = `<div id="Outcome-${data.FieldName}" class="Outcome Success"></div>`;
+					$(e).closest('tr').find('.Outcome').html(successMark);
+					$(`#Outcome-${data.FieldName}`).fadeIn(1000).delay(1000).fadeOut(1000);
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	var compute = () => {
+		var distance = parseFloat($(".Distance").val().replace(',', ''));
+		var travel = parseFloat(fuelPrice / mpg * distance * 2);
+		var tolls = parseFloat($(".Tolls").val().replace(',', ''));
+		var hotel = parseFloat($(".Hotel").val().replace(',', ''));
+		var payment = parseFloat(travel + tolls + hotel);
+		$(".Travel").val(travel.formatDecimal(2));
+		$(".Payment").val(payment.formatDecimal(2));
+	}
+</script>
+<style>
+	#ApplicationForm div.Label { width: 150px; }
+	#ApplicationForm input { height: 21px; }
+	#ApplicationForm select { height: 21px; }
+</style>

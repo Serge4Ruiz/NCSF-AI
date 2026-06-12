@@ -1,0 +1,832 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Nomination Dashboard";
+}
+<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnShowUploadPackage" onclick="toggleUploadPackage()">
+	<i class="fas fa-eye"></i> Restore
+</div>
+<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnBackupPackage" onclick="downloadPackage()">
+	<i class="fas fa-download"></i> Backup
+</div>
+<div class="Button BtnActive" style="float: right; padding: 1px 8px;" onclick="$('#Process').show()">
+	<i class="fas fa-cog"></i> Parameters
+</div>
+<div id="Nomination">
+	<div>
+		<h2>Nomination Process for the year <span id="Year">...</span></h2>
+		<table>
+			<tr valign="top">
+				<td style="padding-right: 10px; border-right: 1px solid gray; width: 225px;">
+					@Html.Partial("/Views/Nomination/Controls/Calendar.cshtml")
+				</td>
+				<td style="padding-left: 10px;">
+					<div>
+						<div class="SubSection">Nomination</div>
+						<div class="InfoLine">
+							<div class="Label">Nomination period</div>
+							<div class="InlineValue" id="Process_NominationStartOn"></div> to <div class="InlineValue" id="Process_NominationEndOn"></div>
+						</div>
+						<div class="InfoLine">
+							<div class="InlineValue" id="Process_NominationCountTotal"></div> Nominations
+							<div class="InlineValue" id="Process_NominationCountInProcess"></div> In Process
+							<div class="InlineValue" id="Process_NominationCountSubmitted"></div> Submitted
+							<div class="InlineValue" id="Process_NominationCountCompleted"></div> Completed
+						</div>
+						<div class="InfoLine">
+							<a href="/Nomination/Nominations" class="Page"><i class="fa-solid fa-list"></i> Nominations</a>
+							<a class="Download" onclick="downloadNominees()"><i class="fa-solid fa-file-excel"></i> Nominees</a>
+							<a class="Download" onclick="downloadNominations()"><i class="fa-solid fa-file-excel"></i> Nominations</a>
+							<div id="BtnCreateApplications" class="Link" onclick="createApplications()"><i class="fas fa-gears"></i> Create Applications</div>
+						</div>
+					</div>
+					<div>
+						<div class="SubSection">Application</div>
+						<div class="InfoLine">
+							<div class="Label">Application period</div>
+							<div class="InlineValue" id="Process_ApplicationStartOn"></div> to <div class="InlineValue" id="Process_ApplicationEndOn"></div>
+						</div>
+						<div class="InfoLine">
+							<div class="InlineValue" id="Process_ApplicationCountTotal"></div> Applications
+							<div class="InlineValue" id="Process_ApplicationCountSubmitted"></div> Submitted
+							<div class="InlineValue" id="Process_ApplicationCountCompleted"></div> Completed
+						</div>
+						<div class="InfoLine">
+							<a href="/Nomination/Applications" class="Page"><i class="fa-solid fa-list"></i> Applications</a>
+							<a class="Download" onclick="downloadApplicants()"><i class="fa-solid fa-file-excel"></i> Applicants</a>
+							<a class="Download" onclick="downloadApplications()"><i class="fa-solid fa-file-excel"></i> Applications</a>
+							<div class="Link" title="This will reset the Rank, based on decreasing SAT and weighted GPA" s onclick="rankApplications()"><i class="fa-solid fa-gears"></i> Rank Applicants</div>
+							<div class="Wait" id="RankWait"></div>
+						</div>
+					</div>
+					<div>
+						<div class="SubSection">Selection</div>
+						<div class="InfoLine">
+							<div class="Label">Application Report Due Date</div>
+							<div class="InlineValue" id="Process_SelectionPkgDueOn"></div>
+							<div class="InlineValueCountdown" id="Process_SelectionPkgDueOnCountdown"></div>
+						</div>
+						<div class="InfoLine">
+							<div class="Label">Selection Meeting:</div>
+							<div class="InlineValue" id="Process_SelectionMtgOn"></div> : Trustee Meeting
+							<div class="InlineValueCountdown" id="Process_SelectionMtgOnCountdown"></div>
+						</div>
+						<div class="InfoLine">
+							<a href="/Nomination/SelectionForm" class="Page"><i class="fa-solid fa-list"></i> Selection</a>
+							<a class="Download" onclick="downloadApplicantsReport()"><i class="fa-solid fa-file-excel"></i> Selection Package</a>
+						</div>
+						<div class="InfoLine">
+							<div class="InlineValue" id="Applications_Approved"></div> Approved
+							<div class="InlineValue" id="Applications_Pending"></div> Pending
+							<div class="InlineValue" id="Applications_Rejected"></div> Rejected
+							<div class="InlineValue" id="Applications_Alternates"></div> Alternates
+							<div class="InlineValue" id="Applications_Underachievers"></div> Underachievers
+							<div class="InlineValue" id="Applications_Declined"></div> Declined
+							<div class="InlineValue" id="Applications_NotConsidered"></div> Not Considered
+						</div>
+						<div class="InfoLine">
+							<div class="Link" title="This will create members for each approved and underachiever candidate" onclick="createCandidates()"><i class="fa-solid fa-gears"></i> Create Candidates</div>
+							<div class="Wait" id="CreateCandidatesWait"></div>
+							<div class="Link" title="This will create members for each approved and underachiever candidate" onclick="resetCandidates()"><i class="fa-solid fa-gears"></i> Reset Candidates</div>
+							<div class="Wait" id="ResetCandidatesWait"></div>
+							<div class="Link" title="This will create members for each approved and underachiever candidate" onclick="resynchCandidates()"><i class="fa-solid fa-gears"></i> Adjust Candidates' Status</div>
+							<div class="Wait" id="ResynchCandidatesWait"></div>
+							<div class="Link" title="This will Fix SAT, Rank and FullName for all Candidates" onclick="fixCandidates()"><i class="fa-solid fa-gears"></i> Fix Candidates Fields</div>
+							<div class="Wait" id="FixCandidatesWait"></div>
+						</div>
+						<div class="InfoLine">
+							<a href="/Nomination/Candidates" class="Page"><i class="fa-solid fa-list"></i> Candidates</a>
+							<a class="Download" onclick="downloadSelectionReport()"><i class="fa-solid fa-file-excel"></i> Selection Report</a>
+						</div>
+					</div>
+					<div>
+						<div class="SubSection">Interview</div>
+						<div class="InfoLine">
+							<div class="InlineValue" id="Process_CandidatesCountTotal"></div><div class="Label">Candidates</div>
+							<a href="/Nomination/CandidateDistance" class="Page"><i class="fa-solid fa-list"></i> Candidate Distance</a>
+							<div class="Label">&#64;</div>
+							<div class="InlineValue" id="Process_Interview_MPG"></div>
+							<div class="Label">Miles per Gallon, $</div>
+							<div class="InlineValue" id="Process_Interview_FuelPrice"></div>
+							<div class="Label">per Gallon</div>
+						</div>
+						<div class="InfoLine">
+							<div class="Label">Total Tolls:</div>
+							<div class="InlineValue" id="Process_Tolls"></div>
+							<div class="Label">Total Mileage:</div>
+							<div class="InlineValue" id="Process_TravelCost"></div>
+							<div class="Label">Total Hotels:</div>
+							<div class="InlineValue" id="Process_Hotel"></div>
+							<div class="Label">Total expenses:</div>
+							<div class="InlineValue" id="Process_Payment"></div>
+						</div>
+						<div class="InfoLine">
+							<div class="Label">Interviews divided into</div>
+							<div class="InlineValue" id="Process_Interview_TeamCount"></div>
+							<div class="Label">teams with</div>
+							<div class="InlineValue" id="Process_Interview_InterviewTeams"></div>
+							<div class="Label">Interviewers</div>
+							<a href="/Nomination/InterviewTeams" class="Page"><i class="fa-solid fa-list"></i> Manage Teams</a>
+						</div>
+						<div class="InfoLine">
+							<div class="Link" style="border: 1px solid Red; background: salmon; color: White;" onclick="createSchedule()" title="This will clear out the schedule and rebuild it, based on distance and SAT"><i class="fa-solid fa-gears"></i> Build Schedule</div>
+							<div class="Link" onclick="resynch()"><i class="fa-solid fa-gears"></i> Resync</div>
+							<a href="/Nomination/InterviewSchedule" class="Page"><i class="fa-solid fa-list"></i> Schedule</a>
+							<a href="/Nomination/InterviewersList" class="Page"><i class="fa-solid fa-list"></i> Interviewers</a>
+						</div>
+						<div class="InfoLine">
+							<div class="Label">Interview Report Due Date:</div> <div class="InlineValue" id="Process_InterviewPkgDueOn"></div>
+							<div class="InlineValueCountdown" id="Process_InterviewPkgDueOnCountdown"></div>
+						</div>
+						<div class="InfoLine">
+							<div class="Label">Invitations Due Date:</div> <div class="InlineValue" id="Process_InvitationsDueOn"></div>
+							<div class="InlineValueCountdown" id="Process_InvitationsDueOnCountdown"></div>
+						</div>
+						<div class="InfoLine">
+							<div class="Label">Candidate Interviews:</div>
+							<div class="InlineValue" id="Process_InterviewOn"></div>
+							<span>at Oakland Scottish Rite</span>
+							<div class="InlineValueCountdown" id="Process_InterviewOnCountdown"></div>
+						</div>
+						<div class="InfoLine">
+							<div class="Label" style="vertical-align: top;">Meal order:</div>
+							<div class="InlineValue" id="Process_MealOrder"></div>
+						</div>
+					</div>
+					<div>
+						<div class="SubSection">Decision</div>
+						<div class="InfoLine">
+							<div class="Label">Decision Meeting:</div>
+							<div class="InlineValue" id="Process_DecisionMtgOn"></div>
+							<span>at Scott's : Trustee Meeting</span>
+							<div class="InlineValueCountdown" id="Process_DecisionMtgOnCountdown"></div>
+						</div>
+						<div class="InfoLine">
+							<a href="/Nomination/DecisionForm" class="Page"><i class="fa-solid fa-list"></i> Decision</a>
+							<a class="Download" onclick="downloadDecisionReport()"><i class="fa-solid fa-file-excel"></i> Decision Report</a>
+						</div>
+						<div class="InfoLine">
+							<div class="Label">Notifications Due Date</div>
+							<div class="InlineValue" id="Process_NotificationDueOn"></div>
+							<div class="InlineValueCountdown" id="Process_NotificationDueOnCountdown"></div>
+						</div>
+						<div class="InfoLine">
+							<div class="InlineValue" id="Candidates_Approved"></div> Approved
+							<div class="InlineValue" id="Candidates_Pending"></div> Pending
+							<div class="InlineValue" id="Candidates_Rejected"></div> Rejected
+							<div class="InlineValue" id="Candidates_Alternates"></div> Alternates
+							<div class="InlineValue" id="Candidates_Underachievers"></div> Underachievers
+							<div class="InlineValue" id="Candidates_Declined"></div> Declined
+							<div class="InlineValue" id="Candidates_NotConsidered"></div> Not Considered
+						</div>
+						<div class="InfoLine">
+							<a href="/Nomination/Members" class="Page"><i class="fa-solid fa-list"></i> Members</a>
+							<a class="Download" onclick="downloadNotifications()"><i class="fa-solid fa-file-excel"></i> Notifications</a>
+							<div class="Link" title="This will create members for each approved and underachiever candidate" onclick="createMembers()"><i class="fa-solid fa-gears"></i> Create Members</div>
+							<div class="Wait" id=""></div>
+						</div>
+					</div>
+				</td>
+			</tr>
+		</table>
+	</div>
+	<div>
+	</div>
+</div>
+<div id="PackageUpload" style="display: none;">
+	<ul>
+		<li>Package</li>
+		<li>
+			<input type="file" id="PackageFile" style="width: 400px;" />
+		</li>
+		<li>
+			<div class="Button BtnActive" id="BtnUploadPackage" onclick="uploadPackage()">Submit</div>
+		</li>
+		<li id="PackageFileStatus"></li>
+	</ul>
+</div>
+<div style="height: 40px;"></div>
+<div id="Process" class="Updatable" action="/api/Nomination/NominationProcesses/UpdateParameter" updateAction="refresh">
+	<div style="position: fixed; background: white; min-width: 40%; top: 40px; right: 30%; padding: 20px; border: 2px black solid; border-radius: 14px;">
+		<div class="" style="float: right; margin: -5px 0; color: red; font-size: 14pt; cursor: pointer;" onclick="$('#Process').hide();">
+			<i class="fas fa-circle-xmark"></i>
+		</div>
+		<h2>Nomination Process Dates</h2>
+		<div class="Form">
+			<table class="Form Editable">
+				<colgroup>
+					<col style="width: 160px;" />
+					<col style="width: 28px;" />
+				</colgroup>
+				<tr>
+					<td class="Label">Nomination Start On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="NominationStartDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Nomination End On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="NominationEndDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Application Start On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="ApplicationStartDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Application End On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="ApplicationEndDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Selection Package Due On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="SelectionPkgDueDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Selection Meeting On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="SelectionMtgDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Interview Package Due On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="InterviewPkgDueDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Invitations Due On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="InvitationsDueDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Interview On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="InterviewDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Decision Meeting On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="DecisionMtgDate" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Notification Due On</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="date" id="NotificationDueDate" />
+					</td>
+				</tr>
+			</table>
+		</div>
+		<h2>Interview Parameters</h2>
+		<div class="Form">
+			<table class="Form Editable">
+				<colgroup>
+					<col style="width: 160px;" />
+					<col style="width: 28px;" />
+					<col style="width: 100px;" />
+				</colgroup>
+				<tr>
+					<td class="Label">Miles per Gallon</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" class="Num" id="MPG" style="margin-bottom: 2px;" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Fuel price</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="number" class="Num" id="FuelPrice" style="margin-bottom: 2px;" />
+					</td>
+					<td class="Result" id="PricePerMile"></td>
+				</tr>
+				<tr>
+					<td class="Label">Number of Teams</td>
+					<td class="Outcome"></td>
+					<td class="number">
+						<input type="number" class="Num" id="TeamCount" style="margin-bottom: 2px;" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label">Meal Choices</td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<input type="text" id="MealChoices" style="width: 200px; margin-bottom: 2px;" />
+					</td>
+					<td class="Result" style="white-space: nowrap;"> separate with ;</td>
+				</tr>
+				<tr>
+					<td class="Label">Notes</td>
+					<td class="Outcome"></td>
+					<td class="Input" colspan="2">
+						<textarea id="Notes" style="width:400px; height: 60px;"></textarea>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	var year = moment(new Date()).add(2, 'M').format("YYYY")
+	var wait = '<i class="fas fa-spinner fa-spin"></i> processing...';
+	var process;
+	var processSoid;
+
+	$(document).ready(() => {
+		$('#Process').attr('Soid', processSoid);
+		$('#Interview').attr('Soid', processSoid);
+		$('#NavNomination').addClass('Selected');
+		$(document).on('click', '#Process', e => {
+			if (e.target !== this)
+				return;
+			$('#Process').hide();
+			refreshProcessData();
+		})
+		$(document).on('blur', '#Process input', () => {
+			setTimeout(refreshProcessData, 1000);
+		})
+		refreshProcessData();
+	})
+
+	const refreshProcessData = () => {
+		buildCalendar();
+		bind();
+	}
+
+	const bind = () => {
+		$("#Year").text(year);
+		const url = "/api/Nomination/NominationProcesses/CurrentProcess";
+		axiosHelper
+			.get(url)
+			.then(result => {
+				process = result.data;
+				processSoid = process.Soid;
+				$('.Updatable').attr('soid', processSoid);
+				$("#Process_NominationStartOn").text(displayDate(process.NominationStartDate));
+				$("#Process_NominationEndOn").text(displayDate(process.NominationEndDate));
+				$("#Process_NominationCountTotal").text(process.NominationCountTotal);
+				$("#Process_NominationCountInProcess").text(process.NominationCountInProcess);
+				$("#Process_NominationCountSubmitted").text(process.NominationCountSubmitted);
+				$("#Process_NominationCountCompleted").text(process.NominationCountCompleted);
+				$("#Process_ApplicationStartOn").text(displayDate(process.ApplicationStartDate));
+				$("#Process_ApplicationEndOn").text(displayDate(process.ApplicationEndDate));
+				$("#Process_ApplicationCountTotal").text(process.ApplicationCountTotal);
+				$("#Process_ApplicationCountSubmitted").text(process.ApplicationCountSubmitted);
+				$("#Process_ApplicationCountCompleted").text(process.ApplicationCountCompleted);
+				$("#Process_SelectionPkgDueOn").text(displayDate(process.SelectionPkgDueDate));
+				$("#Process_SelectionPkgDueOnCountdown").text(process.SelectionPkgDueOnCountdown);
+				$("#Process_SelectionMtgOn").text(displayDate(process.SelectionMtgDate));
+				$("#Process_SelectionMtgOnCountdown").text(process.SelectionMtgOnCountdown);
+				$("#Applications_Approved").text(process.ApplicationCountApproved);
+				$("#Applications_Pending").text(process.ApplicationCountPending);
+				$("#Applications_Rejected").text(process.ApplicationCountRejected);
+				$("#Applications_Alternates").text(process.ApplicationCountAlternates);
+				$("#Applications_Underachievers").text(process.ApplicationCountUnderachievers);
+				$("#Applications_Declined").text(process.ApplicationCountDeclined);
+				$("#Applications_NotConsidered").text(process.ApplicationCountNotConsidered);
+				$("#Process_CandidatesCountTotal").text(process.CandidatesCountTotal);
+				$("#Process_Interview_MPG").text(process.Interview.MPG);
+				$("#Process_Interview_FuelPrice").text(process.Interview.FuelPrice);
+				$("#Process_Tolls").text(process.Tolls);
+				$("#Process_TravelCost").text(process.TravelCost);
+				$("#Process_Hotel").text(process.Hotel);
+				$("#Process_Payment").text(process.Payment);
+				$("#Process_Interview_TeamCount").text(process.Interview.TeamCount);
+				$("#Process_Interview_InterviewTeams").text(process.InterviewersCount);
+				$("#Process_InterviewPkgDueOn").text(displayDate(process.InterviewPkgDueDate));
+				$("#Process_InterviewPkgDueOnCountdown").text(process.InterviewPkgDueOnCountdown);
+				$("#Process_InvitationsDueOn").text(displayDate(process.InvitationsDueDate));
+				$("#Process_InvitationsDueOnCountdown").text(process.InvitationsDueOnCountdown);
+				$("#Process_InterviewOn").text(displayDate(process.InterviewDate));
+				$("#Process_InterviewOnCountdown").text(process.InterviewOnCountdown);
+				$("#Process_CandidateCountApproved").text(process.CandidateCountApproved);
+				var meals = '<ul style="padding: 0px; margin: 0; list-style: none; display: inline-flex;">';
+				$.each(process.Meals, (meal, count) => {
+					meals += `<li style="margin: 0 4px;">${count} ${meal}</li>`;
+				})
+				meals += '</ul>';
+				$("#Process_MealOrder").html(meals);
+				$("#Process_DecisionMtgOn").text(displayDate(process.DecisionMtgDate));
+				$("#Process_DecisionMtgOnCountdown").text(process.DecisionMtgOnCountdown);
+				$("#Process_NotificationDueOn").text(displayDate(process.NotificationDueDate));
+				$("#Process_NotificationDueOnCountdown").text(process.NotificationDueOnCountdown);
+				$("#Candidates_Approved").text(process.CandidatesCountApproved);
+				$("#Candidates_Pending").text(process.CandidatesCountPending);
+				$("#Candidates_Rejected").text(process.CandidatesCountRejected);
+				$("#Candidates_Alternates").text(process.CandidatesCountAlternates);
+				$("#Candidates_Underachievers").text(process.CandidatesCountUnderachievers);
+				$("#Candidates_Declined").text(process.CandidatesCountDeclined);
+				$("#Candidates_NotConsidered").text(process.CandidatesCountNotConsidered);
+				// Parameters form
+				$("#Process #NominationStartDate").val(process.NominationStartDate);
+				$("#Process #NominationEndDate").val(process.NominationEndDate);
+				$("#Process #ApplicationStartDate").val(process.ApplicationStartDate);
+				$("#Process #ApplicationEndDate").val(process.ApplicationEndDate);
+				$("#Process #SelectionPkgDueDate").val(process.SelectionPkgDueDate);
+				$("#Process #SelectionMtgDate").val(process.SelectionMtgDate);
+				$("#Process #InterviewPkgDueDate").val(process.InterviewPkgDueDate);
+				$("#Process #InvitationsDueDate").val(process.InvitationsDueDate);
+				$("#Process #InterviewDate").val(process.InterviewDate);
+				$("#Process #DecisionMtgDate").val(process.DecisionMtgDate);
+				$("#Process #NotificationDueDate").val(process.NotificationDueDate);
+				$("#MPG").val(process.Interview.MPG);
+				$("#FuelPrice").val(process.Interview.FuelPrice);
+				$("#TeamCount").val(process.Interview.TeamCount);
+				$("#MealChoices").val(process.Interview.MealChoices);
+				$("#Notes").val(process.Interview.Notes);
+				$("#PricePerMile").text(`$/mile`);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+		$(".Date").datepicker({
+			onSelect: (dateText, inst) => {
+				updateProcess(inst, dateText);
+			}
+		});
+	}
+
+	const downloadNominees = () => {
+		var config = { responseType: 'blob' };
+		const url = "/api/Nomination/NominationProcesses/DownloadNominees";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const downloadNominations = () => {
+		var config = { responseType: 'blob' };
+		const url = "/api/Nomination/NominationProcesses/DownloadNominations";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const createApplications = () => {
+		$('#BtnCreateApplications').children('.fas').removeClass('fa-gears').addClass('fa-cog').addClass('fa-spin');
+		const url = `/api/Nomination/Applications/CreateApplications`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				bind();
+			})
+			.catch(error => {
+				console.log(error);
+			})
+			.finally(() => {
+				$('#BtnCreateApplications').children('.fas').removeClass('fa-cog').removeClass('fa-spin').addClass('fa-gears');
+			})
+	}
+
+	const downloadApplicants = () => {
+		var config = { responseType: 'blob' };
+		const url = "/api/Nomination/Applications/DownloadApplicants";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const downloadApplications = () => {
+		var config = { responseType: 'blob' };
+		const url = "/api/Nomination/Applications/DownloadApplications";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const rankApplications = () => {
+		$("#RankWait").html(wait);
+		const url = `/api/Nomination/Application/${year}/RankApplicants`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				$("#RankWait").html("");
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	// Selection Package
+	const downloadApplicantsReport = () => {
+		var config = { responseType: 'blob' };
+		const url = "/api/Nomination/Applications/DownloadApplicantsReport";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const createCandidates = () => {
+		$("#CreateCandidatesWait").html(wait);
+		const url = `/api/Nomination/Candidates/CreateCandidates`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				$("#CreateCandidatesWait").html('');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const resetCandidates = () => {
+		$("#ResetCandidatesWait").html(wait);
+		const url = `/api/Nomination/Candidates/ResetCandidates`;
+		axiosHelper
+			.patch(url)
+			.then(result => {
+				$("#ResetCandidatesWait").html('');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const resynchCandidates = () => {
+		$("#ResynchCandidatesWait").html(wait);
+		const url = `/api/Nomination/NominationProcess/${year}/Resynch`;
+		axiosHelper
+			.patch(url)
+			.then(result => {
+				$("#ResynchCandidatesWait").html('');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	// removed
+	const refreshStatuses = () => {
+		$("#CreateWait").html(wait);
+		const url = `/api/Nomination/Candidates/RefreshStatuses`;
+		axiosHelper
+			.patch(url)
+			.then(result => {
+				$("#CreateWait").html('');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const fixCandidates = () => {
+		$("#FixCandidatesWait").html(wait);
+		const url = `/api/Nomination/Candidates/FixMissingFields`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				$("#FixCandidatesWait").html('');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const downloadSelectionReport = () => {
+		var config = { responseType: 'blob' };
+		const url = "/api/Nomination/Applications/DownloadApplications";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const createSchedule = () => {
+		if (confirm('This will reset the schedule? Do you want to proceed?')) {
+			$("#CreateWait").html(wait);
+			const url = `/api/Nomination/NominationProcess/${year}/CreateSchedule`;
+			axiosHelper
+				.post(url)
+				.then(result => {
+					$("#CreateWait").html('');
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+	}
+
+	const resynch = () => {
+		$("#CreateWait").html(wait);
+		const url = `/api/Nomination/NominationProcess/${year}/Resynch`;
+		axiosHelper
+			.patch(url)
+			.then(result => {
+				$("#CreateWait").html('');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const downloadDecisionReport = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Nomination/Candidates/DownloadCandidatesDecisions`;
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const downloadNotifications = () => {
+		var config = { responseType: 'blob' };
+		const url = "/api/Nomination/Candidates/DownloadCandidatesDecisions";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const createMembers = () => {
+		$("#CreateMembersWait").html(wait);
+		const url = `/api/Nomination/Candidates/CreateMembers`;
+		axiosHelper
+			.post(url)
+			.then(result => {
+				$("#CreateMembersWait").html('');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<script type="text/javascript">
+	const refresh = () => {
+		buildCalendar();
+		bind();
+	}
+
+	const downloadPackage = () => {
+		$('#BtnBackupPackage').addClass('BtnDelete');
+		var config = { responseType: 'blob' };
+		const url = "/api/Nomination/CurrentYear/DownloadPackage";
+		axiosHelper
+			.get(url, config)
+			.then(result => {
+				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const url = window.URL.createObjectURL(new Blob([result.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', fileName);
+				document.body.appendChild(link);
+				link.click();
+				$('#BtnBackupPackage').removeClass('BtnDelete');
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const toggleUploadPackage = () => {
+		$('#PackageFileStatus').text('');
+		const icon = $('#BtnShowUploadPackage').find('.fas');
+		if (icon.hasClass('fa-eye')) {
+			icon.removeClass('fa-eye').addClass('fa-eye-slash');
+			$('#PackageUpload').show();
+		} else {
+			icon.removeClass('fa-eye-slash').addClass('fa-eye');
+			$('#PackageUpload').hide();
+		}
+	}
+
+	const uploadPackage = () => {
+		const fileInput = $('#PackageFile')[0].files[0];
+		if (fileInput === null) {
+			alert("You have to select a file");
+			return;
+		}
+		const formData = new FormData();
+		formData.append('file', fileInput);
+		$('#PackageFileStatus').text('Loading...');
+		axiosHelper
+			.post(`/api/Nomination/Package/Upload`, formData)
+			.then(result => {
+				$('#PackageFileStatus').text(JSON.stringify(result.data));
+				buildCalendar();
+				bind();
+				toggleUploadPackage();
+			})
+			.catch(error => {
+				$('#PackageFileStatus').text('See console for details:', error);
+				console.error('Error uploading file:', error);
+			});
+	}
+</script>
+<style>
+	a { cursor: pointer; }
+	#Process { display: none; position: fixed; z-index: 1; padding-top: 100px; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgb(0,0,0); background-color: rgba(0,0,0,0.4); }
+	textarea { font-family: Verdana; font-size: 9pt; }
+	div.SubSection { background-color: #e0e0e0; border-color: #c0c0c0; border-top-style: solid; border-top-width: 1px; border-bottom-style: double; border-bottom-width: 3px; margin-top: 5px; margin-bottom: 3px; }
+	div.InfoLine div.Link { color: #428bca; display: inline-block; cursor: pointer; border: 1px solid #c0c0c0; border-radius: 3px; padding: 0 3px; margin-left: 0px; background-color: beige; line-height: 16px; }
+	div.InfoLine div.Link:hover { text-decoration: none; }
+	div.InfoLine a { display: inline-block; cursor: pointer; padding: 1px 3px; margin-left: 0px; line-height: 14px; text-decoration: none; }
+	div.InfoLine a.Download { color: #fff; border: 1px solid #008000; border-radius: 3px; background-color: #008000; }
+	div.InfoLine a.Page { color: #0d6efd; border: 1px solid #0d6efd; border-radius: 3px; background-color: rgba(0, 0, 241, 0.2); }
+	#PackageUpload { margin: 10px 0 0 0; padding: 0; }
+	#PackageUpload ul { border: 1px dashed #c0c0c0; padding: 5px; display: inline-block; background-color: #dcdcdc; border-radius: 5px; list-style: none; }
+	#PackageUpload li { display: inline-block; }
+</style>

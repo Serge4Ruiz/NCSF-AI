@@ -1,0 +1,331 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Application";
+}
+<div class="Button BtnActive" style="float: right; padding: 0 4px;" title="Access to the Applicant site as a Manager" onclick="accessApplication()">access application</div>
+<h2>Application</h2>
+<div class="Title"><span id="ApplicationNameFull">...</span> <a id="SchoolLink" href="/Nomination/School" style="font-size: 12pt;">...</a></div>
+<table class="Tabs">
+	<tr>
+		<td class="TabSpacing"></td>
+		<td class="Tab Selected" id="TabSummary">Summary</td>
+		<td class="TabSpacing"></td>
+		<td class="Tab" id="TabApplication">Application</td>
+		<td class="TabSpacing"></td>
+		<td class="Tab" id="TabSelf">Self</td>
+		<td class="TabSpacing"></td>
+		<td class="Tab" id="TabParents">Parents</td>
+		<td class="TabSpacing"></td>
+		<td class="Tab" id="TabDependents">Dependents</td>
+		<td class="TabSpacing"></td>
+		<td class="Tab" id="TabDocuments">Documents</td>
+		<td class="TabTrail"></td>
+	</tr>
+</table>
+<div class="Panels Editable">
+	<div class="Panel Selected" id="PnlSummary">
+		@Html.Partial("/Views/Nomination/Controls/ApplicationSummary.cshtml")
+	</div>
+	<div class="Panel" id="PnlApplication">
+		@Html.Partial("/Views/Nomination/Controls/Application.cshtml")
+	</div>
+	<div class="Panel" id="PnlSelf">
+		@Html.Partial("/Views/Nomination/Controls/ApplicationSelf.cshtml")
+	</div>
+	<div class="Panel" id="PnlParents">
+		@Html.Partial("/Views/Nomination/Controls/ApplicationParents.cshtml")
+	</div>
+	<div class="Panel" id="PnlDependents">
+		@Html.Partial("/Views/Nomination/Controls/ApplicationDependents.cshtml")
+	</div>
+	<div class="Panel" id="PnlDocuments">
+		@Html.Partial("/Views/Nomination/Controls/ApplicationDocuments.cshtml")
+	</div>
+</div>
+<div style="height: 40px;"></div>
+<div id="TotalLengthPanel" class="Shadow">
+	<div>You have used <span style="font-weight: bold;" id="ThisLength">0</span> characters in this box</div>
+	<div>The total characters used is <span style="font-weight: bold;" id="TotalLength">0</span>/600</div>
+</div>
+<div id="InstructionsPanel" class="Shadow">
+	<div style="color: #5F0F0B; font-weight: bold;">Instructions</div>
+	<div id="InstructionsText" style="color: #5F0F0B;"></div>
+</div>
+<script type="text/javascript">
+	var application;
+
+	$(document).ready(() => {
+		try {
+			bind();
+		} catch { }
+	});
+
+	const bind = () => {
+		var applicationSoid = getPathSoid();
+		const url = `/api/Nomination/Application/${applicationSoid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				application = result.data;
+				$(document).attr('title', `⚡Application - ${application.NameFull}`);
+				$("#ApplicationNameFull").text(application.NameFull);
+				if (application.SchoolName) {
+					if (application.SchoolName.substr(0, 2) == ":.") {
+						$("#ApplicationNameFull").append(`<span style="font-size: 10pt; margin-left: 10px;">${application.SchoolName}</span>`);
+						$("#SchoolLink").remove();
+					} else {
+						$("#SchoolLink").text(application.SchoolName);
+						$("#SchoolLink").attr('href', `/Nomination/School/${application.SchoolSoid}`);
+					}
+				}
+				bindApplicationSummary();
+				bindApplication();
+				bindApplicationSelf();
+				bindApplicationParents();
+				bindApplicationDependents();
+				bindApplicationDocuments();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const accessApplication = (e) => {
+		const username = application.UserName;
+		const password = application.Password;
+		const host = location.host;
+		let target = '';
+		switch (host) {
+			case 'localhost:27025':
+				target = 'localhost:27015';
+				break;
+			case 'staff-staging.ncsfscholarships.org':
+				target = 'nomination-staging.ncsfscholarships.org';
+				break;
+			case 'staff.ncsfscholarships.org':
+				target = 'nomination.ncsfscholarships.org';
+				break;
+		}
+		const token = `${username}|${password}`;
+		const url = `${location.protocol}//${target}?k=${btoa(token)}`;
+		window.open(url, '_blank');
+	}
+
+	const updateApplicationField = (e) => {
+		debugger
+		var data = {};
+		data.FieldName = $(e).attr("id").replace("Application", "");
+		data.Data = $(e).val();
+		data.ObjectSoid = application.Soid;
+		const url = `/api/Nomination/Application/${application.Soid}`;
+		axiosHelper
+			.post(url, data)
+			.then(() => {
+				debugger
+				displayOutcome(e);
+				refresh();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	function getPathSoid() {
+		const url = window.location.href;
+		const urlObj = new URL(url);
+		const searchParams = new URLSearchParams(urlObj.search);
+		const soid = searchParams.get('soid');
+		if (soid)
+			return soid;
+		var params = window.location.pathname.split('/');
+		return params[params.length - 1];
+	}
+
+	const refresh = () => {
+		var applicationSoid = getPathSoid();
+		const url = `/api/Nomination/Application/${applicationSoid}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				application = result.data;
+				$("#ApplicationNameFull").text(application.NameFull);
+				bindApplicationSummary();
+				bindApplication();
+				bindApplicationSelf();
+				bindApplicationParents();
+				bindApplicationDocuments();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const setNow = (e) => {
+		var data = {};
+		data.FieldName = $(e).closest('div.Field').attr('id');
+		data.Data = new Date();
+		data.ObjectSoid = nomination.Soid;
+		const url = `/api/Nomination/NominationProcesses/${year}/UpdateNomination`;
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					console.log("ok");
+					showOutcomeByButton(e, true);
+					bind();
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const clearField = (e) => {
+		var data = {};
+		data.FieldName = $(e).closest('div.Field').attr('id');
+		data.Data = null;
+		data.ObjectSoid = nomination.Soid;
+		const url = `/api/Nomination/NominationProcesses/${year}/UpdateNomination`;
+		axiosHelper
+			.patch(url, data)
+			.then(result => {
+				if (result.data.Changed) {
+					console.log("ok");
+					showOutcomeByButton(e, true);
+					bind();
+				}
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const clearApplicationForm = () => {
+		$('input[type="text"]').val('');
+		$('input[type="number"]').val('0');
+		$('input[type="date"]').val('');
+		$('input[type="radio"]').prop('checked', false);
+		$('select').val('');
+		$('textarea').val('');
+		$('#Dependents tbody').empty();
+		$('#Dependents tfoot .Hourglass').hide();
+		$('#Dependents tfoot .NoData').show();
+	}
+
+	const revertNomination = () => {
+
+	}
+
+	const copyToApplication = () => {
+
+	}
+
+	const accessNomination = () => {
+
+	}
+
+	const _bindParentSelf = (sectionName) => {
+		const url = `/api/Nomination/ApplicationFields/GetApplicationFieldList?sectionName=${sectionName}`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				var fields = result.data;
+				if (fields.length == 0)
+					return;
+				var categories1 = fields.filter(f => f.Section === sectionName).map(f => f.Category1).filter((value, index, self) => self.indexOf(value) === index);
+				var div = "";
+				$.each(categories1, (index, category1) => {
+					div += `<h4>${category1}</h4>`
+					var categories2 = fields.filter(f => f.Section === sectionName && f.Category1 === category1).map(f => f.Category2).filter((value, index, self) => self.indexOf(value) === index);
+					$.each(categories2, (index, category2) => {
+						var localFields = fields.filter(f => f.Section === sectionName && f.Category1 === category1 && f.Category2 === category2).sort((a, b) => a.Order - b.Order);
+						div += `<h5>${category2}</h5>`;
+						$.each(localFields, (index, field) => {
+							var id = sectionName + field.Name;
+							var value = "";
+							switch (sectionName) {
+								case "ApplicationSelf": value = application.ApplicationSelf[field.Name]; break;
+								case "ApplicationParent": value = application.ApplicationParents[field.Name]; break;
+								case "ApplicationDependents":
+									var dependent = application.ApplicationDependents.find(d => d.Soid == dependentSoid);
+									value = dependent[field.Name]; break;
+							}
+							if (field.DataType == "DateTime" && value != "") {
+								value = moment(value).format("MM/DD/YYYY");
+							}
+							var widthStyle = "";
+							if (field.Width > 0) { widthStyle = "style='width: " + field.Width + "px;'"; }
+							div += `<div class="Field">`;
+							div += `<div class="Label">${field.Label}</div>`;
+							if (field.StudentInfo != null && field.StudentInfo.trim().length > 0) {
+								div += `<div class="Info" title="${field.StudentInfo}"></div>`;
+							} else {
+								div += `<div class="NoInfo" title="${field.StudentInfo}"></div>`;
+							}
+							div += `<div class="Input">`;
+							switch (field.InputType) {
+								case "textbox":
+									if (field.Size > 0) {
+										div += `<input type="text" id="${id}" class="${field.Validation}" value="${displayValue(value)}" ${widthStyle}) maxlength="${field.Size}"/>`;
+									} else {
+										div += `<input type="text" id="${id}" class="${field.Validation}" value="${displayValue(value)}" ${widthStyle} />`;
+									}
+									break;
+								case "textarea":
+									if (field.Size > 0)
+										div += `<textarea id="${id}" class="${field.Validation}" ${widthStyle}  maxlength="${field.Size}">${displayValue(value)}</textarea>`;
+									else {
+										div += `<textarea id="${id}" class="${field.Validation}" ${widthStyle}>${displayValue(value)}</textarea>`;
+									}
+									break;
+								case "dropdown":
+									div += `<select id="${id}">`;
+									div += `	<option>-- select --</option>`;
+									$.each(field.Parameters.split(','), (index, option) => {
+										div += `<option value="${option}" ${(value == option ? "selected" : "")}>${option}</option>`;
+									})
+									div += `</select>`;
+									break;
+								case "checkbox":
+									div += `<input type="checkbox" id="${id}" ${(value == "true" ? "checked" : "")} />`;
+									break;
+								case "radiobutton":
+									div += `<div id="${id}">`;
+									if (field.DataType == "Bool") {
+										var options = field.Parameters.split(',');
+										div += `<input type="radio" name="${id}" id="${id - 1}" ${(value ? "checked" : "")} value="true" /> ${options[0]}`;
+										div += `<input type="radio" name="${id}" id="${id - 0}" ${(value ? "" : "checked")} value = "false" /> ${options[1]}`;
+									} else {
+										$.each(field.Parameters.split(','), (index, option) => {
+											div += `<input type="radio" name="${id}" id="${id}-${option}" ${(value == option ? "checked" : "")} value="${option}" /> ${option}`;
+										})
+									}
+									div += `</div>`;
+									break;
+							}
+							div += `</div>`;
+							if (field.Instructions != null && field.Instructions.trim().length > 0) {
+								div += `<div class="Instructions" title="${field.Instructions}"></div>`;
+							}
+							div += `</div>`;
+						})
+
+					})
+				})
+				$(`#${sectionName}`).html(div);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<style>
+	.Field div { display: inline-block; height: 18px; }
+	.Field div.Label { width: 175px; text-align: right; }
+	.Field input { height: 20px; }
+	.Field select { height: 20px; }
+	table.Form div.Outcome { margin: 7px 0 0 5px; }
+	.Tabs { display: block; width: 100%; border-style: none; }
+	.Tabs .TabSpacing { width: 10px; border-bottom: 1px solid #c0c0c0; padding: 0 2px; }
+	.Tabs .TabTrail { width: 90%; border-bottom: 1px solid #c0c0c0; }
+</style>

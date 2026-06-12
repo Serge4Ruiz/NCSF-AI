@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+	<title>Member</title>
+	<link rel="icon" type="image/png" href="/Content/Icons/favicon.ico">
+	<link rel="stylesheet" type="text/css" href="/Content/Bootstrap/css/bootstrap.css" />
+	<link rel="stylesheet" type="text/css" href="/Scripts/jQuery-UI/jquery-ui.css" />
+	<link rel="stylesheet" type="text/css" href="/Content/Site.css" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css"
+		integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A=="
+		crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<script type="text/javascript" src="~/Scripts/jQuery/jquery-3.6.0.js"></script>
+	<script type="text/javascript" src="~/Scripts/jQuery-UI/jquery-ui.js"></script>
+	<script type="text/javascript" src="~/Scripts/jQuery/jquery.maskedinput.min.js"></script>
+	<script type="text/javascript" src="~/Scripts/jQuery/jquery.tablesorter.min.js"></script>
+	<script type="text/javascript" src="~/Scripts/bootstrap.min.js"></script>
+	<script type="text/javascript" src="~/Scripts/axios.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<script type="text/javascript">
+		const icnCheckTrue = '<i class="fas fa-square-check" style="font-size: 10pt; color: green;"></i>';
+		const icnCheckFalse = '<i class="fas fa-square-xmark" style="font-size: 10pt; color: red;"></i>';
+
+		function loadApiEndPoint() {
+			var hostname = location.hostname;
+			var subdomain = hostname.split('.')[0];
+			var port = location.port;
+			var apiEndPoint = "";
+			if (port == '') {
+				apiEndPoint = 'https://api.ncsfscholarships.org';
+				if (location.hostname.indexOf('staging') >= 0)
+					apiEndPoint = 'https://staging-api.ncsfscholarships.org';
+			} else {
+				var apiPort = location.port.substr(0, location.port.length - 2);
+				switch (location.protocol) {
+					case 'http:': apiPort += '00'; break;
+					case 'https:': apiPort += '01'; break;
+				}
+				apiEndPoint = location.protocol + '//' + hostname + ':' + apiPort;
+			}
+			return apiEndPoint;
+		}
+
+		const axiosHelper = axios.create({
+			baseURL: loadApiEndPoint(),
+			headers: {
+				"Caller": location.host,
+				"Token": localStorage.Token ? localStorage.Token : ""
+			}
+		});
+	</script>
+	<script type="text/javascript">
+		const hourglass = '<i class="fa-solid fa-spinner fa-spin"></i> loading...';
+
+		$(document).ready(function () {
+			$('#ScreenUserName').text(sessionStorage.ScreenName);
+			$(document).on('click', '.PopupForm .fa-xmark', e => closePopup(e.target));
+			$(document).on('blur', '.Updatable input[type="text"]', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable input[type="date"]', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable input[type="number"]', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable input[type="password"]', e => { updateField(e.target) });
+			$(document).on('change', '.Updatable input[type="checkbox"]', e => { updateField(e.target) });
+			$(document).on('change', '.Updatable input[type="radio"]', e => { updateField(e.target) });
+			$(document).on('change', '.Updatable select', e => { updateField(e.target) });
+			$(document).on('blur', '.Updatable textarea', e => { updateField(e.target) });
+			$('.PhoneNumber').mask('(999) 999-9999');
+			$('.ZipCode').mask('99999');
+			if (location.host.indexOf('staging') >= 0)
+				$('header').css({ 'border-left': '10px solid orange' });
+		})
+
+		function getPathSoid() {
+			const url = window.location.href;
+			const urlObj = new URL(url);
+			const searchParams = new URLSearchParams(urlObj.search);
+			const soid = searchParams.get('soid');
+			if (soid)
+				return soid;
+			var params = window.location.pathname.split('/');
+			return params[params.length - 1];
+		}
+
+		function displayValue(val) {
+			const format = "YYYY-MM-DDTHH:mm:ss.SSS[Z]";
+			if (typeof val == undefined || val == null || val == "")
+				return ""
+			if (moment(val, format, true).isValid())
+				return moment(val).format("MM/DD/YYYY");
+			if (val === true)
+				return "YES";
+			if (val === false)
+				return "no";
+			else
+				return val;
+		}
+
+		const displayDateString = (date) => {
+			if (date && date.length == 10)
+				return date.replace(/(\d{4})-(\d{2})-(\d{2})/gm, '$2/$3/$1');
+			return '';
+		}
+
+		Number.prototype.formatDecimal = function (n = 2, x = 3) {
+			var re = '\\d(?=(\\d{' + (x || 3) + '})+' + (n > 0 ? '\\.' : '$') + ')';
+			return (this).toFixed(Math.max(0, ~~n)).replace(new RegExp(re, 'g'), '$&,');
+		};
+
+		function isNullOrEmpty(str) {
+			return str == null || str.trim() === "";
+		}
+
+		const updateField = (e) => {
+			var data = {};
+			if (e.type == 'radio') {
+				data.FieldName = $(e).attr('name');
+				data.Data = $(e).val();
+			}
+			else if (e.type == 'checkbox') {
+				data.FieldName = $(e).attr('id');
+				data.Data = $(e).prop("checked").toString();
+			}
+			else {
+				data.FieldName = $(e).attr('id');
+				data.Data = $(e).val();
+			}
+			data.ObjectSoid = $(e).closest('.Updatable').attr('soid');
+			const url = $(e).closest('.Updatable').attr('action');
+			axiosHelper
+				.post(url, data)
+				.then((data) => {
+					displayOutcome(e);
+					const updateAction = $(e).closest('.Updatable').attr('updateAction');
+				})
+				.catch(error => {
+					console.log(error);
+				});
+		}
+
+		const displayOutcome = (e) => {
+			const outcome = $(e).closest('tr').find('td.Outcome');
+			$(outcome).empty();
+			$(outcome).html('<div class="Outcome Success"></div>');
+			$(outcome).find('.Success').fadeIn(500).delay(2000).fadeOut(1000);
+		}
+
+		const clearFormByName = (formName) => {
+			$(`#${formName} input[type="text"]`).val('');
+			$(`#${formName} input[type="date"]`).val('');
+			$(`#${formName} input[type="number"]`).val('');
+			$(`#${formName} input[type="password"]`).val('');
+			$(`#${formName} input[type="checkbox"]`).prop('checked', false);
+			$(`#${formName} input[type="radio"]`).prop('checked', false);
+			$(`#${formName} select`).val('');
+			$(`#${formName} textarea`).val('');
+			$(`#${formName} table.Data tbody`).empty();
+		}
+
+		const bindDataTable = (manifest) => {
+			let tbl = '<table class="Data Highlight Tablesorter">';
+			tbl += '<thead>';
+			tbl += '<tr>';
+			manifest.fields.forEach(field => {
+				let label = field.id;
+				if (field.label)
+					label = field.label;
+				tbl += `<th>${label}</th>`;
+			})
+			tbl += '</tr>';
+			tbl += '</thead>';
+			let hasRows = false;
+			if (user[manifest.userField]) {
+				tbl += '<tbody>';
+				const list = user[manifest.userField];
+				if (list && Array.isArray(list) && list.length > 0) {
+					list.forEach(item => {
+						tbl += `<tr soid="${item.Soid}">`;
+						manifest.fields.forEach(field => {
+							let value = item[field.id] ?? '';
+							switch (field.type) {
+								case 'date':
+									if (value.length > 0) {
+										let dateFormat = 'MM/DD/YYYY';
+										if (field.format)
+											dateFormat = field.format;
+										value = moment(value).format(dateFormat);
+									}
+									break;
+								case 'number':
+									if (!isNaN(value)) {
+										let decimals = 0;
+										if (field.decimals)
+											decimals = parseInt(field.decimals);
+										value = parseFloat(value).formatDecimal(decimals);
+									}
+									break;
+							}
+							tbl += `<td>${value}</td>`;
+						})
+						if (manifest.editable) {
+							tbl += '<td class="RowAction Edit">edit</td>';
+						}
+						if (manifest.actions) {
+							manifest.actions.forEach(action => {
+								let cssClass = '';
+								if (action.class)
+									cssClass = action.class;
+								let label = 'action';
+								if (action.label)
+									label = action.label;
+								tbl += `<td class="RowAction ${cssClass}">${label}</td>`;
+							})
+						}
+						tbl += '</tr>';
+						hasRows = true;
+					});
+				}
+				tbl += '</tbody>';
+			}
+			tbl += '<tfoot>';
+			if (!hasRows) {
+				tbl += '<tr>';
+				tbl += `<td colspan="${manifest.fields.length}">No Data</td>`;
+				tbl += '</tr>';
+			}
+			tbl += '</tfoot>';
+			tbl += '</table>';
+			const id = `List${manifest.userField}`;
+			$(`#${id}`).html(tbl);
+		}
+
+		const buildForm = (manifest) => {
+			let css = '';
+			if (manifest.class)
+				css = manifest.class;
+			let table = `<table id="${manifest.id}" class="Form ${css}`;
+			if (manifest.editable)
+				table += ' Editable">';
+			manifest.fields.forEach(field => {
+				let value = '';
+				if (field.value)
+					value = field.value;
+				let css = '';
+				if (field.class)
+					css = field.class;
+				table += '<tr valign="top">';
+				table += `<td class="Label">${field.label}</td>`;
+				if (manifest.editable)
+					table += '<td class="Outcome"></td>';
+				table += `<td class="Input ${css}">`;
+				switch (field.controlType) {
+					case 'Select':
+						table += `<select name="${field.id}">`;
+						table += '<option value="">-- select --</option>';
+						if (field.options) {
+							field.options.forEach(option => {
+								table += `<option ${(value == option ? 'selected' : '')}>${option}</option>`;
+							})
+						}
+						table += '</select>';
+						break;
+					case 'TextArea':
+						table += `<textarea name="${field.id}" row="4">${value}</textarea>`;
+						break;
+					default:
+						let inputType = 'text';
+						if (field.inputType)
+							inputType = field.inputType;
+						table += `<input type="${inputType}" name="${field.id}" value="${value}" />`;
+						break;
+				}
+				table += '</td>';
+				table += '</tr>';
+			})
+			table += '</table>';
+			return table;
+		}
+
+		const toggleTab = (e) => {
+			$(".Tab").removeClass('Selected');
+			$(e).addClass('Selected');
+			var tabId = $(e).attr('id').substr(3);
+			$(".Panel").hide();
+			$(".Panel").removeClass('Selected');
+			var pnl = $("#Pnl" + tabId);
+			$(pnl).show();
+			$(pnl).addClass('Selected');
+		}
+
+		const handleError = (error) => {
+			console.log(error);
+		}
+
+		const logout = () => {
+			localStorage.clear();
+			location.replace('/');
+		}
+	</script>
+	<style>
+		table.Data tbody td.ActionLink { font-size: 10pt; border: none; }
+		table.Form tr { vertical-align: top; }
+		table.Form td:first-child { width: 150px; }
+		table.Form td.Outcome { padding: 2px 0px 0; min-width: 18px; }
+		table.Form div.Outcome { width: 12px; height: 12px; border: 1px solid #c0c0c0; border-radius: 2px; }
+		table.Form div.Outcome.Success { background-color: green; }
+	</style>
+</head>
+<body>
+	<header style="color: cornflowerblue; background-color: ivory;">
+		<table width="100%">
+			<tr>
+				<td>
+					<div class="Logo">
+						<i class="fas fa-graduation-cap"></i> Northern California Scholarships Foundation
+					</div>
+				</td>
+				<td align="right">
+					<i class="fas fa-user"></i> <span id="ScreenUserName"></span>
+					<div class="Logout" onclick="logout()">Logout</div>
+				</td>
+			</tr>
+		</table>
+		<div class="Access">
+			<div></div>
+		</div>
+	</header>
+	<div id="Main">
+		<article>
+			@RenderBody()
+		</article>
+	</div>
+	<footer>
+		<div>Northern California Scholarships Foundation - 440 Grand Avenue, Suite 402, Oakland, CA 94610 - (510) 350-7071 - <a href="mailto:ncsf@pacbell.net">ncsf@pacbell.net</a></div>
+	</footer>
+</body>
+</html>

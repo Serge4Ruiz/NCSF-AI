@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width" />
+	<title>NCSF / Portal API</title>
+	<link rel="stylesheet" type="text/css" href="/Content/Bootstrap/css/bootstrap.min.css" />
+	<link rel="stylesheet" type="text/css" href="/Content/json2html.visualizer.css" />
+	<link rel="stylesheet" type="text/css" href="/Content/Site.css" />
+	<script type="text/javascript" src="/Scripts/jQuery/jquery-min.js"></script>
+	<script type="text/javascript" src="/Scripts/jQuery/jquery-ui.js"></script>
+	<script type="text/javascript" src="/Scripts/jQuery/jquery.maskedinput.min.js"></script>
+	<script type="text/javascript" src="/Scripts/jQuery/jquery.tablesorter.min.js"></script>
+	<script type="text/javascript" src="/Content/Bootstrap/js/bootstrap.min.js"></script>
+	<script type="text/javascript" src="/Scripts/json2html/json2html.js"></script>
+	<script type="text/javascript" src="/Scripts/json2html/json2html.visualizer.js"></script>
+	<script type="text/javascript" src="/Scripts/json2html/jquery.json2html.js"></script>
+	<script type="text/javascript">
+		var hourglass = '<i class="fas fa-spinner fa-spin"></i> loading...';
+
+		$(document).ready(function () {
+			$(document).on('click', '.Tab', function () { changeTab($(this)); });
+		});
+
+		function apiHelper(method, uri, data) {
+			$("#ErrorMessage").text('');
+			$("#ErrorStack").text('');
+			var request = $.ajax({
+				type: method,
+				url: uri,
+				data: data,
+				dataType: "json",
+				headers: {
+					"Token": "{F0290832-DAAF-48B9-9A09-9C64CD824C2E}",
+					"UserSoid": $("#UpdateUserSoid").val(),
+					"UserName": $("#UpdateUserName").val()
+				},
+				contentType: "application/json"
+			});
+			request.fail(function (xhr, status, error) {
+				var jsonError = JSON.parse(xhr.responseText);
+				if (jsonError.InnerException) {
+					jsonError = jsonError.InnerException;
+				}
+				$("#ErrorMessage").text(jsonError.ExceptionMessage || jsonError.Message);
+				$("#ErrorStack").text(jsonError.StackTrace);
+				$("#Wait").hide();
+			});
+			return request;
+		}
+
+		Number.prototype.formatDecimal = function (n = 2, x = 3) {
+			var re = '\\d(?=(\\d{' + (x || 3) + '})+' + (n > 0 ? '\\.' : '$') + ')';
+			return (this / 100).toFixed(Math.max(0, ~~n)).replace(new RegExp(re, 'g'), '$&,');
+		};
+
+		Date.prototype.formatDate = function () {
+			if ($(this) == null)
+				return '';
+			try {
+				var dateVal = $(this).replace('/Date(', '').replace(')/', '');
+				var date = new Date(parseInt(dateVal));
+				if (dateVal == '-62135596800000')
+					date = '';
+				var month = date.getMonth() + 1;
+				if (parseInt(month) < 10) month = '0' + month;
+				var day = date.getDate();
+				if (parseInt(day) < 10) day = '0' + day;
+				var hours = date.getHours();
+				if (parseInt(hours) < 10) hours = '0' + hours;
+				var minutes = date.getMinutes();
+				if (parseInt(minutes) < 10) minutes = '0' + minutes;
+				return month + '/' + day + '/' + date.getFullYear() + ' ' + hours + ':' + minutes;
+			} catch (e) {
+				return '';
+			}
+		};
+
+		function displayDate(value) {
+			if (value == null)
+				return '';
+			try {
+				var dateVal = value.replace('/Date(', '').replace(')/', '');
+				var date = new Date(parseInt(dateVal));
+				if (dateVal == '-62135596800000')
+					date = '';
+				var month = date.getMonth() + 1;
+				if (parseInt(month) < 10) month = '0' + month;
+				var day = date.getDate();
+				if (parseInt(day) < 10) day = '0' + day;
+				var hours = date.getHours();
+				if (parseInt(hours) < 10) hours = '0' + hours;
+				var minutes = date.getMinutes();
+				if (parseInt(minutes) < 10) minutes = '0' + minutes;
+				return month + '/' + day + '/' + date.getFullYear() + ' ' + hours + ':' + minutes;
+			} catch (e) {
+				return '';
+			}
+		}
+
+		function changeTab(e) {
+			$(".Tabs .Tab").removeClass('Selected');
+			$(e).addClass('Selected');
+			var id = $(e).prop('id').replace('Tab', 'Pnl');
+			$(".Panels .Panel").hide();
+			$("#" + id).show();
+		}
+	</script>
+</head>
+<body>
+	<div class="Header">
+		<ul class="Nav">
+			<li style="color: #fff; font-weight: bold; margin-right: 50px;"><a href="/">NCSF</a></li>
+			<li><a href="/Help">Help</a></li>
+			@*<li><a href="/Home/APICallTest">API Calls Test</a></li>*@
+			@*<li><a href="/Home/APICallList">API Calls List</a></li>*@
+			<li><a href="/Home/Test">Test</a></li>
+			<li><a href="/Home/Schema">Schema</a></li>
+		</ul>
+	</div>
+	<div style="margin: 10px;">
+@RenderBody()
+		<hr />
+		<footer>
+			<p>&copy; @DateTime.Now.Year - NCSF - Application Program Interface</p>
+		</footer>
+		<hr />
+		<div style="color: #f00;" id="ErrorMessage"></div>
+		<pre style="color: #f00;" id="ErrorStack"></pre>
+	</div>
+</body>
+</html>
+

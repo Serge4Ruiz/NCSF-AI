@@ -1,0 +1,76 @@
+﻿@model List<string>
+@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Checks Import";
+}
+<style type="text/css">
+	span.Delete { margin-right: 5px; cursor: pointer; }
+	span.FileName { cursor: pointer; }
+	table.Sample { border-collapse: collapse; }
+	table.Sample th { padding: 0 3px; border: 1px solid #c0c0c0; background-color: #e0e0e0; }
+	table.Sample td { padding: 0 3px; border: 1px solid #c0c0c0; background-color: #ffffff; }
+</style>
+<h2>Check Import</h2>
+<h3>New file</h3>
+@using (Html.BeginForm("CheckUpload", "Member", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+	<div>
+		Select Excel file with checks info...
+		<input type="file" name="files" multiple="multiple" style="width: 400px;" />
+		<input type="submit" value="Upload Excel" name="Command" /><br />
+	</div>
+	<div style="background-color: #ffffd4; border: 1px solid #ffff7f; border-radius: 5px; margin: 5px 0; padding: 5px;">
+		<div>Expected Excel File Format</div>
+		<div>
+			<table class="Sample">
+				<tr>
+					<th>Soid</th>
+					<th>Name</th>
+					<th>Foundation</th>
+					<th>Year In College</th>
+					<th>Check Date</th>
+					<th>Check #</th>
+					<th>Amount</th>
+				</tr>
+				<tr>
+					<td>string</td>
+					<td>string</td>
+					<td>string</td>
+					<td>string</td>
+					<td>date</td>
+					<td>string</td>
+					<td>number</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+}
+<h3>Unprocessed files</h3>
+<ol>
+@foreach (string fileName in Model)
+{
+	if (fileName.StartsWith("#")) { continue; }
+	<li class="ChecksFile" id="@fileName">
+		<span class="Delete">x</span>
+		<span class="FileName">@fileName</span>
+	</li>
+}
+</ol>
+<div id="Sample" style="display: none;">
+	<h3>Sample</h3>
+	<div id="SampleData">
+		<img src="/Content/icons/ajax-loader.gif" /> loading...
+	</div>
+</div>
+<h3>Archived files</h3>
+<ol>
+@foreach (string fileName in Model)
+{
+	if (!fileName.StartsWith("#")) { continue; }
+	<li class="ChecksFile" id="@fileName">
+		<span class="Delete">x</span>
+		@fileName.Substring(1)
+	</li>
+}
+</ol>
+<script type="text/javascript" src="/Scripts/ncsf.memberChecks.js"></script>

@@ -1,0 +1,184 @@
+﻿div.SchoolContainer { margin-bottom: 20px; }
+div.School { font-weight: bold; border-bottom: 1px solid grey }
+span.Count { margin-left: 20px; font-size: 8pt; font-weight: normal; color: Navy; }
+div.SchoolStudents { margin: 3px 0px 10px 20px; }
+td.StudentYear { width: 50px; }
+td.MemberType { width: 120px; }
+
+a.DateNav { text-decoration: none; color: Gray; }
+a.DateNav:hover { text-decoration: underline; }
+.CurrentMonth { text-decoration: none; color: Black; font-size: 12pt; }
+
+div.AgendaMeeting { border: 1px solid black; margin: 1px; width: 300px; background-color: #eeeeee; }
+td.EventCalendarDay { padding: 4px 2px 2px 4px; }
+table.EventDay { border-collapse: collapse; width: 50px; border: 1px solid gray; }
+td.EventDay { background-color: #dd0000; color: White; font-weight: bold; padding: 2px; }
+td.EventDate { background-color: White; color: Black; font-weight: bold; padding: 2px; }
+td.EventTime { font-family: 'Voltaire', sans-serif; white-space: nowrap; background-color: Gray; color: White; padding: 3px 3px 2px 3px; }
+td.EventTimeOfDay { padding: 4px 2px 2px 2px; }
+table.EventTime { border-collapse: collapse; width: 40px; border: 1px solid gray; }
+td.EventHour { background-color: gray; color: Black; font-weight: bold; padding: 2px; }
+td.EventMinutes { background-color: lightgrey; color: Black; font-weight: bold; padding: 2px; }
+td.EventInfo { padding: 2px 2px 2px 2px; }
+td.EventName { font-size: 12pt; font-weight: bold; }
+td.EventLocation { font-size: 11pt; font-style: italic; color: #6a1237; }
+td.EventRemarks { }
+.Weekend { background-color: lightgrey; }
+table.Calendar { border-collapse: collapse; }
+tr.Days td { background-color: Gray; color: White; font-weight: bold; padding: 3px; text-align: center; }
+td.Day { text-align: left; padding: 1px 0 0 5px; height: 50px; width: 60px; border: 1px solid gray;  }
+
+div.InfoLine { margin: 0px; }
+div.InfoLine a { font-weight: normal; font-size: 9pt; margin-left: 10px; }
+div.SubSection a { font-weight: normal; font-size: 9pt; margin-left: 10px; }
+div.Label { font-weight: bold; display: inline-block; }
+div.InlineValue { background-color: #e0e0e0; border: 1px solid gray; border-radius: 4px; color: #333333; line-height: 14px; margin: 2px; padding: 1px 4px; display: inline-block; cursor: default; }
+div.InlineValueCountdown { background-color: gold; border: 1px solid Silver; border-radius: 4px; color: Navy; line-height: 14px; margin-left: 3px; padding: 1px 4px; display: inline-block; cursor: default; }
+div.MultilineValue { border: 1px solid gray; background-color: lightgrey; padding: 2px 4px; }
+div.Action { color: #6a1237; }
+div.InfoLine div.Link { color: #428bca; margin-left: 10px; }
+div.InfoLine div.Wait { display: inline-block; }
+
+div.Post { margin: 10px 0 20px 0; border: 1px solid lightgrey; background-color: #F5F5F5; padding: 4px 5px 0 5px; }
+span.PostDate { margin-right: 10px; font-style: italic; }
+span.PostTitle { margin-left: 10px; font-weight: bold; }
+div.PostBody { border: 1px solid lightgrey; background-color: white; margin: 5px 0; padding: 5px 10px; }
+div.PostBody p { margin: 3px 0; text-indent: 20px; }
+
+div.MeetingContainer { margin: 5px; padding: 5px; border: 1px solid gray; background-color: WhiteSmoke; }table.BanquetSummary { border-collapse: collapse; margin: 3px 0; }
+table.BanquetSummary th { border: 1px solid gray; padding: 3px 5px; background-color: #cdcdcd; }
+table.BanquetSummary td { border: 1px solid gray; padding: 3px 5px; }
+
+div.BanquetAttendanceContainer { border: 1px solid gray; background-color: Ivory; margin: 3px; }
+td.BanquetAttendanceAction a { font-weight: bold; text-decoration: none; border: 1px solid gray; padding: 5px 5px; }
+a.BanquetAttendanceAction0 { color: #DC143C; background-color: #FA8072; }
+a.BanquetAttendanceAction1 { color: #000080; background-color: #ADD8E6; }
+td.BanquetAttendanceName { color: Black; font-weight: bold; font-size: 13pt; }
+td.BanquetAttendanceRole {  }
+td.BanquetAttendanceEmail { color: black; }
+td.BanquetAttendancePhone { color: black; }
+
+span.PopupTrigger { font-size: 10pt; color: Navy; text-decoration: underline; margin-left: 10px; cursor: pointer; }
+a.ActionLink { font-size: 10pt; color: Navy; text-decoration: underline; margin-left: 10px; font-size: 10pt; font-weight: 600; font-variant: small-caps; }
+div.FormContainer { margin: 5px; border: 1px solid gray; padding: 0 5px 5px 5px; background-color: White; }
+div.Header { padding: 3px; border-bottom: 1px solid gray; background-color: #EDEDED; }
+td.HeaderText { font-size: 12pt; font-weight: 600; font-variant: small-caps; }
+span.Link { color: Navy; text-decoration: none; cursor: pointer; }
+a.Link { color: Navy; text-decoration: none; cursor: pointer; margin-left: 4px; }
+a.Link:hover { text-decoration: underline; }
+
+div.Errors { margin: 2px 0 5px 0; border: 1px solid lightgrey; padding: 3px 5px; width: 600px; background-color: #F5F5F5; }
+
+table.DetailsTable tr.RowOdd { background-color: #F0FFFF; }
+table.DetailsTable tr.RowEven { background-color: #FFEFD0; }
+table.DetailsTable th { background-color: #F5F5F5; border: 1px solid lightgrey; }
+table.DetailsTable td { border: 1px solid lightgrey; padding: 1px 3px; }
+table.DetailsTable { border-collapse: collapse; border: 1px solid lightgrey; }
+td.AdviseeStudent { background-color: #FF9696; }
+td.AdviseeGraduated { background-color: #D0BEF6; }
+
+table.Tbl { border-collapse: collapse; border: 1px solid #9F9F9F; color: Black; }
+tr.TblHdr { background-color: #DCDCDC; }
+tr.TblHdr td { border: 1px solid #9F9F9F; padding: 2px 4px; }
+tr.TblRow td { border: 1px solid #CFCFCF; padding: 2px; }
+
+div.Help { background-color: #FFFACD; color: brown; border: 1px solid gold; padding: 5px; margin: 5px; }
+span.Error { color: Red; margin-left: 5px; }
+span.Notes { color: #0000c0; margin-left: 5px; }
+#ApplicationSelf div.Info { width: 24px; height: 24px; background: url(/Content/Icons/icons24.png) -59px -188px no-repeat; border: none; padding: 0; margin: 0 5px; }
+#ApplicationParent div.Info { width: 24px; height: 24px; background: url(/Content/Icons/icons24.png) -59px -188px no-repeat; border: none; padding: 0; margin: 0 5px; }
+
+div.Info { background-color: #FFFACD; border: 1px solid gray; margin: 5px; padding: 5px; }
+
+div.SubMenu { display: block; height: 25px; }
+div.SubMenu ul { list-style: none; margin: 0px; padding: 0px; width: auto; }
+div.SubMenu ul li { float: left; }
+div.SubMenu ul li a, div.SubMenu ul li a:visited { border: 1px gray solid; color: gray; display: block; padding: 1px 5px; margin: 0 2px; text-decoration: none; white-space: nowrap; }
+div.SubMenu ul li a:hover { background-color: #FFF; color: black; text-decoration: none; }
+
+table.nominationCalendar td { width: 5px; text-align: right; padding-left: 1px; vertical-align: middle; }
+table.nominationCalendar tr.Sat { background-color: #eeeeee; }
+table.nominationCalendar tr.Sun { background-color: #dddddd; }
+table.nominationCalendar td.Day { border: none; border-right: 1px solid gray; padding: 0; padding-right: 2px; text-align: center; height: 8px; }
+table.nominationCalendar td.D { border-right: 1px solid gray; padding-right: 2px; }
+table.nominationCalendar td.Nom { background-color: Yellow; }
+table.nominationCalendar td.App { background-color: Green; }
+table.nominationCalendar td.Due { background-color: Orange; }
+table.nominationCalendar td.Meet { background-color: Red; }
+table.nominationCalendar td.Today { font-weight: bold; color: Red; }
+table.nominationCalendar td.Plan { border: 1px solid Red; }
+div.SubTitle { border-top: 1px solid gray; border-bottom: 3px double gray; background-color: #f3f3f3; font-size: 11pt; font-weight: bold; }
+div.SubSection { border-top: 1px solid gray; border-bottom: 3px double gray; background-color: #f3f3f3; font-size: 11pt; font-weight: bold; margin-top: 4px; margin-left: -10px; padding-left: 10px; }
+
+table.ProcessYearSelector td { padding: 2px 3px; }
+
+div.ApplicationContainer td { padding: 3px 1px; }
+div.ApplicationContainer a { color: White; padding: 3px 5px; text-decoration: none; font-family: Verdana; font-size: 9pt; }
+
+div.InterviewSchedule table { border-collapse: collapse; border: 1px solid #cfcfcf; }
+div.InterviewSchedule td { border: 1px solid #cfcfcf; padding: 2px; text-align: center; }
+div.InterviewSchedule td.team { background-color: #dcdcdc; padding: 2px; }
+div.InterviewSchedule td.time { background-color: #dcdcdc; padding: 2px; }
+div.InterviewSchedule b { font-weight: bold; color: Red; }
+div.InterviewSchedule i { font-weight: bold; color: Blue; }
+div.InterviewSchedule u { font-weight: normal; text-decoration: none; color: Green; }
+div.InterviewSchedule span { cursor: pointer; }
+
+table.DocumentList { border-collapse: collapse; }
+table.DocumentList th { border: 1px solid #cfcfcf; background-color: #dcdcdc; padding: 2px; color: Black; padding: 2px 4px; }
+table.DocumentList td { border: 1px solid #cfcfcf; padding: 2px 4px; }
+
+span.Recipient { line-height: 18px; border: 1px solid lightgray; background-color: ivory; padding: 0px 3px; display: inline-table; margin: 1px 1px; white-space: nowrap; }
+span.Recipient a { text-decoration: none; color: Black; }
+span.Recipient a:hover { text-decoration: underline; }
+span.Rtype { font-size: 8pt; color: Navy; margin-left: 2px; }
+
+div.MongoMsg { font-family: Arial Narrow; font-size: 10pt; }
+div.MongoMsg div.c { line-height: 16px; border: 1px solid lightgray; background-color: ivory; padding: 0px 3px; margin: 1px 1px; white-space: nowrap; vertical-align: middle; }
+div.MongoMsg span.u { color: White; background-color: Red; padding: 1px 3px 2px 3px; height: 10px; display: inline; float: left; line-height: 11px; margin-top: 3px; font-size: 9pt; font-family: Lucida Console; }
+div.MongoMsg span.u a { color: White; text-decoration: none; }
+div.MongoMsg span.t { color: Navy; margin: 0px 3px 3px 3px; vertical-align: middle; }
+div.MongoMsg span.ref { padding: 0 2px; background-color: Snow; border: 1px solid #d3d3d3; }
+div.MongoMsg span.ref a { text-decoration: none; }
+div.MongoMsg span.ref a:hover { text-decoration: underline; }
+
+div.Summary { margin: 4px 0; }
+div.Summary span { padding: 0 5px; margin: 1px 0; line-height: 20px; display: inline-block; }
+div.Summary span.Group { padding: 0; margin: 0; display: inline-table; }
+div.Summary span.Total { background-color: Salmon; border: 1px solid Purple; color: White; font-size: 12pt; font-family: Arial; font-weight: bold; }
+div.Summary span.Count { background-color: Gold; border: 1px solid Purple; color: Navy; font-size: 12pt; font-family: Arial; }
+div.Summary span.Category { background: Ivory; border: 1px solid Gray; }
+
+div.PageMessage { margin: 0 20px; padding: 5px 20px; border-radius: 10px; border: 1px solid moccasin; background-color: ivory; color: Navy; }
+div.PageError { margin: 0 20px; padding: 5px 20px; border-radius: 10px; border: 1px solid burgundy; background-color: salmon; color: Red; }
+
+div.DocumentsMenu { border: 1px solid Gray; background-color: #d3d3d3; padding: 3px; margin: 0 0 5px 0; }
+div.DocumentsMenu a { display: inline-block; padding: 2px 4px; margin: 0 2px; border: 1px solid gray; background: Ivory; border-radius: 5px; text-decoration: none; }
+div.DocumentsMenu a:hover { color: Red; }
+
+div.MessageOutter { margin: 5px; border: 2px solid gray; border-radius: 10px; background: Ivory; }
+div.MessageInner { margin: 0 0px; }
+
+div.Buttons { background-color: #f0f0f0; border: 1px solid #c0c0c0; border-radius: 4px; margin: 0px 0 1px; padding: 4px 0 2px; }
+a.Button { padding: 2px 10px 4px 10px; border: 1px solid Gray; border-radius: 5px; background-color: LightGrey; text-decoration: none; display: inline; color: Black; }
+a.Approve { background: DarkGreen; color: White; clear: both; }
+a.Reject { background: DarkRed; color: White; padding: 2px 18px 4px 17px; }
+a.Approve:hover { border: 1px solid LightGreen; }
+a.Reject:hover { border: 1px solid Salmon; }
+
+span.Remark { font-size: 8pt; color: LightGray; }
+div.MessageBox { border: 1px solid lightgrey; background: ivory; border-radius: 10px; padding: 12px; }
+
+#SerializationButtons ul { margin: 0 0 0 10px; padding: 0 0 0 10px; }
+#SerializationButtons > ul > li { list-style: none; margin: 4px 0 3px 0; }
+#SerializationButtons ul ul li { background: url('/Content/Icons/ButtonEffect.png') bottom repeat-x #48b01d; border: 1px solid #c0c0c0; border-radius: 4px; color: #fff; cursor: pointer; display: inline-block; margin: 3px 1px; padding: 1px 10px; text-shadow: 1px 1px #333; color: #fff; }
+#SerializationButtons ul ul li:hover { -moz-box-shadow: 0px 0px 4px #48b01d; -webkit-box-shadow: 0px 0px 4px #48b01d; box-shadow: 0px 0px 4px #48b01d; }
+#SerializationButtons ul ul li:active { background-color: #48921d; }
+#SerializationButtons ul ul li.Inactive { background-color: #f0f0f0; cursor: default; text-shadow: 1px 1px #eee; }
+#ZipProgressBar { border-collapse: collapse; min-width: 10px; margin-left: 10px; height: 8px; }
+#ZipProgressBar td { width: 20px; background-color: #fff; border: 1px solid #c0c0c0; }
+#ZipProgressBar td.Success { background-color: #3c3; }
+#ZipProgressBar td.Failure { background-color: #c33; }
+#Files { padding: 0; margin-left: 30px; }
+#Files li { list-style: disc; }
+#Files span { background-color: #fdfdfd; border: 1px solid #c0c0c0; border-radius: 3px; padding: 0 3px; display: table; margin: 1px; cursor: pointer; }

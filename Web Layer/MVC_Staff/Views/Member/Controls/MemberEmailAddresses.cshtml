@@ -1,0 +1,134 @@
+﻿<div class="Data">
+	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="MemberEmailAddresses">
+		<thead>
+			<tr>
+				<th>Active</th>
+				<th>Primary</th>
+				<th>Verified</th>
+				<th>Type</th>
+				<th>Address</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+	</table>
+</div>
+<div class="ButtonsPanel">
+	<div class="Button BtnAdd" onclick="addEmailAddress()">Add</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(() => {
+		$(document).on("click", "#MemberEmailAddresses .Delete", e => { deleteEmailAddress(e.target) })
+		$(document).on("click", "#MemberEmailAddresses .View", e => { editEmailAddress(e.target) })
+		$(document).on("click", "#MemberEmailAddresses .Close", e => { closeEmailAddress(e.target) })
+	})
+
+	const bindEmailAddresses = () => {
+		$("#MemberEmailAddresses tbody").empty();
+		if (member.EmailAddresses && member.EmailAddresses.length > 0) {
+			$.each(member.EmailAddresses, (index, emailAddress) => {
+				var tr = `<tr id="${emailAddress.Soid}">`;
+				tr += `	<td field="Active" align="center"><i class="fas fa-${emailAddress.Active ? 'check' : 'xmark'}"></i</td>`;
+				tr += `	<td field="Primary" align="center"><i class="fas fa-${emailAddress.Primary ? 'check' : 'xmark'}" onclick="setPrimaryEmailAddress('${emailAddress.Soid}')"></i></td>`;
+				tr += `	<td field="Verified" align="center"><i class="fas fa-${emailAddress.Verified ? 'check' : 'xmark'}"></i</td>`;
+				tr += `	<td field="Type">${displayValue(emailAddress.Type)}</td>`;
+				tr += `	<td field="Address">${displayValue(emailAddress.Address)}</td>`;
+				tr += `	<td class="RowAction View">edit</td>`;
+				tr += `	<td class="RowAction Delete">delete</td>`;
+				tr += `</tr>`;
+				$(`#MemberEmailAddresses tbody`).append(tr);
+			})
+		}
+		else {
+		var tr = `<tr>`;
+			tr += `	<td colspan="6" style="NoData">No EmailAddresses</td>`;
+			tr += `</tr>`;
+			$("#MemberEmailAddresses tbody").append(tr);
+		}
+	}
+
+	const addEmailAddress = () => {
+		const url = `api/Membership/Member/${member.Soid}/AddEmailAddress`;
+		axiosHelper
+			.post(url)
+			.then(async result => {
+				await refreshMember();
+				bindEmailAddresses();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const deleteEmailAddress = (e) => {
+		if (confirm("This item will be deleted")) {
+			var emailAddressSoid = $(e).closest("tr").attr("id");
+			const url = `api/Membership/Member/${member.Soid}/DeleteEmailAddress/${emailAddressSoid}`;
+			axiosHelper
+				.delete(url)
+				.then(() => {
+					$(e).closest("tr").remove();
+					member.EmailAddresses = member.EmailAddresses.filter(a => a.Soid !== emailAddressSoid);
+					bindEmailAddresses();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+		}
+	}
+
+	const editEmailAddress = (e) => {
+		$(e).text("close").removeClass("View").addClass("Close");
+		var emailAddressSoid = $(e).closest("tr").attr("id");
+		var emailAddress = member.EmailAddresses.find(a => a.Soid == emailAddressSoid);
+		var tr = `<tr id="trDetails-${emailAddress.Soid}" class="NoHighlight"><td colspan="5">`;
+		tr += `<div class="Form">`;
+		tr += `<table border="0" cellpadding="0" cellspacing="0" class="Form Updatable" soid="${member.Soid}|${emailAddress.Soid}" action="api/Membership/Members/UpdateEmailAddress" updateAction="refreshEmailAddress">`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Active</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Active" ${(emailAddress.Active ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr style="display: none;">`;
+		tr += `		<td class="Label">Primary</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Primary" ${(emailAddress.Primary ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Verified</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input" style="padding-left: 10px;"><input type="checkbox" id="Verified" ${(emailAddress.Verified ? "checked" : "")} /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Type</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Type" value="${displayValue(emailAddress.Type)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Address</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input"><input type="text" id="Address" value="${displayValue(emailAddress.Address)}" /></td>`;
+		tr += `	</tr>`;
+		tr += `	<tr>`;
+		tr += `		<td class="Label">Notes</td>`;
+		tr += `		<td class="Outcome"></td>`;
+		tr += `		<td class="Input">`;
+		tr += `			<input type="text" id="Notes" value="${displayValue(emailAddress.Notes)}" style="width: 400px;" />`;
+		tr += `		</td>`;
+		tr += `	</tr>`;
+		tr += `</table>`;
+		tr += `</div>`;
+		tr += `</tr>`;
+		$("#" + emailAddress.Soid).after(tr)
+	}
+
+	const refreshEmailAddress = () => {
+		refreshMember();
+		bindEmailAddresses();
+	}
+
+	const closeEmailAddress = (e) => {
+		$(e).text("edit").removeClass("Close").addClass("View");
+		var id = $(e).closest("tr").attr("id");
+		$(`#trDetails-${id}`).remove();
+	}
+</script>

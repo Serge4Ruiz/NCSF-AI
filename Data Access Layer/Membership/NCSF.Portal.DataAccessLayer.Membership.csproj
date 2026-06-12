@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<AssemblyName>NCSF.Portal.DataAccessLayer.Membership</AssemblyName>
+		<RootNamespace>NCSF.Portal.DataAccessLayer.Membership</RootNamespace>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Common Layer\Core\NCSF.Portal.CommonLayer.Core.csproj" />
+		<ProjectReference Include="..\..\Common Layer\Data\NCSF.Portal.CommonLayer.Data.csproj" />
+		<ProjectReference Include="..\..\Data Layer\MongoDB\NCSF.Portal.DataLayer.MongoDB.csproj" />
+	</ItemGroup>
+</Project>

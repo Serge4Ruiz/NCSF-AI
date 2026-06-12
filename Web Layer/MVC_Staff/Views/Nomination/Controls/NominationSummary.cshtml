@@ -1,0 +1,156 @@
+﻿<div class="ViewPanel">
+	<div class="Section HighlightedSection">
+		<table class="Form">
+			<tr valign="top">
+				<td class="Caption">Created On</td>
+				<td class="Value" id="NominationSummaryCreatedOn"></td>
+				<td class="Caption">Submitted On</td>
+				<td class="Value" id="NominationSummarySubmittedOn"></td>
+				<td class="Caption">Completed On</td>
+				<td class="Value" id="NominationSummaryCompletedOn"></td>
+				<td class="Caption">Status</td>
+				<td class="Value" id="NominationSummaryStatus"></td>
+			</tr>
+		</table>
+	</div>
+	<table class="Form">
+		<tr valign="top">
+			<td class="Caption">First Name</td>
+			<td class="Value" id="NominationSummaryNameFirst"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Middle Name</td>
+			<td class="Value" id="NominationSummaryNameMiddle"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Last Name</td>
+			<td class="Value" id="NominationSummaryNameLast"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Email Address</td>
+			<td class="Value" id="NominationSummaryEmailAddress"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Phone Number</td>
+			<td class="Value">
+				[<span id="NominationSummaryPhoneType"></span>]
+				<span id="NominationSummaryPhoneNumber"></span>
+			</td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Address Street</td>
+			<td class="Value" id="NominationSummaryAddrStreet"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Line 2</td>
+			<td class="Value" id="NominationSummaryAddrLine2"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">City</td>
+			<td class="Value" id="NominationSummaryAddrCity"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">State</td>
+			<td class="Value" id="NominationSummaryAddrState"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Zip Code</td>
+			<td class="Value" id="NominationSummaryAddrZipCode"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">GPA, non-weighted</td>
+			<td class="Value" id="NominationSummaryGPANonWeighted"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">GPA, weighted</td>
+			<td class="Value" id="NominationSummaryGPAWeighted"></td>
+		</tr>
+		<tr valign="top" style="display:none;">
+			<td class="Caption">SAT English Reading/Writing</td>
+			<td class="Value" id="NominationSummarySATCriticalReading"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">SAT Math</td>
+			<td class="Value" id="NominationSummarySATMath"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">SAT Total</td>
+			<td class="Value" id="NominationSummarySATTotal"></td>
+		</tr>
+		<tr valign="top" style="display:none;">
+			<td class="Caption">Composite Act</td>
+			<td class="Value" id="NominationSummaryCompositeAct"></td>
+		</tr>
+	</table>
+	<div class="Section" id="BlockSchoolNomination" style="display: none;">
+		<table class="Form">
+			<tr valign="top">
+				<td class="Caption">Recommended By</td>
+				<td class="Value" id="NominationSummaryRecommendedBy"></td>
+			</tr>
+			<tr valign="top">
+				<td class="Caption">Counselor's Phone Number</td>
+				<td class="Value" id="NominationSummaryCounselorPhoneNumber"></td>
+			</tr>
+			<tr valign="top">
+				<td class="Caption">Counselor's Email Address</td>
+				<td class="Value" id="NominationSummaryCounselorEmailAddress"></td>
+			</tr>
+			<tr valign="top">
+				<td class="Caption">School Title</td>
+				<td class="Value" id="NominationSummarySchoolTitle"></td>
+			</tr>
+			<tr valign="top">
+				<td class="Caption">School</td>
+				<td class="Value" id="NominationSummarySchoolName"></td>
+			</tr>
+		</table>
+	</div>
+	<div class="Section" id="BlockMasonicSponsor" style="display: none;">
+		<table class="Form">
+			<tr valign="top">
+				<td class="Caption">Recommended By</td>
+				<td class="Value" id="NominationSummaryMasonName"></td>
+			</tr>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	const bindNominationSummary = () => {
+		model = nomination;
+		$("#NominationSummaryCreatedOn").text(displayDate(model.CreatedOn));
+		$("#NominationSummarySubmittedOn").text(displayDate(model.SubmittedOn));
+		$("#NominationSummaryCompletedOn").text(displayDate(model.CompletedOn));
+		$("#NominationSummaryDocsSentOn").text(displayDate(model.DocsSentOn));
+		$("#NominationSummaryStatus").text(model.Status);
+		$("#NominationSummaryNameFirst").text(model.NameFirst);
+		$("#NominationSummaryNameMiddle").text(model.NameMiddle);
+		$("#NominationSummaryNameLast").text(model.NameLast);
+		$("#NominationSummaryEmailAddress").text(model.EmailAddress);
+		$("#NominationSummaryPhoneType").text(model.PhoneType);
+		$("#NominationSummaryPhoneNumber").text(model.PhoneNumber);
+		$("#NominationSummaryAddrStreet").text(model.AddrStreet);
+		$("#NominationSummaryAddrLine2").text(model.AddrLine2);
+		$("#NominationSummaryAddrCity").text(model.AddrCity);
+		$("#NominationSummaryAddrState").text(model.AddrState);
+		$("#NominationSummaryAddrZipCode").text(model.AddrZip);
+		$("#NominationSummaryGPANonWeighted").text(model.GPANonWeighted.formatDecimal(4));
+		$("#NominationSummaryGPAWeighted").text(model.GPAWeighted.formatDecimal(4));
+		if (model.MasonName) {
+			$("#NominationSummaryMasonName").text(model.MasonName);
+			$("#BlockSchoolNomination").remove();
+			$("#BlockMasonicSponsor").show();
+		} else {
+			$("#NominationSummaryRecommendedBy").text(model.RecommendedBy);
+			$("#NominationSummaryCounselorPhoneNumber").text(model.CounselorPhoneNumber);
+			$("#NominationSummaryCounselorEmailAddress").text(model.CounselorEmailAddress);
+			$("#NominationSummarySchoolTitle").text(model.SchoolTitle);
+			$("#NominationSummarySchoolName").text(model.SchoolName);
+			$("#BlockMasonicSponsor").remove();
+			$("#BlockSchoolNomination").show();
+		}
+	}
+</script>
+<style>
+	table.Form td:first-child { width: 172px; }
+</style>

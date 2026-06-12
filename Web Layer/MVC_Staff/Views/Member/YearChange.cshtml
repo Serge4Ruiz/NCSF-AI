@@ -1,0 +1,188 @@
+﻿@{
+	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
+	ViewBag.Title = "Year in College";
+}
+<h2>Year Change</h2>
+<div class="Legend">
+	<ul class="Buckets">
+		<li>
+			<b>Summary</b>
+		</li>
+		<li class="Bucket"><div class="InlineValue" id="CountCandidate">0</div><div>Candidate</div></li>
+		<li class="Bucket"><div class="InlineValue" id="CountFreshman">0</div><div>Freshman</div></li>
+		<li class="Bucket"><div class="InlineValue" id="CountSophomore">0</div><div>Sophomore</div></li>
+		<li class="Bucket"><div class="InlineValue" id="CountJunior">0</div><div>Junior</div></li>
+		<li class="Bucket"><div class="InlineValue" id="CountSenior">0</div><div>Senior</div></li>
+		<li class="Bucket"><div class="InlineValue" id="CountGraduate1">0</div><div>Graduate 1</div></li>
+		<li class="Bucket"><div class="InlineValue" id="Count5thYear">0</div><div>5th Year</div></li>
+		<li class="Bucket"><div class="InlineValue" id="CountOnLeave">0</div><div>On Leave</div></li>
+	</ul>
+</div>
+<div class="Legend">
+	<ul id="Changes" class="Buckets">
+		<li>
+			<b>Changes</b>
+		</li>
+	</ul>
+</div>
+<div class="Buttons">
+	<button type="button" class="Button BtnActive" onclick="progress()">Progress</button>
+	<button type="button" class="Button BtnActive" onclick="downloadSchoolYear()"><i class="fa-solid fa-file-excel"></i> School Year</button>
+	<div style="display: inline-block;"><div id="Wait"><i class="fas fa-spinner fa-spin"></i> working...</div></div>
+</div>
+<div class="Data">
+	<div><span id="RecordCount">...</span> records found</div>
+	<table class="Data Highlight TableSorter" id="List">
+		<thead>
+			<tr>
+				<th>Type</th>
+				<th>Name</th>
+				<th>School Year</th>
+				<th>Last Change</th>
+				<th>On Leave Since</th>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		<tfoot>
+			<tr class="NoData">
+				<td colspan="5">No data</td>
+			</tr>
+			<tr class="Hourglass">
+				<td colspan="5"><i class="fas fa-spinner fa-spin"></i> Loading...</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<div style="height: 40px;"></div>
+@*<script src="../../Scripts/ncsf.memberYearChange.js" type="text/javascript"></script>*@
+<script type="text/javascript">
+	const collegeYears = { 'Freshman': 'Freshman', 'Sophomore': 'Sophomore', 'Junior': 'Junior', 'Senior': 'Senior', 'Graduate1': 'Graduate 1', '5thYear': '5th Year' }
+	let members;
+
+	$(document).ready(() => {
+		bind();
+		$("#NavMembersYearChange").addClass("Selected")
+	})
+
+	const bind = () => {
+		$('#List tbody').empty();
+		$('#List .NoData').hide();
+		$('#List .Hourglass').show();
+		const url = `/api/Membership/Members/YearChangeMembers`;
+		axiosHelper
+			.get(url)
+			.then(result => {
+				$("#RecordCount").text(result.data.length)
+				$("#List tbody").empty();
+				$("#Counts").empty();
+				$("#List").trigger("destroy");
+				members = result.data;
+				const dateKeys = {};
+				if (members && members.length > 0) {
+					members.forEach(member => {
+						let tr = '';
+						tr += `<tr id="${member.Soid}" name="${member.NameFull}">`;
+						tr += `<td>${member.Type}</td>`;
+						tr += `<td><a href="/Member/Member/${member.Soid}">${member.NameFull}</a></td>`;
+						if (member.Type == 'Candidate')
+							member.YearInCollege = "Candidate";
+						tr += `<td>${member.YearInCollege}</td>`;
+						if (member.YearChangedOn) {
+							const dateKey = moment(member.YearChangedOn).format('MM/DD/YYYY');
+							if (dateKeys[dateKey])
+								dateKeys[dateKey]++;
+							else
+								dateKeys[dateKey] = 1;
+							tr += `<td class="Change${Object.keys(dateKeys).indexOf(dateKey)}">${dateKey}</td>`;
+						} else
+							tr += '<td></td>';
+						if (member.OnLeaveSince)
+							tr += `	<td>since ${moment(member.OnLeaveSince).format('MM/DD/YYYY')}</td>`;
+						else
+							tr += '<td></td>';
+						tr += `</tr>`;
+						$("#List tbody").append(tr)
+					})
+				} else {
+					$('#List .NoData').show();
+				}
+				$('#List .Hourglass').hide();
+				$("#List").tablesorter();
+				$("#Counts").append(`<span>${members.length} Students</span>`);
+				$(`#CountCandidate`).text(members.filter(m => m.YearInCollege == 'Candidate').length);
+				Object.keys(collegeYears).forEach(collegeYear => {
+					const label = collegeYears[collegeYear];
+					$(`#Count${collegeYear}`).text(members.filter(m => m.YearInCollege == label).length);
+				})
+				$('#CountOnLeave').text(members.filter(m => m.OnLeaveSince).length);
+				const dates = [];
+				Object.keys(dateKeys).forEach(dateKey => {
+					dates.push(moment(dateKey, 'MM/DD/YYYY').format('YYYYMMDD'));
+				})
+				$('.ChangeDate').parent().remove();
+				dates.sort().forEach(date => {
+					const dateKey = moment(date, 'YYYYMMDD').format('MM/DD/YYYY');
+					const cssclass = Object.keys(dateKeys).indexOf(dateKey);
+					let li = `<li class="Bucket Change${cssclass}">`;
+					li += `<div class="InlineValue ChangeDate">`;
+					li += dateKeys[dateKey];
+					li += '</div>';
+					li += '<div>';
+					li += dateKey;
+					li += '</div>';
+					li += '</li>';
+					$('#Changes').append(li);
+				})
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const progress = () => {
+		$("#Wait").show();
+		const url = '/api/Membership/Members/AdvanceCollegeYear';
+		axiosHelper
+			.patch(url)
+			.then(() => {
+				bind();
+				$("#Wait").hide();
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+
+	const downloadSchoolYear = () => {
+		var config = { responseType: 'blob' };
+		const url = `/api/Membership/Members/SchoolYear`;
+		axiosHelper
+			.get(url, config)
+			.then(response => {
+				const contentDisposition = response.headers['content-disposition']
+				const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+				const matches = filenameRegex.exec(contentDisposition);
+				const filename = matches != null && matches[1] ? matches[1].replace(/['"]/g, '') : 'untitled.pdf';
+				const blob = new Blob([response.data], { type: 'application/pdf' });
+				const url = window.URL.createObjectURL(blob);
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', filename);
+				document.body.appendChild(link);
+				link.click();
+				document.body.removeChild(link);
+			})
+			.catch(error => {
+				console.log(error);
+			});
+	}
+</script>
+<style>
+	.ChangeDate { border: 1px solid #c0c0c0; border-radius: 3px; background-color: #fff; padding: 0 3px; margin-right: 5px; }
+	.Change0 { background-color: rgb(255, 255, 0, 0.3) !important; }
+	.Change1 { background-color: rgb(255, 0, 255, 0.3) !important; }
+	.Change2 { background-color: rgb(0, 255, 255, 0.3) !important; }
+	.Change3 { background-color: rgb(127, 127, 0, 0.3) !important; }
+	.Change4 { background-color: rgb(127, 0, 127, 0.3) !important; }
+	.Change5 { background-color: rgb(0, 127, 127, 0.3) !important; }
+</style>

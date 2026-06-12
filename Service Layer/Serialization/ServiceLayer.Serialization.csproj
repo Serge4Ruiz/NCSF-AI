@@ -1,0 +1,131 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{914EA280-24CE-473F-9895-D6DEF16342FE}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>NCSF.Portal.ServiceLayer.Serialization</RootNamespace>
+    <AssemblyName>NCSF.Portal.ServiceLayer.Serialization</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetFrameworkProfile>
+    </TargetFrameworkProfile>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup>
+    <StartupObject />
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="LC.Core.Engine">
+      <HintPath>..\..\_lib\Logical Consulting\LC.Core.Engine.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SerializationManager.cs" />
+    <Compile Include="XmlCommunicationAdvisorEvaluation.cs" />
+    <Compile Include="XmlNominationApplication.cs" />
+    <Compile Include="XmlNominationNominationProcess.cs" />
+    <Compile Include="XmlNominationCandidate.cs" />
+    <Compile Include="XmlNominationApplicationField.cs" />
+    <Compile Include="XmlMembershipUniversity.cs" />
+    <Compile Include="XmlMembershipNote.cs" />
+    <Compile Include="XmlMembershipMemberChange.cs" />
+    <Compile Include="XmlMembershipAlumniGroup.cs" />
+    <Compile Include="XmlCommunicationTranscriptForm.cs" />
+    <Compile Include="XmlCommunicationStudentEvaluation.cs" />
+    <Compile Include="XmlCommunicationNote.cs" />
+    <Compile Include="XmlCommunicationGraduateForm.cs" />
+    <Compile Include="XmlCommunicationEmailSent.cs" />
+    <Compile Include="XmlCommunicationDocumentType.cs" />
+    <Compile Include="XmlNominationSchool.cs" />
+    <Compile Include="XmlCommunicationBlogPost.cs" />
+    <Compile Include="XmlAnalyticsAccountUsage.cs" />
+    <Compile Include="XmlAnalyticsAccountLogin.cs" />
+    <Compile Include="XmlAdminUser.cs" />
+    <Compile Include="XmlAdminTask.cs" />
+    <Compile Include="XmlAdminReport.cs" />
+    <Compile Include="XmlAdminReportDefinition.cs" />
+    <Compile Include="XmlMembershipCheck.cs" />
+    <Compile Include="XmlMembershipMemberCache.cs" />
+    <Compile Include="XmlMembershipMember.cs" />
+    <Compile Include="XmlBanquetProcess.cs" />
+    <Compile Include="XmlBanquetArea.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="XmlCollection.cs" />
+  </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\..\Common Layer\Core\CommonLayer.Core.csproj">
+      <Project>{3c75204e-15bb-42ff-a259-ee4e5c60546d}</Project>
+      <Name>CommonLayer.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Common Layer\Model\CommonLayer.Data.Model.csproj">
+      <Project>{4e927ec2-7a84-47bd-864f-16c4d54288d9}</Project>
+      <Name>CommonLayer.Data.Model</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Data Access Layer\Admin\DataAccessLayer.Admin.csproj">
+      <Project>{18E510FA-5439-4974-892C-3B640FC46BA9}</Project>
+      <Name>DataAccessLayer.Admin</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Data Access Layer\Analytics\DataAccessLayer.Analytics.csproj">
+      <Project>{E9D8998A-C5C5-4E6C-9581-F1E9227C79C3}</Project>
+      <Name>DataAccessLayer.Analytics</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Data Access Layer\Banquets\DataAccessLayer.Banquets.csproj">
+      <Project>{C5E9387C-82CD-4EEF-9E90-5D4C03B294B9}</Project>
+      <Name>DataAccessLayer.Banquets</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Data Access Layer\Communication\DataAccessLayer.Communication.csproj">
+      <Project>{2136234B-3AB4-4A18-B420-177D5F5794CA}</Project>
+      <Name>DataAccessLayer.Communication</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Data Access Layer\Membership\DataAccessLayer.Membership.csproj">
+      <Project>{AD86ED68-8F45-4F24-9ECE-F25AFA1E5591}</Project>
+      <Name>DataAccessLayer.Membership</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Data Access Layer\Nomination\DataAccessLayer.Nomination.csproj">
+      <Project>{CE5D2A40-172D-40F2-81F9-3D82AFAD648A}</Project>
+      <Name>DataAccessLayer.Nomination</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

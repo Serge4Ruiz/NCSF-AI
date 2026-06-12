@@ -1,0 +1,126 @@
+﻿<div class="ViewPanel Box">
+	<table class="Form">
+		<tr valign="top">
+			<td class="Caption">First Name</td>
+			<td class="Value" id="NameFirst"></td>
+			<td class="Caption">Middle Name</td>
+			<td class="Value" id="NameMiddle"></td>
+			<td class="Caption">Last Name</td>
+			<td class="Value" id="NameLast"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Email Address</td>
+			<td class="Value" id="EmailAddress"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Phone Number</td>
+			<td class="Value" id="PhoneType"></td>
+			<td class="Value" id="PhoneNumber"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Address</td>
+			<td class="Value" id="Address"></td>
+		</tr>
+	</table>
+	<table class="Form">
+		<tr valign="top">
+			<td class="Caption">GPA, non-weighted</td>
+			<td class="Value" id="GPANonWeighted.ToString"></td>
+			<td class="Caption">GPA, weighted</td>
+			<td class="Value" id="GPAWeighted.ToString"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">SAT Critical Reading</td>
+			<td class="Value" id="SATCriticalReading"></td>
+			<td class="Caption">SAT Math</td>
+			<td class="Value" id="SATMath"></td>
+			<td class="Caption">SAT Writing</td>
+			<td class="Value" id="SATWriting"></td>
+			<td class="Caption">SAT Total</td>
+			<td class="Value" id="SATTotal"></td>
+		</tr>
+		<tr valign="top">
+			<td class="Caption">Composite Act</td>
+			<td class="Value" id="CompositeAct"></td>
+		</tr>
+	</table>
+	<table class="Form">
+		<tr valign="top">
+			<td class="Caption">Recommended By</td>
+			<td class="Value" id="RecommendedBy"></td>
+			<td class="Caption">Counselor' Phone Number</td>
+			<td class="Value" id="CounselorPhoneNumber"></td>
+			<td class="Caption">Counselor's Email Address</td>
+			<td class="Value" id="CounselorEmailAddress" ></td>
+			<td class="Caption">School Title</td>
+			<td class="Value" id="SchoolTitle"></td>
+		</tr>
+	</table>
+	<table class="Form">
+		<tr valign="top">
+			<td class="Caption">Status</td>
+			<td class="Value" id="Status"></td>
+			<td class="Caption">Recommendation</td>
+			<td class="Value" id="HasRecommendation"></td>
+			<td class="Caption">SAT Score</td>
+			<td class="Value " id="HasSATScore"></td>
+			<td class="Caption">Transcript</td>
+			<td class="Value" id="HasTranscript"></td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	var model;
+
+	const bind = () => {
+		model = {};
+		$("#NameFirst").val(model.NameFirst);
+		$("#NameMiddle").val(model.NameMiddle);
+		$("#NameLast").val(model.NameLast);
+		$("#EmailAddress").val(model.EmailAddress);
+		$("#PhoneType").val(model.PhoneType);
+		$("#PhoneNumber").val(model.PhoneNumber);
+		$("#Address").val(model.Address);
+		$("#GPANonWeighted").val(model.GPANonWeighted);
+		$("#GPAWeighted").val(model.GPAWeighted);
+		$("#SATCriticalReading").val(model.SATCriticalReading);
+		$("#SATMath").val(model.SATMath);
+		$("#SATWriting").val(model.SATWriting);
+		$("#SATTotal").val(model.SATTotal);
+		$("#CompositeAct").val(model.CompositeAct);
+		$("#RecommendedBy").val(model.RecommendedBy);
+		$("#CounselorPhoneNumber").val(model.CounselorPhoneNumber);
+		$("#CounselorEmailAddress").val(model.CounselorEmailAddress);
+		$("#SchoolTitle").val(model.SchoolTitle);
+		$("#Status").val(model.Status);
+		$("#HasRecommendation").val(model.HasRecommendation);
+		$("#HasSATScore").val(model.HasSATScore);
+		$("#HasTranscript").val(model.HasTranscript);
+	}
+
+	const read = () => {
+		model = {};
+		model.NameFirst = $("#NameFirst").val();
+		model.NameMiddle = $("#NameMiddle").val();
+		model.NameLast = $("#NameLast").val();
+		model.EmailAddress = $("#EmailAddress").val();
+		model.PhoneType = $("#PhoneType").val();
+		model.PhoneNumber = $("#PhoneNumber").val();
+		model.Address = $("#Address").val();
+		model.GPANonWeighted = $("#GPANonWeighted").val();
+		model.GPAWeighted = $("#GPAWeighted").val();
+		model.SATCriticalReading = $("#SATCriticalReading").val();
+		model.SATMath = $("#SATMath").val();
+		model.SATWriting = $("#SATWriting").val();
+		model.SATTotal = $("#SATTotal").val();
+		model.CompositeAct = $("#CompositeAct").val();
+		model.RecommendedBy = $("#RecommendedBy").val();
+		model.CounselorPhone = $("#CounselorPhone").val();
+		model.SchoolTitle = $("#SchoolTitle").val();
+		model.Status = $("#Status").val();
+		model.HasRecommendation = $("#HasRecommendation").val();
+		model.HasSATScore = $("#HasSATScore").val();
+		model.HasTranscript = $("#HasTranscript").val();
+	}
+</script>
+

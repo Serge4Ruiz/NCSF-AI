@@ -1,0 +1,29 @@
+﻿@{
+	var user = Session["User"] as NCSF.Portal.BusinessLayer.Admin.Model.User;
+	if (user == null)
+	{
+		user = new NCSF.Portal.BusinessLayer.Admin.Model.User();
+		user.ScreenName = "John";
+	}
+}
+<!DOCTYPE html>
+<html>
+<head>
+	<title>NCSF - Access Denied</title>
+	<link href="/Content/SitePublic.css" rel="stylesheet" type="text/css" />
+	<script src="/Scripts/jQuery/jquery.min.js" type="text/javascript"></script>
+	<script src="/Scripts/ncsf.public.js" type="text/javascript"></script>
+</head>
+<body>
+	<div class="Page">
+		<div class="Header">
+			<h1>Northern California Scholarships Foundation</h1>
+			<div class="Subtitle">Progress Through Education</div>
+		</div>
+	<div class="Main">
+		<div>You have landed on this page the link that you have used has expired.</div>
+		<div>Go back to the <a href="https://www.ncsfscholarships.org/Credentials/Membership">Login page</a></div>
+	</div>
+</div>
+</body>
+</html>

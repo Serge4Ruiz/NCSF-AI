@@ -1,0 +1,1092 @@
+<html>
+<head>
+<style>
+	body { font-family: Calibri; font-size: 11pt; }
+	h2 { font-family: Calibri; font-size: 14pt; }
+	h3 { font-family: Calibri; font-size: 12pt; }
+</style>
+</head>
+<body>
+<ul>
+<li>Company Name: <b>NCSF</b></li>
+<li>Project Name: <b>Portal</b></li>
+<li>Root Path: <b>C:\Development\FAM\NCSF-2025</b></li>
+<li>IIS Port: <b>2700</b></li>
+</ul>
+
+<h2>Analytics [MongoDB]</h2>
+<h3>AccountLogin [Doc]</h3>
+<ul>
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>LoggedInOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>LoggedInOn|DateTime</span>] &mdash; 
+<li><b>Browser</b> [<span style='font-family: Courier New; font-size: 10pt;'>Browser|string</span>] &mdash; 
+<li><b>LoggedOffOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>LoggedOffOn|DateTime</span>] &mdash; 
+</ul>
+<h3>AccountUsage [Doc]</h3>
+<ul>
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>CalledOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>CalledOn|DateTime</span>] &mdash; 
+<li><b>URL</b> [<span style='font-family: Courier New; font-size: 10pt;'>URL|string</span>] &mdash; 
+</ul>
+<h2>Admin [MongoDB]</h2>
+<h3>User [Doc]</h3>
+<ul>
+<li><b>UserName</b> [<span style='font-family: Courier New; font-size: 10pt;'>UserName|string</span>] &mdash; 
+<li><b>Password</b> [<span style='font-family: Courier New; font-size: 10pt;'>Password|string</span>] &mdash; 
+<li><b>ScreenName</b> [<span style='font-family: Courier New; font-size: 10pt;'>ScreenName|string</span>] &mdash; 
+<li><b>EmailAddress</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddress|string</span>] &mdash; 
+<li><b>ExpiresOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ExpiresOn|DateTime</span>] &mdash; 
+<li><b>Role</b> [<span style='font-family: Courier New; font-size: 10pt;'>Role|string</span>] &mdash; 
+<li><b>Reference</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reference|Guid</span>] &mdash; 
+<li><b>IsNew</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsNew|bool</span>] &mdash; 
+<li><b>Reset</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reset|bool</span>] &mdash; 
+</ul>
+<h3>Task [Doc]</h3>
+<ul>
+<li><b>OriginatorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>OriginatorSoid|string</span>] &mdash; 
+<li><b>OriginatorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>OriginatorName|string</span>] &mdash; 
+<li><b>AssigneeSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AssigneeSoid|string</span>] &mdash; 
+<li><b>AssigneeName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AssigneeName|string</span>] &mdash; 
+<li><b>Status</b> [<span style='font-family: Courier New; font-size: 10pt;'>Status|string</span>] &mdash; 
+<li><b>Priority</b> [<span style='font-family: Courier New; font-size: 10pt;'>Priority|int</span>] &mdash; 
+<li><b>UpdatedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>UpdatedOn|DateTime</span>] &mdash; 
+<li><b>DueOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>DueOn|DateTime</span>] &mdash; 
+<li><b>Category</b> [<span style='font-family: Courier New; font-size: 10pt;'>Category|string</span>] &mdash; 
+<li><b>Tags</b> [<span style='font-family: Courier New; font-size: 10pt;'>Tags|string</span>] &mdash; 
+<li><b>Subject</b> [<span style='font-family: Courier New; font-size: 10pt;'>Subject|string</span>] &mdash; 
+<li><b>Description</b> [<span style='font-family: Courier New; font-size: 10pt;'>Description|string</span>] &mdash; 
+<li><b>Resolution</b> [<span style='font-family: Courier New; font-size: 10pt;'>Resolution|string</span>] &mdash; 
+<li><b>VersionFound</b> [<span style='font-family: Courier New; font-size: 10pt;'>VersionFound|string</span>] &mdash; 
+<li><b>VersionFixed</b> [<span style='font-family: Courier New; font-size: 10pt;'>VersionFixed|string</span>] &mdash; 
+<li><b>Comments</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comments|TaskComment</span>] &mdash; 
+<li><b>History</b> [<span style='font-family: Courier New; font-size: 10pt;'>History|TaskHistory</span>] &mdash; 
+<li><b>Attchments</b> [<span style='font-family: Courier New; font-size: 10pt;'>Attchments|TaskAttachment</span>] &mdash; 
+</ul>
+<h3>TaskComment [Obj]</h3>
+<ul>
+<li><b>AuthorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AuthorSoid|string</span>] &mdash; 
+<li><b>AuthorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AuthorName|string</span>] &mdash; 
+<li><b>Content</b> [<span style='font-family: Courier New; font-size: 10pt;'>Content|string</span>] &mdash; 
+</ul>
+<h3>TaskHistory [Obj]</h3>
+<ul>
+<li><b>FieldName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FieldName|string</span>] &mdash; 
+<li><b>OldValue</b> [<span style='font-family: Courier New; font-size: 10pt;'>OldValue|string</span>] &mdash; 
+<li><b>NewValue</b> [<span style='font-family: Courier New; font-size: 10pt;'>NewValue|string</span>] &mdash; 
+<li><b>ChangeBySoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>ChangeBySoid|string</span>] &mdash; 
+<li><b>ChangeByName</b> [<span style='font-family: Courier New; font-size: 10pt;'>ChangeByName|string</span>] &mdash; 
+</ul>
+<h3>TaskAttachment [Obj]</h3>
+<ul>
+<li><b>FileName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FileName|string</span>] &mdash; 
+<li><b>Size</b> [<span style='font-family: Courier New; font-size: 10pt;'>Size|int</span>] &mdash; 
+<li><b>Reference</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reference|Guid</span>] &mdash; 
+<li><b>PostedBySoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>PostedBySoid|string</span>] &mdash; 
+<li><b>PostedByName</b> [<span style='font-family: Courier New; font-size: 10pt;'>PostedByName|string</span>] &mdash; 
+</ul>
+<h3>ReportDefinition [Doc]</h3>
+<ul>
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>Path</b> [<span style='font-family: Courier New; font-size: 10pt;'>Path|string</span>] &mdash; 
+<li><b>LastRunOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>LastRunOn|DateTime</span>] &mdash; 
+<li><b>NextRunOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>NextRunOn|DateTime</span>] &mdash; 
+</ul>
+<h3>Report [Doc]</h3>
+<ul>
+<li><b>ReportType</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReportType|string</span>] &mdash; 
+<li><b>ReportSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReportSoid|string</span>] &mdash; 
+<li><b>OriginatorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>OriginatorName|string</span>] &mdash; 
+<li><b>OriginatorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>OriginatorSoid|string</span>] &mdash; 
+<li><b>ReportFullName</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReportFullName|string</span>] &mdash; 
+<li><b>RecordCount</b> [<span style='font-family: Courier New; font-size: 10pt;'>RecordCount|int</span>] &mdash; 
+</ul>
+<h2>Membership [MongoDB]</h2>
+<h3>Member [Doc]</h3>
+<ul>
+<li><b>UserSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>UserSoid|string</span>] &mdash; 
+<li><b>AdvisorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorSoid|string</span>] &mdash; 
+<li><b>AdvisorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorName|string</span>] &mdash; 
+<li><b>AdvisorPhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorPhoneNumber|string</span>] &mdash; 
+<li><b>AdvisorEmailAddress</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorEmailAddress|string</span>] &mdash; 
+<li><b>SchoolSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>SchoolSoid|string</span>] &mdash; 
+<li><b>SchoolName</b> [<span style='font-family: Courier New; font-size: 10pt;'>SchoolName|string</span>] &mdash; 
+<li><b>Reference</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reference|Guid</span>] &mdash; 
+<li><b>Type</b> [<span style='font-family: Courier New; font-size: 10pt;'>Type|string</span>] &mdash; 
+<li><b>NameFirst</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameFirst|string</span>] &mdash; 
+<li><b>NameMiddle</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameMiddle|string</span>] &mdash; 
+<li><b>NameLast</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameLast|string</span>] &mdash; 
+<li><b>NameFull</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameFull|string</span>] &mdash; 
+<li><b>BornOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>BornOn|DateTime</span>] &mdash; 
+<li><b>Birth Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>BirthdayDate|string</span>] &mdash; 
+<li><b>BirthPlace</b> [<span style='font-family: Courier New; font-size: 10pt;'>BirthPlace|string</span>] &mdash; 
+<li><b>Citizenship</b> [<span style='font-family: Courier New; font-size: 10pt;'>Citizenship|string</span>] &mdash; 
+<li><b>MaritalStatus</b> [<span style='font-family: Courier New; font-size: 10pt;'>MaritalStatus|string</span>] &mdash; 
+<li><b>SpouseName</b> [<span style='font-family: Courier New; font-size: 10pt;'>SpouseName|string</span>] &mdash; 
+<li><b>BanquetAreaSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetAreaSoid|string</span>] &mdash; 
+<li><b>BanquetAreaName</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetAreaName|string</span>] &mdash; 
+<li><b>Foundation</b> [<span style='font-family: Courier New; font-size: 10pt;'>Foundation|string</span>] &mdash; 
+<li><b>University</b> [<span style='font-family: Courier New; font-size: 10pt;'>University|string</span>] &mdash; 
+<li><b>Major</b> [<span style='font-family: Courier New; font-size: 10pt;'>Major|string</span>] &mdash; 
+<li><b>EnteredOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>EnteredOn|DateTime</span>] &mdash; 
+<li><b>Entered Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>EnteredDate|string</span>] &mdash; 
+<li><b>AwardedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>AwardedOn|DateTime</span>] &mdash; 
+<li><b>Awarded Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>AwardedDate|string</span>] &mdash; 
+<li><b>SchoolStatus</b> [<span style='font-family: Courier New; font-size: 10pt;'>SchoolStatus|string</span>] &mdash; 
+<li><b>Occupation</b> [<span style='font-family: Courier New; font-size: 10pt;'>Occupation|string</span>] &mdash; 
+<li><b>Expertise</b> [<span style='font-family: Courier New; font-size: 10pt;'>Expertise|string</span>] &mdash; 
+<li><b>Company</b> [<span style='font-family: Courier New; font-size: 10pt;'>Company|string</span>] &mdash; 
+<li><b>HighSchool</b> [<span style='font-family: Courier New; font-size: 10pt;'>HighSchool|string</span>] &mdash; 
+<li><b>YearInCollege</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearInCollege|string</span>] &mdash; 
+<li><b>Addresses</b> [<span style='font-family: Courier New; font-size: 10pt;'>Addresses|Address</span>] &mdash; 
+<li><b>PhoneNumbers</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneNumbers|PhoneNumber</span>] &mdash; 
+<li><b>EmailAddresses</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddresses|EmailAddress</span>] &mdash; 
+<li><b>UnderAchiever</b> [<span style='font-family: Courier New; font-size: 10pt;'>UnderAchiever|bool</span>] &mdash; 
+<li><b>IsCandidate</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsCandidate|bool</span>] &mdash; 
+<li><b>IsStudent</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsStudent|bool</span>] &mdash; 
+<li><b>IsGraduated</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsGraduated|bool</span>] &mdash; 
+<li><b>IsAdvisor</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsAdvisor|bool</span>] &mdash; 
+<li><b>IsTrustee</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsTrustee|bool</span>] &mdash; 
+<li><b>IsDonor</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsDonor|bool</span>] &mdash; 
+<li><b>IsStaff</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsStaff|bool</span>] &mdash; 
+<li><b>IsInactive</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsInactive|bool</span>] &mdash; 
+<li><b>Source</b> [<span style='font-family: Courier New; font-size: 10pt;'>Source|string</span>] &mdash; 
+<li><b>Errors</b> [<span style='font-family: Courier New; font-size: 10pt;'>Errors|string</span>] &mdash; 
+<li><b>YearChangedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearChangedOn|DateTime</span>] &mdash; 
+<li><b>FolderReference</b> [<span style='font-family: Courier New; font-size: 10pt;'>FolderReference|Guid</span>] &mdash; 
+<li><b>SelectedPicture</b> [<span style='font-family: Courier New; font-size: 10pt;'>SelectedPicture|Guid</span>] &mdash; 
+<li><b>Pictures</b> [<span style='font-family: Courier New; font-size: 10pt;'>Pictures|MemberPicture</span>] &mdash; 
+<li><b>Statuses</b> [<span style='font-family: Courier New; font-size: 10pt;'>Statuses|StatusHistory</span>] &mdash; 
+<li><b>Checks</b> [<span style='font-family: Courier New; font-size: 10pt;'>Checks|MemberCheck</span>] &mdash; 
+<li><b>Transcripts</b> [<span style='font-family: Courier New; font-size: 10pt;'>Transcripts|Transcript</span>] &mdash; 
+<li><b>Probations</b> [<span style='font-family: Courier New; font-size: 10pt;'>Probations|Probation</span>] &mdash; 
+<li><b>Leaves</b> [<span style='font-family: Courier New; font-size: 10pt;'>Leaves|Leave</span>] &mdash; 
+<li><b>Banquets</b> [<span style='font-family: Courier New; font-size: 10pt;'>Banquets|MemberBanquetAttendance</span>] &mdash; 
+<li><b>Documents</b> [<span style='font-family: Courier New; font-size: 10pt;'>Documents|MemberDocument</span>] &mdash; 
+<li><b>Students</b> [<span style='font-family: Courier New; font-size: 10pt;'>Students|AdvisorStudent</span>] &mdash; 
+<li><b>NoteSoids</b> [<span style='font-family: Courier New; font-size: 10pt;'>NoteSoids|string</span>] &mdash; 
+<li><b>ChangeSoids</b> [<span style='font-family: Courier New; font-size: 10pt;'>ChangeSoids|string</span>] &mdash; 
+</ul>
+<h3>AdvisorStudent [Obj]</h3>
+<ul>
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>PhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneNumber|string</span>] &mdash; 
+<li><b>EmailAddress</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddress|string</span>] &mdash; 
+<li><b>YearInCollege</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearInCollege|string</span>] &mdash; 
+</ul>
+<h3>MemberCache [Doc]</h3>
+<ul>
+<li><b>Type</b> [<span style='font-family: Courier New; font-size: 10pt;'>Type|string</span>] &mdash; 
+<li><b>NameFull</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameFull|string</span>] &mdash; 
+<li><b>AdvisorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorName|string</span>] &mdash; 
+<li><b>Foundation</b> [<span style='font-family: Courier New; font-size: 10pt;'>Foundation|string</span>] &mdash; 
+<li><b>BanquetAreaName</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetAreaName|string</span>] &mdash; 
+<li><b>University</b> [<span style='font-family: Courier New; font-size: 10pt;'>University|string</span>] &mdash; 
+<li><b>YearInCollege</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearInCollege|string</span>] &mdash; 
+<li><b>AwardedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>AwardedOn|DateTime</span>] &mdash; 
+<li><b>IsCandidate</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsCandidate|bool</span>] &mdash; 
+<li><b>IsStudent</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsStudent|bool</span>] &mdash; 
+<li><b>IsGraduated</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsGraduated|bool</span>] &mdash; 
+<li><b>IsAdvisor</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsAdvisor|bool</span>] &mdash; 
+<li><b>IsTrustee</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsTrustee|bool</span>] &mdash; 
+<li><b>IsDonor</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsDonor|bool</span>] &mdash; 
+<li><b>IsStaff</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsStaff|bool</span>] &mdash; 
+<li><b>IsInactive</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsInactive|bool</span>] &mdash; 
+<li><b>OnProbation</b> [<span style='font-family: Courier New; font-size: 10pt;'>OnProbation|bool</span>] &mdash; 
+<li><b>OnLeave</b> [<span style='font-family: Courier New; font-size: 10pt;'>OnLeave|bool</span>] &mdash; 
+</ul>
+<h3>MemberPicture [Obj]</h3>
+<ul>
+<li><b>OriginalFileName</b> [<span style='font-family: Courier New; font-size: 10pt;'>OriginalFileName|string</span>] &mdash; 
+<li><b>OriginalSize</b> [<span style='font-family: Courier New; font-size: 10pt;'>OriginalSize|int</span>] &mdash; 
+<li><b>OriginalWidth</b> [<span style='font-family: Courier New; font-size: 10pt;'>OriginalWidth|int</span>] &mdash; 
+<li><b>OriginalHeight</b> [<span style='font-family: Courier New; font-size: 10pt;'>OriginalHeight|int</span>] &mdash; 
+<li><b>Reference</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reference|Guid</span>] &mdash; 
+<li><b>Size</b> [<span style='font-family: Courier New; font-size: 10pt;'>Size|int</span>] &mdash; 
+<li><b>ApprovedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApprovedOn|DateTime</span>] &mdash; 
+<li><b>ApprovedBySoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApprovedBySoid|string</span>] &mdash; 
+<li><b>RejectedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>RejectedOn|DateTime</span>] &mdash; 
+<li><b>RejectedBySoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>RejectedBySoid|string</span>] &mdash; 
+<li><b>Status</b> [<span style='font-family: Courier New; font-size: 10pt;'>Status|int</span>] &mdash; 
+</ul>
+<h3>StatusHistory [Obj]</h3>
+<ul>
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>ChangedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ChangedOn|DateTime</span>] &mdash; 
+<li><b>Status</b> [<span style='font-family: Courier New; font-size: 10pt;'>Status|string</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+</ul>
+<h3>Address [Obj]</h3>
+<ul>
+<li><b>BusinessName</b> [<span style='font-family: Courier New; font-size: 10pt;'>BusinessName|string</span>] &mdash; 
+<li><b>Type</b> [<span style='font-family: Courier New; font-size: 10pt;'>Type|string</span>] &mdash; 
+<li><b>Street</b> [<span style='font-family: Courier New; font-size: 10pt;'>Street|string</span>] &mdash; 
+<li><b>Line2</b> [<span style='font-family: Courier New; font-size: 10pt;'>Line2|string</span>] &mdash; 
+<li><b>City</b> [<span style='font-family: Courier New; font-size: 10pt;'>City|string</span>] &mdash; 
+<li><b>State</b> [<span style='font-family: Courier New; font-size: 10pt;'>State|string</span>] &mdash; 
+<li><b>ZipCode</b> [<span style='font-family: Courier New; font-size: 10pt;'>ZipCode|string</span>] &mdash; 
+<li><b>Verified</b> [<span style='font-family: Courier New; font-size: 10pt;'>Verified|bool</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Primary</b> [<span style='font-family: Courier New; font-size: 10pt;'>Primary|bool</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>Error</b> [<span style='font-family: Courier New; font-size: 10pt;'>Error|string</span>] &mdash; 
+</ul>
+<h3>PhoneNumber [Obj]</h3>
+<ul>
+<li><b>Type</b> [<span style='font-family: Courier New; font-size: 10pt;'>Type|string</span>] &mdash; 
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>Number</b> [<span style='font-family: Courier New; font-size: 10pt;'>Number|string</span>] &mdash; 
+<li><b>Extension</b> [<span style='font-family: Courier New; font-size: 10pt;'>Extension|string</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Verified</b> [<span style='font-family: Courier New; font-size: 10pt;'>Verified|bool</span>] &mdash; 
+<li><b>Primary</b> [<span style='font-family: Courier New; font-size: 10pt;'>Primary|bool</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>Error</b> [<span style='font-family: Courier New; font-size: 10pt;'>Error|string</span>] &mdash; 
+</ul>
+<h3>EmailAddress [Obj]</h3>
+<ul>
+<li><b>Type</b> [<span style='font-family: Courier New; font-size: 10pt;'>Type|string</span>] &mdash; 
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>Address</b> [<span style='font-family: Courier New; font-size: 10pt;'>Address|string</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Verified</b> [<span style='font-family: Courier New; font-size: 10pt;'>Verified|bool</span>] &mdash; 
+<li><b>Primary</b> [<span style='font-family: Courier New; font-size: 10pt;'>Primary|bool</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>Error</b> [<span style='font-family: Courier New; font-size: 10pt;'>Error|string</span>] &mdash; 
+</ul>
+<h3>Check [Doc]</h3>
+<ul>
+<li><b>StudentName</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentName|string</span>] &mdash; 
+<li><b>StudentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentSoid|string</span>] &mdash; 
+<li><b>YearInCollege</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearInCollege|string</span>] &mdash; 
+<li><b>Amount</b> [<span style='font-family: Courier New; font-size: 10pt;'>Amount|float</span>] &mdash; 
+<li><b>CheckNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>CheckNumber|string</span>] &mdash; 
+<li><b>Recipient</b> [<span style='font-family: Courier New; font-size: 10pt;'>Recipient|string</span>] &mdash; 
+<li><b>AddressSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddressSoid|string</span>] &mdash; 
+<li><b>PrintedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>PrintedOn|DateTime</span>] &mdash; 
+<li><b>PrintedOnDate</b> [<span style='font-family: Courier New; font-size: 10pt;'>PrintedOnDate|string</span>] &mdash; 
+<li><b>SentOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>SentOn|DateTime</span>] &mdash; 
+<li><b>ReturnedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReturnedOn|DateTime</span>] &mdash; 
+<li><b>Comments</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comments|string</span>] &mdash; 
+<li><b>Cashed</b> [<span style='font-family: Courier New; font-size: 10pt;'>Cashed|bool</span>] &mdash; 
+<li><b>FileMakerProSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>FileMakerProSoid|string</span>] &mdash; 
+<li><b>Error</b> [<span style='font-family: Courier New; font-size: 10pt;'>Error|string</span>] &mdash; 
+</ul>
+<h3>MemberCheck [Obj]</h3>
+<ul>
+<li><b>CheckSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>CheckSoid|string</span>] &mdash; 
+<li><b>Amount</b> [<span style='font-family: Courier New; font-size: 10pt;'>Amount|float</span>] &mdash; 
+<li><b>CheckNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>CheckNumber|string</span>] &mdash; 
+<li><b>PrintedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>PrintedOn|DateTime</span>] &mdash; 
+</ul>
+<h3>Note [Doc]</h3>
+<ul>
+<li><b>StudentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentSoid|string</span>] &mdash; 
+<li><b>StudentName</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentName|string</span>] &mdash; 
+<li><b>AdvisorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorSoid|string</span>] &mdash; 
+<li><b>AdvisorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorName|string</span>] &mdash; 
+<li><b>Content</b> [<span style='font-family: Courier New; font-size: 10pt;'>Content|string</span>] &mdash; 
+<li><b>Reviewed</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reviewed|bool</span>] &mdash; 
+<li><b>ReviewedBy</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReviewedBy|string</span>] &mdash; 
+<li><b>ReviewedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReviewedOn|DateTime</span>] &mdash; 
+<li><b>Comments</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comments|string</span>] &mdash; 
+</ul>
+<h3>Transcript [Obj]</h3>
+<ul>
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>University</b> [<span style='font-family: Courier New; font-size: 10pt;'>University|string</span>] &mdash; 
+<li><b>GPA</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPA|float</span>] &mdash; 
+<li><b>PeriodStart</b> [<span style='font-family: Courier New; font-size: 10pt;'>PeriodStart|DateTime</span>] &mdash; 
+<li><b>PeriodEnd</b> [<span style='font-family: Courier New; font-size: 10pt;'>PeriodEnd|DateTime</span>] &mdash; 
+<li><b>ReportedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReportedOn|DateTime</span>] &mdash; 
+<li><b>Comment</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comment|string</span>] &mdash; 
+<li><b>FileMakerProSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>FileMakerProSoid|string</span>] &mdash; 
+<li><b>Error</b> [<span style='font-family: Courier New; font-size: 10pt;'>Error|string</span>] &mdash; 
+</ul>
+<h3>MemberChange [Doc]</h3>
+<ul>
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>ObjectName</b> [<span style='font-family: Courier New; font-size: 10pt;'>ObjectName|string</span>] &mdash; 
+<li><b>RecordSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>RecordSoid|string</span>] &mdash; 
+<li><b>FieldName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FieldName|string</span>] &mdash; 
+<li><b>OldValue</b> [<span style='font-family: Courier New; font-size: 10pt;'>OldValue|string</span>] &mdash; 
+<li><b>NewValue</b> [<span style='font-family: Courier New; font-size: 10pt;'>NewValue|string</span>] &mdash; 
+<li><b>MemberChangeReviewers</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberChangeReviewers|MemberChangeReviewer</span>] &mdash; 
+</ul>
+<h3>MemberChangeReviewer [Obj]</h3>
+<ul>
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>ReviewedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReviewedOn|DateTime</span>] &mdash; 
+</ul>
+<h3>Probation [Obj]</h3>
+<ul>
+<li><b>StudentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentSoid|string</span>] &mdash; 
+<li><b>StartedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>StartedOn|DateTime</span>] &mdash; 
+<li><b>FinishedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>FinishedOn|DateTime</span>] &mdash; 
+<li><b>Reason</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reason|string</span>] &mdash; 
+<li><b>Comments</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comments|string</span>] &mdash; 
+</ul>
+<h3>Leave [Obj]</h3>
+<ul>
+<li><b>StudentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentSoid|string</span>] &mdash; 
+<li><b>StartedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>StartedOn|DateTime</span>] &mdash; 
+<li><b>FinishedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>FinishedOn|DateTime</span>] &mdash; 
+<li><b>Reason</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reason|string</span>] &mdash; 
+<li><b>Comments</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comments|string</span>] &mdash; 
+</ul>
+<h3>University [Doc]</h3>
+<ul>
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>AddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrStreet|string</span>] &mdash; 
+<li><b>AddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrCity|string</span>] &mdash; 
+<li><b>AddrState</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrState|string</span>] &mdash; 
+<li><b>AddrZipCode</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrZipCode|string</span>] &mdash; 
+<li><b>Students</b> [<span style='font-family: Courier New; font-size: 10pt;'>Students|int</span>] &mdash; 
+<li><b>Advisors</b> [<span style='font-family: Courier New; font-size: 10pt;'>Advisors|int</span>] &mdash; 
+</ul>
+<h3>AlumniGroup [Doc]</h3>
+<ul>
+<li><b>Year</b> [<span style='font-family: Courier New; font-size: 10pt;'>Year|int</span>] &mdash; 
+<li><b>Order</b> [<span style='font-family: Courier New; font-size: 10pt;'>Order|int</span>] &mdash; 
+<li><b>GroupName</b> [<span style='font-family: Courier New; font-size: 10pt;'>GroupName|string</span>] &mdash; 
+<li><b>CheckCount</b> [<span style='font-family: Courier New; font-size: 10pt;'>CheckCount|int</span>] &mdash; 
+<li><b>CheckAmount</b> [<span style='font-family: Courier New; font-size: 10pt;'>CheckAmount|float</span>] &mdash; 
+<li><b>Members</b> [<span style='font-family: Courier New; font-size: 10pt;'>Members|AlumniGroupMember</span>] &mdash; 
+</ul>
+<h3>AlumniGroupMember [Obj]</h3>
+<ul>
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+</ul>
+<h3>MemberBanquetAttendance [Obj]</h3>
+<ul>
+<li><b>BanquetSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetSoid|string</span>] &mdash; 
+<li><b>BanquetName</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetName|string</span>] &mdash; 
+<li><b>Banquet Date Time</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetDateTime|string</span>] &mdash; 
+<li><b>BanquetDate</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetDate|DateTime</span>] &mdash; 
+<li><b>YearInCollege</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearInCollege|string</span>] &mdash; 
+<li><b>Meal Choice</b> [<span style='font-family: Courier New; font-size: 10pt;'>MealChoice|string</span>] &mdash; 
+<li><b>Is Driver</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsDriver|bool</span>] &mdash; 
+<li><b>RSVP</b> [<span style='font-family: Courier New; font-size: 10pt;'>RSVP|bool</span>] &mdash; 
+<li><b>RSVP Timestamp</b> [<span style='font-family: Courier New; font-size: 10pt;'>RSVPTimestamp|string</span>] &mdash; 
+<li><b>Attending</b> [<span style='font-family: Courier New; font-size: 10pt;'>Attending|bool</span>] &mdash; 
+<li><b>Present</b> [<span style='font-family: Courier New; font-size: 10pt;'>Present|bool</span>] &mdash; 
+<li><b>Comment</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comment|string</span>] &mdash; 
+</ul>
+<h3>MemberDocument [Obj]</h3>
+<ul>
+<li><b>DocumentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentSoid|string</span>] &mdash; 
+<li><b>DocumentKey</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentKey|string</span>] &mdash; 
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>EmailedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailedOn|DateTime</span>] &mdash; 
+<li><b>MailedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>MailedOn|DateTime</span>] &mdash; 
+<li><b>Replied</b> [<span style='font-family: Courier New; font-size: 10pt;'>Replied|DateTime</span>] &mdash; 
+</ul>
+<h3>MemberReport [Doc]</h3>
+<ul>
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>Description</b> [<span style='font-family: Courier New; font-size: 10pt;'>Description|string</span>] &mdash; 
+<li><b>Definition</b> [<span style='font-family: Courier New; font-size: 10pt;'>Definition|string</span>] &mdash; 
+<li><b>FilterFields</b> [<span style='font-family: Courier New; font-size: 10pt;'>FilterFields|MemberReportFilter</span>] &mdash; 
+<li><b>FilterColumns</b> [<span style='font-family: Courier New; font-size: 10pt;'>FilterColumns|MemberReportColumn</span>] &mdash; 
+<li><b>FilterRuns</b> [<span style='font-family: Courier New; font-size: 10pt;'>FilterRuns|MemberReportRun</span>] &mdash; 
+</ul>
+<h3>MemberReportFilter [Obj]</h3>
+<ul>
+<li><b>FieldName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FieldName|string</span>] &mdash; 
+<li><b>FieldValue</b> [<span style='font-family: Courier New; font-size: 10pt;'>FieldValue|string</span>] &mdash; 
+<li><b>RanBy</b> [<span style='font-family: Courier New; font-size: 10pt;'>RanBy|string</span>] &mdash; 
+<li><b>FileName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FileName|string</span>] &mdash; 
+</ul>
+<h3>MemberReportColumn [Obj]</h3>
+<ul>
+<li><b>FieldName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FieldName|string</span>] &mdash; 
+</ul>
+<h3>MemberReportRun [Obj]</h3>
+<ul>
+</ul>
+<h2>Nomination [MongoDB]</h2>
+<h3>School [Doc]</h3>
+<ul>
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>District</b> [<span style='font-family: Courier New; font-size: 10pt;'>District|string</span>] &mdash; 
+<li><b>Contact</b> [<span style='font-family: Courier New; font-size: 10pt;'>Contact|string</span>] &mdash; 
+<li><b>AccessCode</b> [<span style='font-family: Courier New; font-size: 10pt;'>AccessCode|Guid</span>] &mdash; 
+<li><b>UserName</b> [<span style='font-family: Courier New; font-size: 10pt;'>UserName|string</span>] &mdash; 
+<li><b>Password</b> [<span style='font-family: Courier New; font-size: 10pt;'>Password|string</span>] &mdash; 
+<li><b>LineNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>LineNumber|int</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Verified</b> [<span style='font-family: Courier New; font-size: 10pt;'>Verified|bool</span>] &mdash; 
+<li><b>Addresses</b> [<span style='font-family: Courier New; font-size: 10pt;'>Addresses|SchoolAddress</span>] &mdash; 
+<li><b>PhoneNumbers</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneNumbers|SchoolPhoneNumber</span>] &mdash; 
+<li><b>EmailAddresses</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddresses|SchoolEmailAddress</span>] &mdash; 
+<li><b>Students</b> [<span style='font-family: Courier New; font-size: 10pt;'>Students|SchoolStudent</span>] &mdash; 
+</ul>
+<h3>SchoolAddress [Obj]</h3>
+<ul>
+<li><b>Type</b> [<span style='font-family: Courier New; font-size: 10pt;'>Type|string</span>] &mdash; 
+<li><b>Street</b> [<span style='font-family: Courier New; font-size: 10pt;'>Street|string</span>] &mdash; 
+<li><b>Line2</b> [<span style='font-family: Courier New; font-size: 10pt;'>Line2|string</span>] &mdash; 
+<li><b>City</b> [<span style='font-family: Courier New; font-size: 10pt;'>City|string</span>] &mdash; 
+<li><b>State</b> [<span style='font-family: Courier New; font-size: 10pt;'>State|string</span>] &mdash; 
+<li><b>Zip</b> [<span style='font-family: Courier New; font-size: 10pt;'>Zip|string</span>] &mdash; 
+<li><b>Zip Code</b> [<span style='font-family: Courier New; font-size: 10pt;'>ZipCode|string</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Primary</b> [<span style='font-family: Courier New; font-size: 10pt;'>Primary|bool</span>] &mdash; 
+</ul>
+<h3>SchoolPhoneNumber [Obj]</h3>
+<ul>
+<li><b>Type</b> [<span style='font-family: Courier New; font-size: 10pt;'>Type|string</span>] &mdash; 
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>Number</b> [<span style='font-family: Courier New; font-size: 10pt;'>Number|string</span>] &mdash; 
+<li><b>Extension</b> [<span style='font-family: Courier New; font-size: 10pt;'>Extension|string</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Primary</b> [<span style='font-family: Courier New; font-size: 10pt;'>Primary|bool</span>] &mdash; 
+</ul>
+<h3>SchoolEmailAddress [Obj]</h3>
+<ul>
+<li><b>Type</b> [<span style='font-family: Courier New; font-size: 10pt;'>Type|string</span>] &mdash; 
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>Address</b> [<span style='font-family: Courier New; font-size: 10pt;'>Address|string</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Primary</b> [<span style='font-family: Courier New; font-size: 10pt;'>Primary|bool</span>] &mdash; 
+</ul>
+<h3>SchoolStudent [Obj]</h3>
+<ul>
+<li><b>NominationSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>NominationSoid|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>FullName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FullName|string</span>] &mdash; 
+<li><b>Status</b> [<span style='font-family: Courier New; font-size: 10pt;'>Status|string</span>] &mdash; 
+<li><b>YearInNCSF</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearInNCSF|int</span>] &mdash; 
+</ul>
+<h3>NominationProcess [Doc]</h3>
+<ul>
+<li><b>Year</b> [<span style='font-family: Courier New; font-size: 10pt;'>Year|int</span>] &mdash; 
+<li><b>NominationStartOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>NominationStartOn|DateTime</span>] &mdash; 
+<li><b>Nomination Start Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>NominationStartDate|string</span>] &mdash; 
+<li><b>NominationEndOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>NominationEndOn|DateTime</span>] &mdash; 
+<li><b>Nomination End Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>NominationEndDate|string</span>] &mdash; 
+<li><b>ApplicationStartOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApplicationStartOn|DateTime</span>] &mdash; 
+<li><b>Application Start Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApplicationStartDate|string</span>] &mdash; 
+<li><b>ApplicationEndOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApplicationEndOn|DateTime</span>] &mdash; 
+<li><b>Application End Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApplicationEndDate|string</span>] &mdash; 
+<li><b>SelectionPkgDueOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>SelectionPkgDueOn|DateTime</span>] &mdash; 
+<li><b>Selection Pkg Due Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>SelectionPkgDueDate|string</span>] &mdash; 
+<li><b>SelectionMtgOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>SelectionMtgOn|DateTime</span>] &mdash; 
+<li><b>Selection Mtg Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>SelectionMtgDate|string</span>] &mdash; 
+<li><b>InterviewPkgDueOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewPkgDueOn|DateTime</span>] &mdash; 
+<li><b>Interview Pkg Due Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewPkgDueDate|string</span>] &mdash; 
+<li><b>InvitationsDueOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>InvitationsDueOn|DateTime</span>] &mdash; 
+<li><b>Invitations Due Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>InvitationsDueDate|string</span>] &mdash; 
+<li><b>InterviewOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewOn|DateTime</span>] &mdash; 
+<li><b>Interview Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewDate|string</span>] &mdash; 
+<li><b>DecisionMtgOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>DecisionMtgOn|DateTime</span>] &mdash; 
+<li><b>Decision Mtg Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>DecisionMtgDate|string</span>] &mdash; 
+<li><b>NotificationDueOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>NotificationDueOn|DateTime</span>] &mdash; 
+<li><b>Notification Due Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>NotificationDueDate|string</span>] &mdash; 
+<li><b>Nominations</b> [<span style='font-family: Courier New; font-size: 10pt;'>Nominations|Nomination</span>] &mdash; 
+<li><b>Interview</b> [<span style='font-family: Courier New; font-size: 10pt;'>Interview|Interview</span>] &mdash; 
+</ul>
+<h3>Nomination [Obj]</h3>
+<ul>
+<li><b>SchoolSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>SchoolSoid|string</span>] &mdash; 
+<li><b>SchoolName</b> [<span style='font-family: Courier New; font-size: 10pt;'>SchoolName|string</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>SubmittedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>SubmittedOn|DateTime</span>] &mdash; 
+<li><b>DocsSentOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocsSentOn|DateTime</span>] &mdash; 
+<li><b>CompletedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>CompletedOn|DateTime</span>] &mdash; 
+<li><b>NameFirst</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameFirst|string</span>] &mdash; 
+<li><b>NameMiddle</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameMiddle|string</span>] &mdash; 
+<li><b>NameLast</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameLast|string</span>] &mdash; 
+<li><b>AddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrStreet|string</span>] &mdash; 
+<li><b>AddrLine2</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrLine2|string</span>] &mdash; 
+<li><b>AddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrCity|string</span>] &mdash; 
+<li><b>AddrState</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrState|string</span>] &mdash; 
+<li><b>AddrZip</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrZip|string</span>] &mdash; 
+<li><b>Addr Zip Code</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrZipCode|string</span>] &mdash; 
+<li><b>PhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneNumber|string</span>] &mdash; 
+<li><b>PhoneType</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneType|string</span>] &mdash; 
+<li><b>EmailAddress</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddress|string</span>] &mdash; 
+<li><b>HasRecommendation</b> [<span style='font-family: Courier New; font-size: 10pt;'>HasRecommendation|bool</span>] &mdash; 
+<li><b>HasTranscript</b> [<span style='font-family: Courier New; font-size: 10pt;'>HasTranscript|bool</span>] &mdash; 
+<li><b>GPANonWeighted</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPANonWeighted|float</span>] &mdash; 
+<li><b>GPAWeighted</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPAWeighted|float</span>] &mdash; 
+<li><b>HasSATScore</b> [<span style='font-family: Courier New; font-size: 10pt;'>HasSATScore|bool</span>] &mdash; 
+<li><b>SATTotalNoScore</b> [<span style='font-family: Courier New; font-size: 10pt;'>SATTotalNoScore|bool</span>] &mdash; 
+<li><b>SATCriticalReading</b> [<span style='font-family: Courier New; font-size: 10pt;'>SATCriticalReading|int</span>] &mdash; 
+<li><b>SATMath</b> [<span style='font-family: Courier New; font-size: 10pt;'>SATMath|int</span>] &mdash; 
+<li><b>SATWriting</b> [<span style='font-family: Courier New; font-size: 10pt;'>SATWriting|int</span>] &mdash; 
+<li><b>SATTotal</b> [<span style='font-family: Courier New; font-size: 10pt;'>SATTotal|int</span>] &mdash; 
+<li><b>CompositeAct</b> [<span style='font-family: Courier New; font-size: 10pt;'>CompositeAct|int</span>] &mdash; 
+<li><b>RecommendedBy</b> [<span style='font-family: Courier New; font-size: 10pt;'>RecommendedBy|string</span>] &mdash; 
+<li><b>CounselorPhone</b> [<span style='font-family: Courier New; font-size: 10pt;'>CounselorPhone|string</span>] &mdash; 
+<li><b>Counselor Phone Number</b> [<span style='font-family: Courier New; font-size: 10pt;'>CounselorPhoneNumber|string</span>] &mdash; 
+<li><b>Counselor Email Address</b> [<span style='font-family: Courier New; font-size: 10pt;'>CounselorEmailAddress|string</span>] &mdash; 
+<li><b>SchoolTitle</b> [<span style='font-family: Courier New; font-size: 10pt;'>SchoolTitle|string</span>] &mdash; 
+<li><b>AccessCode</b> [<span style='font-family: Courier New; font-size: 10pt;'>AccessCode|string</span>] &mdash; 
+<li><b>Password</b> [<span style='font-family: Courier New; font-size: 10pt;'>Password|string</span>] &mdash; 
+<li><b>MasonicSponsor</b> [<span style='font-family: Courier New; font-size: 10pt;'>MasonicSponsor|string</span>] &mdash; 
+<li><b>MasonName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MasonName|string</span>] &mdash; 
+<li><b>MasonPhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>MasonPhoneNumber|string</span>] &mdash; 
+<li><b>MasonicLodges</b> [<span style='font-family: Courier New; font-size: 10pt;'>MasonicLodges|string</span>] &mdash; 
+<li><b>MasonicTitles</b> [<span style='font-family: Courier New; font-size: 10pt;'>MasonicTitles|string</span>] &mdash; 
+<li><b>MasonicTie</b> [<span style='font-family: Courier New; font-size: 10pt;'>MasonicTie|string</span>] &mdash; 
+<li><b>Outcome</b> [<span style='font-family: Courier New; font-size: 10pt;'>Outcome|string</span>] &mdash; 
+</ul>
+<h3>Application [Doc]</h3>
+<ul>
+<li><b>NominationProcessSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>NominationProcessSoid|string</span>] &mdash; 
+<li><b>Year</b> [<span style='font-family: Courier New; font-size: 10pt;'>Year|int</span>] &mdash; 
+<li><b>NominationSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>NominationSoid|string</span>] &mdash; 
+<li><b>NameFirst</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameFirst|string</span>] &mdash; 
+<li><b>NameMiddle</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameMiddle|string</span>] &mdash; 
+<li><b>NameLast</b> [<span style='font-family: Courier New; font-size: 10pt;'>NameLast|string</span>] &mdash; 
+<li><b>AddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrStreet|string</span>] &mdash; 
+<li><b>AddrLine2</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrLine2|string</span>] &mdash; 
+<li><b>AddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrCity|string</span>] &mdash; 
+<li><b>AddrState</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrState|string</span>] &mdash; 
+<li><b>AddrZip</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrZip|string</span>] &mdash; 
+<li><b>PhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneNumber|string</span>] &mdash; 
+<li><b>PhoneType</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneType|string</span>] &mdash; 
+<li><b>EmailAddress</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddress|string</span>] &mdash; 
+<li><b>SATTotal</b> [<span style='font-family: Courier New; font-size: 10pt;'>SATTotal|int</span>] &mdash; 
+<li><b>GPANonWeighted</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPANonWeighted|float</span>] &mdash; 
+<li><b>GPAWeighted</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPAWeighted|float</span>] &mdash; 
+<li><b>SchoolSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>SchoolSoid|string</span>] &mdash; 
+<li><b>SchoolName</b> [<span style='font-family: Courier New; font-size: 10pt;'>SchoolName|string</span>] &mdash; 
+<li><b>Rank</b> [<span style='font-family: Courier New; font-size: 10pt;'>Rank|int</span>] &mdash; 
+<li><b>Reference</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reference|Guid</span>] &mdash; 
+<li><b>DocumentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentSoid|string</span>] &mdash; 
+<li><b>Letter Sent On</b> [<span style='font-family: Courier New; font-size: 10pt;'>LetterSentOn|DateTime</span>] &mdash; 
+<li><b>StartedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>StartedOn|DateTime</span>] &mdash; 
+<li><b>SubmittedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>SubmittedOn|DateTime</span>] &mdash; 
+<li><b>CompletedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>CompletedOn|DateTime</span>] &mdash; 
+<li><b>RejectedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>RejectedOn|DateTime</span>] &mdash; 
+<li><b>ApprovedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApprovedOn|DateTime</span>] &mdash; 
+<li><b>Status</b> [<span style='font-family: Courier New; font-size: 10pt;'>Status|string</span>] &mdash; 
+<li><b>UserName</b> [<span style='font-family: Courier New; font-size: 10pt;'>UserName|string</span>] &mdash; 
+<li><b>Password</b> [<span style='font-family: Courier New; font-size: 10pt;'>Password|string</span>] &mdash; 
+<li><b>AgreedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>AgreedOn|DateTime</span>] &mdash; 
+<li><b>AgreedBy</b> [<span style='font-family: Courier New; font-size: 10pt;'>AgreedBy|string</span>] &mdash; 
+<li><b>HasIRSReturn</b> [<span style='font-family: Courier New; font-size: 10pt;'>HasIRSReturn|bool</span>] &mdash; 
+<li><b>HasSatAct</b> [<span style='font-family: Courier New; font-size: 10pt;'>HasSatAct|bool</span>] &mdash; 
+<li><b>HasTranscript</b> [<span style='font-family: Courier New; font-size: 10pt;'>HasTranscript|bool</span>] &mdash; 
+<li><b>HasStatement</b> [<span style='font-family: Courier New; font-size: 10pt;'>HasStatement|bool</span>] &mdash; 
+<li><b>HasPicture</b> [<span style='font-family: Courier New; font-size: 10pt;'>HasPicture|bool</span>] &mdash; 
+<li><b>CandidateSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>CandidateSoid|string</span>] &mdash; 
+<li><b>MasonicSponsor</b> [<span style='font-family: Courier New; font-size: 10pt;'>MasonicSponsor|string</span>] &mdash; 
+<li><b>ApplicationSelf</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApplicationSelf|ApplicationSelf</span>] &mdash; 
+<li><b>ApplicationParents</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApplicationParents|ApplicationParents</span>] &mdash; 
+<li><b>ApplicationDependents</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApplicationDependents|ApplicationDependent</span>] &mdash; 
+</ul>
+<h3>ApplicationSelf [Obj]</h3>
+<ul>
+<li><b>Gender</b> [<span style='font-family: Courier New; font-size: 10pt;'>Gender|bool</span>] &mdash; 
+<li><b>Gender Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>GenderName|string</span>] &mdash; 
+<li><b>Birth Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>BirthDate|DateTime</span>] &mdash; 
+<li><b>BirthDate</b> [<span style='font-family: Courier New; font-size: 10pt;'>BirthdayDate|string</span>] &mdash; 
+<li><b>BirthPlace</b> [<span style='font-family: Courier New; font-size: 10pt;'>BirthPlace|string</span>] &mdash; 
+<li><b>Citizenship</b> [<span style='font-family: Courier New; font-size: 10pt;'>Citizenship|string</span>] &mdash; 
+<li><b>MaritalStatus</b> [<span style='font-family: Courier New; font-size: 10pt;'>MaritalStatus|string</span>] &mdash; 
+<li><b>Graduation On</b> [<span style='font-family: Courier New; font-size: 10pt;'>GraduationOn|DateTime</span>] &mdash; 
+<li><b>GraduationOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>GraduationDate|string</span>] &mdash; 
+<li><b>University</b> [<span style='font-family: Courier New; font-size: 10pt;'>University|string</span>] &mdash; 
+<li><b>Enrollment On</b> [<span style='font-family: Courier New; font-size: 10pt;'>EnrollmentOn|DateTime</span>] &mdash; 
+<li><b>EnrollmentOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>EnrollmentDate|string</span>] &mdash; 
+<li><b>Major</b> [<span style='font-family: Courier New; font-size: 10pt;'>Major|string</span>] &mdash; 
+<li><b>Profession</b> [<span style='font-family: Courier New; font-size: 10pt;'>Profession|string</span>] &mdash; 
+<li><b>Clubs</b> [<span style='font-family: Courier New; font-size: 10pt;'>Clubs|string</span>] &mdash; 
+<li><b>StudentBodyOffices</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentBodyOffices|string</span>] &mdash; 
+<li><b>MusicAndDrama</b> [<span style='font-family: Courier New; font-size: 10pt;'>MusicAndDrama|string</span>] &mdash; 
+<li><b>Sports</b> [<span style='font-family: Courier New; font-size: 10pt;'>Sports|string</span>] &mdash; 
+<li><b>ChurchActivities</b> [<span style='font-family: Courier New; font-size: 10pt;'>ChurchActivities|string</span>] &mdash; 
+<li><b>Community</b> [<span style='font-family: Courier New; font-size: 10pt;'>Community|string</span>] &mdash; 
+<li><b>Other</b> [<span style='font-family: Courier New; font-size: 10pt;'>Other|string</span>] &mdash; 
+<li><b>CoverLetter</b> [<span style='font-family: Courier New; font-size: 10pt;'>CoverLetter|string</span>] &mdash; 
+<li><b>Job</b> [<span style='font-family: Courier New; font-size: 10pt;'>Job|string</span>] &mdash; 
+<li><b>JobHrsPerWeek</b> [<span style='font-family: Courier New; font-size: 10pt;'>JobHrsPerWeek|string</span>] &mdash; 
+<li><b>MasonicRelatives</b> [<span style='font-family: Courier New; font-size: 10pt;'>MasonicRelatives|string</span>] &mdash; 
+<li><b>Assets</b> [<span style='font-family: Courier New; font-size: 10pt;'>Assets|float</span>] &mdash; 
+<li><b>AssetDetails</b> [<span style='font-family: Courier New; font-size: 10pt;'>AssetDetails|string</span>] &mdash; 
+<li><b>Applications</b> [<span style='font-family: Courier New; font-size: 10pt;'>Applications|string</span>] &mdash; 
+<li><b>ScholarshipGranted</b> [<span style='font-family: Courier New; font-size: 10pt;'>ScholarshipGranted|bool</span>] &mdash; 
+<li><b>Scholarship Granted Flag</b> [<span style='font-family: Courier New; font-size: 10pt;'>ScholarshipGrantedFlag|string</span>] &mdash; 
+<li><b>ScholarshipAmount</b> [<span style='font-family: Courier New; font-size: 10pt;'>ScholarshipAmount|float</span>] &mdash; 
+<li><b>ScholarshipRenewable</b> [<span style='font-family: Courier New; font-size: 10pt;'>ScholarshipRenewable|bool</span>] &mdash; 
+<li><b>Scholarship Renewable Flag</b> [<span style='font-family: Courier New; font-size: 10pt;'>ScholarshipRenewableFlag|string</span>] &mdash; 
+<li><b>IsOtherSource</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsOtherSource|bool</span>] &mdash; 
+<li><b>Is Other Source Flag</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsOtherSourceFlag|string</span>] &mdash; 
+<li><b>OtherSource</b> [<span style='font-family: Courier New; font-size: 10pt;'>OtherSource|string</span>] &mdash; 
+<li><b>HighlightedFields</b> [<span style='font-family: Courier New; font-size: 10pt;'>HighlightedFields|string</span>] &mdash; 
+</ul>
+<h3>ApplicationParents [Obj]</h3>
+<ul>
+<li><b>ParentMaritalStatus</b> [<span style='font-family: Courier New; font-size: 10pt;'>ParentMaritalStatus|string</span>] &mdash; 
+<li><b>FatherRelationship</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherRelationship|string</span>] &mdash; 
+<li><b>FatherName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherName|string</span>] &mdash; 
+<li><b>FatherBirthPlace</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherBirthPlace|string</span>] &mdash; 
+<li><b>FatherIsUS</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherIsUS|bool</span>] &mdash; 
+<li><b>Father Citizenship</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherCitizenship|string</span>] &mdash; 
+<li><b>FatherAddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherAddrStreet|string</span>] &mdash; 
+<li><b>FatherAddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherAddrCity|string</span>] &mdash; 
+<li><b>FatherAddrState</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherAddrState|string</span>] &mdash; 
+<li><b>FatherAddrZip</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherAddrZip|string</span>] &mdash; 
+<li><b>FatherPhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherPhoneNumber|string</span>] &mdash; 
+<li><b>FatherProfession</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherProfession|string</span>] &mdash; 
+<li><b>FatherAGI</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherAGI|float</span>] &mdash; 
+<li><b>FatherSupports</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherSupports|bool</span>] &mdash; 
+<li><b>Father Support Flag</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherSupportFlag|string</span>] &mdash; 
+<li><b>FatherSupportAmount</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherSupportAmount|float</span>] &mdash; 
+<li><b>MotherRelationship</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherRelationship|string</span>] &mdash; 
+<li><b>MotherName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherName|string</span>] &mdash; 
+<li><b>MotherBirthPlace</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherBirthPlace|string</span>] &mdash; 
+<li><b>MotherIsUS</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherIsUS|bool</span>] &mdash; 
+<li><b>Mother Citizenship</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherCitizenship|string</span>] &mdash; 
+<li><b>MotherAddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherAddrStreet|string</span>] &mdash; 
+<li><b>MotherAddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherAddrCity|string</span>] &mdash; 
+<li><b>MotherAddrState</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherAddrState|string</span>] &mdash; 
+<li><b>MotherAddrZip</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherAddrZip|string</span>] &mdash; 
+<li><b>MotherPhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherPhoneNumber|string</span>] &mdash; 
+<li><b>MotherProfession</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherProfession|string</span>] &mdash; 
+<li><b>MotherAGI</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherAGI|float</span>] &mdash; 
+<li><b>MotherSupports</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherSupports|bool</span>] &mdash; 
+<li><b>Mother Support Flag</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherSupportFlag|string</span>] &mdash; 
+<li><b>MotherSupportAmount</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherSupportAmount|float</span>] &mdash; 
+<li><b>JointAGI</b> [<span style='font-family: Courier New; font-size: 10pt;'>JointAGI|float</span>] &mdash; 
+<li><b>MoIncWelfare</b> [<span style='font-family: Courier New; font-size: 10pt;'>MoIncWelfare|float</span>] &mdash; 
+<li><b>MoIncAFDC</b> [<span style='font-family: Courier New; font-size: 10pt;'>MoIncAFDC|float</span>] &mdash; 
+<li><b>MoIncPension</b> [<span style='font-family: Courier New; font-size: 10pt;'>MoIncPension|float</span>] &mdash; 
+<li><b>MoIncInvestments</b> [<span style='font-family: Courier New; font-size: 10pt;'>MoIncInvestments|float</span>] &mdash; 
+<li><b>MoIncWorkerComp</b> [<span style='font-family: Courier New; font-size: 10pt;'>MoIncWorkerComp|float</span>] &mdash; 
+<li><b>MoIncChildSupport</b> [<span style='font-family: Courier New; font-size: 10pt;'>MoIncChildSupport|float</span>] &mdash; 
+<li><b>MoIncOther</b> [<span style='font-family: Courier New; font-size: 10pt;'>MoIncOther|float</span>] &mdash; 
+<li><b>MoInOtherDetail</b> [<span style='font-family: Courier New; font-size: 10pt;'>MoInOtherDetail|string</span>] &mdash; 
+<li><b>HomeStatus</b> [<span style='font-family: Courier New; font-size: 10pt;'>HomeStatus|string</span>] &mdash; 
+<li><b>RentOrOwn</b> [<span style='font-family: Courier New; font-size: 10pt;'>RentOrOwn|string</span>] &mdash; 
+<li><b>HomeValue</b> [<span style='font-family: Courier New; font-size: 10pt;'>HomeValue|float</span>] &mdash; 
+<li><b>Mortgage</b> [<span style='font-family: Courier New; font-size: 10pt;'>Mortgage|float</span>] &mdash; 
+<li><b>YearlyContribution</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearlyContribution|float</span>] &mdash; 
+<li><b>NeedComment</b> [<span style='font-family: Courier New; font-size: 10pt;'>NeedComment|string</span>] &mdash; 
+<li><b>FatherSigned</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherSigned|bool</span>] &mdash; 
+<li><b>Father Sign Flag</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherSignFlag|string</span>] &mdash; 
+<li><b>FatherSignedName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherSignedName|string</span>] &mdash; 
+<li><b>FatherDate</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherSignDate|string</span>] &mdash; 
+<li><b>Father Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherDate|DateTime</span>] &mdash; 
+<li><b>MotherSigned</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherSigned|bool</span>] &mdash; 
+<li><b>Mother Sign Flag</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherSignFlag|string</span>] &mdash; 
+<li><b>MotherSignedName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherSignedName|string</span>] &mdash; 
+<li><b>MotherDate</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherSignDate|string</span>] &mdash; 
+<li><b>Mother Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherDate|DateTime</span>] &mdash; 
+</ul>
+<h3>ApplicationDependent [Obj]</h3>
+<ul>
+<li><b>FullName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FullName|string</span>] &mdash; 
+<li><b>Relationship</b> [<span style='font-family: Courier New; font-size: 10pt;'>Relationship|string</span>] &mdash; 
+<li><b>BirthYear</b> [<span style='font-family: Courier New; font-size: 10pt;'>BirthYear|int</span>] &mdash; 
+<li><b>FatherDegree</b> [<span style='font-family: Courier New; font-size: 10pt;'>FatherDegree|float</span>] &mdash; 
+<li><b>MotherDegree</b> [<span style='font-family: Courier New; font-size: 10pt;'>MotherDegree|float</span>] &mdash; 
+<li><b>Comment</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comment|string</span>] &mdash; 
+</ul>
+<h3>ApplicationField [Doc]</h3>
+<ul>
+<li><b>Section</b> [<span style='font-family: Courier New; font-size: 10pt;'>Section|string</span>] &mdash; 
+<li><b>Order</b> [<span style='font-family: Courier New; font-size: 10pt;'>Order|int</span>] &mdash; 
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>DataType</b> [<span style='font-family: Courier New; font-size: 10pt;'>DataType|string</span>] &mdash; 
+<li><b>Size</b> [<span style='font-family: Courier New; font-size: 10pt;'>Size|int</span>] &mdash; 
+<li><b>Width</b> [<span style='font-family: Courier New; font-size: 10pt;'>Width|int</span>] &mdash; 
+<li><b>AllowNull</b> [<span style='font-family: Courier New; font-size: 10pt;'>AllowNull|bool</span>] &mdash; 
+<li><b>Mandatory</b> [<span style='font-family: Courier New; font-size: 10pt;'>Mandatory|bool</span>] &mdash; 
+<li><b>Label</b> [<span style='font-family: Courier New; font-size: 10pt;'>Label|string</span>] &mdash; 
+<li><b>InputType</b> [<span style='font-family: Courier New; font-size: 10pt;'>InputType|string</span>] &mdash; 
+<li><b>Parameters</b> [<span style='font-family: Courier New; font-size: 10pt;'>Parameters|string</span>] &mdash; 
+<li><b>ConditionalOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ConditionalOn|int</span>] &mdash; 
+<li><b>Visible</b> [<span style='font-family: Courier New; font-size: 10pt;'>Visible|bool</span>] &mdash; 
+<li><b>Admin</b> [<span style='font-family: Courier New; font-size: 10pt;'>Admin|bool</span>] &mdash; 
+<li><b>Category1</b> [<span style='font-family: Courier New; font-size: 10pt;'>Category1|string</span>] &mdash; 
+<li><b>Category2</b> [<span style='font-family: Courier New; font-size: 10pt;'>Category2|string</span>] &mdash; 
+<li><b>StudentInfo</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentInfo|string</span>] &mdash; 
+<li><b>Validation</b> [<span style='font-family: Courier New; font-size: 10pt;'>Validation|string</span>] &mdash; 
+<li><b>Instructions</b> [<span style='font-family: Courier New; font-size: 10pt;'>Instructions|string</span>] &mdash; 
+</ul>
+<h3>Interview [Obj]</h3>
+<ul>
+<li><b>MPG</b> [<span style='font-family: Courier New; font-size: 10pt;'>MPG|float</span>] &mdash; 
+<li><b>FuelPrice</b> [<span style='font-family: Courier New; font-size: 10pt;'>FuelPrice|float</span>] &mdash; 
+<li><b>MealChoices</b> [<span style='font-family: Courier New; font-size: 10pt;'>MealChoices|string</span>] &mdash; 
+<li><b>TeamCount</b> [<span style='font-family: Courier New; font-size: 10pt;'>TeamCount|int</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>InterviewTeams</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewTeams|InterviewTeam</span>] &mdash; 
+<li><b>Schedules</b> [<span style='font-family: Courier New; font-size: 10pt;'>Schedules|InterviewSchedule</span>] &mdash; 
+<li><b>Start Time</b> [<span style='font-family: Courier New; font-size: 10pt;'>StartTime|string</span>] &mdash; 
+</ul>
+<h3>InterviewTeam [Obj]</h3>
+<ul>
+<li><b>InterviewSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewSoid|string</span>] &mdash; 
+<li><b>Order</b> [<span style='font-family: Courier New; font-size: 10pt;'>Order|int</span>] &mdash; 
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>Color</b> [<span style='font-family: Courier New; font-size: 10pt;'>Color|string</span>] &mdash; 
+<li><b>Interviewers</b> [<span style='font-family: Courier New; font-size: 10pt;'>Interviewers|Interviewer</span>] &mdash; 
+</ul>
+<h3>Interviewer [Obj]</h3>
+<ul>
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>IsTrustee</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsTrustee|bool</span>] &mdash; 
+<li><b>IsAdvisor</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsAdvisor|bool</span>] &mdash; 
+<li><b>InterviewTeamSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewTeamSoid|string</span>] &mdash; 
+<li><b>Meal</b> [<span style='font-family: Courier New; font-size: 10pt;'>Meal|string</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+</ul>
+<h3>Candidate [Doc]</h3>
+<ul>
+<li><b>ApplicationSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApplicationSoid|string</span>] &mdash; 
+<li><b>Year</b> [<span style='font-family: Courier New; font-size: 10pt;'>Year|int</span>] &mdash; 
+<li><b>Rank</b> [<span style='font-family: Courier New; font-size: 10pt;'>Rank|int</span>] &mdash; 
+<li><b>GPA</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPA|float</span>] &mdash; 
+<li><b>FirstName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FirstName|string</span>] &mdash; 
+<li><b>LastName</b> [<span style='font-family: Courier New; font-size: 10pt;'>LastName|string</span>] &mdash; 
+<li><b>FullName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FullName|string</span>] &mdash; 
+<li><b>AddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrStreet|string</span>] &mdash; 
+<li><b>AddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrCity|string</span>] &mdash; 
+<li><b>AddrZipCode</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrZipCode|string</span>] &mdash; 
+<li><b>PhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneNumber|string</span>] &mdash; 
+<li><b>EmailAddress</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddress|string</span>] &mdash; 
+<li><b>InterviewSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewSoid|string</span>] &mdash; 
+<li><b>Distance</b> [<span style='font-family: Courier New; font-size: 10pt;'>Distance|float</span>] &mdash; 
+<li><b>TravelCost</b> [<span style='font-family: Courier New; font-size: 10pt;'>TravelCost|float</span>] &mdash; 
+<li><b>Tolls</b> [<span style='font-family: Courier New; font-size: 10pt;'>Tolls|float</span>] &mdash; 
+<li><b>Hotel</b> [<span style='font-family: Courier New; font-size: 10pt;'>Hotel|float</span>] &mdash; 
+<li><b>Payment</b> [<span style='font-family: Courier New; font-size: 10pt;'>Payment|float</span>] &mdash; 
+<li><b>Meal</b> [<span style='font-family: Courier New; font-size: 10pt;'>Meal|string</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>Slot</b> [<span style='font-family: Courier New; font-size: 10pt;'>Slot|int</span>] &mdash; 
+<li><b>InterviewerNames</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewerNames|string</span>] &mdash; 
+<li><b>Interview Time</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewTime|DateTime</span>] &mdash; 
+<li><b>InterviewTime</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewTimestamp|string</span>] &mdash; 
+<li><b>Approved On</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApprovedOn|DateTime</span>] &mdash; 
+<li><b>ApprovedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ApprovedDate|string</span>] &mdash; 
+<li><b>Alternate On</b> [<span style='font-family: Courier New; font-size: 10pt;'>AlternateOn|DateTime</span>] &mdash; 
+<li><b>AlternateOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>AlternateDate|string</span>] &mdash; 
+<li><b>Rejected On</b> [<span style='font-family: Courier New; font-size: 10pt;'>RejectedOn|DateTime</span>] &mdash; 
+<li><b>RejectedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>RejectedDate|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>Status</b> [<span style='font-family: Courier New; font-size: 10pt;'>Status|string</span>] &mdash; 
+<li><b>Decision</b> [<span style='font-family: Courier New; font-size: 10pt;'>Decision|string</span>] &mdash; 
+<li><b>Present</b> [<span style='font-family: Courier New; font-size: 10pt;'>Present|bool</span>] &mdash; 
+<li><b>GPAWeighted</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPAWeighted|float</span>] &mdash; 
+<li><b>InterviewTimeSlot</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewTimeSlot|string</span>] &mdash; 
+<li><b>GPANonWeighted</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPANonWeighted|float</span>] &mdash; 
+<li><b>Guests</b> [<span style='font-family: Courier New; font-size: 10pt;'>Guests|CandidateGuest</span>] &mdash; 
+</ul>
+<h3>CandidateGuest [Obj]</h3>
+<ul>
+<li><b>CandidateSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>CandidateSoid|string</span>] &mdash; 
+<li><b>Relationship</b> [<span style='font-family: Courier New; font-size: 10pt;'>Relationship|string</span>] &mdash; 
+<li><b>Meal</b> [<span style='font-family: Courier New; font-size: 10pt;'>Meal|string</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+</ul>
+<h3>InterviewSchedule [Obj]</h3>
+<ul>
+<li><b>InterviewTeamSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewTeamSoid|string</span>] &mdash; 
+<li><b>InterviewTeamName</b> [<span style='font-family: Courier New; font-size: 10pt;'>InterviewTeamName|string</span>] &mdash; 
+<li><b>CandidateSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>CandidateSoid|string</span>] &mdash; 
+<li><b>CandidateName</b> [<span style='font-family: Courier New; font-size: 10pt;'>CandidateName|string</span>] &mdash; 
+<li><b>Time</b> [<span style='font-family: Courier New; font-size: 10pt;'>Time|DateTime</span>] &mdash; 
+<li><b>Timestamp</b> [<span style='font-family: Courier New; font-size: 10pt;'>Timestamp|string</span>] &mdash; 
+<li><b>Present</b> [<span style='font-family: Courier New; font-size: 10pt;'>Present|bool</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>Slot</b> [<span style='font-family: Courier New; font-size: 10pt;'>Slot|int</span>] &mdash; 
+<li><b>GPA</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPA|float</span>] &mdash; 
+<li><b>Rank</b> [<span style='font-family: Courier New; font-size: 10pt;'>Rank|int</span>] &mdash; 
+<li><b>Distance</b> [<span style='font-family: Courier New; font-size: 10pt;'>Distance|int</span>] &mdash; 
+</ul>
+<h2>Banquets [MongoDB]</h2>
+<h3>BanquetProcess [Doc]</h3>
+<ul>
+<li><b>Year</b> [<span style='font-family: Courier New; font-size: 10pt;'>Year|int</span>] &mdash; 
+<li><b>PlanningDueOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>PlanningDueOn|DateTime</span>] &mdash; 
+<li><b>NotificationNote</b> [<span style='font-family: Courier New; font-size: 10pt;'>NotificationNote|string</span>] &mdash; 
+<li><b>EmailNote</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailNote|string</span>] &mdash; 
+<li><b>Banquets</b> [<span style='font-family: Courier New; font-size: 10pt;'>Banquets|Banquet</span>] &mdash; 
+</ul>
+<h3>BanquetArea [Doc]</h3>
+<ul>
+<li><b>Area</b> [<span style='font-family: Courier New; font-size: 10pt;'>Area|string</span>] &mdash; 
+<li><b>Venue</b> [<span style='font-family: Courier New; font-size: 10pt;'>Venue|string</span>] &mdash; 
+<li><b>AddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrStreet|string</span>] &mdash; 
+<li><b>AddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrCity|string</span>] &mdash; 
+<li><b>AddrState</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrState|string</span>] &mdash; 
+<li><b>AddrZipCode</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrZipCode|string</span>] &mdash; 
+<li><b>Contact</b> [<span style='font-family: Courier New; font-size: 10pt;'>Contact|string</span>] &mdash; 
+<li><b>EmailAddress</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddress|string</span>] &mdash; 
+<li><b>PhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneNumber|string</span>] &mdash; 
+<li><b>Url</b> [<span style='font-family: Courier New; font-size: 10pt;'>Url|string</span>] &mdash; 
+<li><b>Map</b> [<span style='font-family: Courier New; font-size: 10pt;'>Map|string</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Color</b> [<span style='font-family: Courier New; font-size: 10pt;'>Color|string</span>] &mdash; 
+<li><b>Hotels</b> [<span style='font-family: Courier New; font-size: 10pt;'>Hotels|BanquetAreaHotel</span>] &mdash; 
+</ul>
+<h3>BanquetAreaHotel [Obj]</h3>
+<ul>
+<li><b>BanquetAreaSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetAreaSoid|string</span>] &mdash; 
+<li><b>HotelName</b> [<span style='font-family: Courier New; font-size: 10pt;'>HotelName|string</span>] &mdash; 
+<li><b>AddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrStreet|string</span>] &mdash; 
+<li><b>AddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrCity|string</span>] &mdash; 
+<li><b>AddrState</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrState|string</span>] &mdash; 
+<li><b>AddrZip</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrZip|string</span>] &mdash; 
+<li><b>Phone</b> [<span style='font-family: Courier New; font-size: 10pt;'>Phone|string</span>] &mdash; 
+<li><b>Email</b> [<span style='font-family: Courier New; font-size: 10pt;'>Email|string</span>] &mdash; 
+<li><b>Contact</b> [<span style='font-family: Courier New; font-size: 10pt;'>Contact|string</span>] &mdash; 
+<li><b>Url</b> [<span style='font-family: Courier New; font-size: 10pt;'>Url|string</span>] &mdash; 
+<li><b>Map</b> [<span style='font-family: Courier New; font-size: 10pt;'>Map|string</span>] &mdash; 
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+</ul>
+<h3>Banquet [Obj]</h3>
+<ul>
+<li><b>BanquetProcessSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetProcessSoid|string</span>] &mdash; 
+<li><b>BanquetAreaSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetAreaSoid|string</span>] &mdash; 
+<li><b>BanquetAreaName</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetAreaName|string</span>] &mdash; 
+<li><b>BanquetDate</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetDate|DateTime</span>] &mdash; 
+<li><b>Banquet Date Time</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetDateTime|string</span>] &mdash; 
+<li><b>ReservationOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReservationOn|DateTime</span>] &mdash; 
+<li><b>Reservation Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReservationDate|string</span>] &mdash; 
+<li><b>ReservedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReservedOn|DateTime</span>] &mdash; 
+<li><b>Reserved Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReservedDate|string</span>] &mdash; 
+<li><b>Venue</b> [<span style='font-family: Courier New; font-size: 10pt;'>Venue|string</span>] &mdash; 
+<li><b>AddrStreet</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrStreet|string</span>] &mdash; 
+<li><b>AddrCity</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrCity|string</span>] &mdash; 
+<li><b>AddrState</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrState|string</span>] &mdash; 
+<li><b>AddrZipCode</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddrZipCode|string</span>] &mdash; 
+<li><b>Contact</b> [<span style='font-family: Courier New; font-size: 10pt;'>Contact|string</span>] &mdash; 
+<li><b>EmailAddress</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailAddress|string</span>] &mdash; 
+<li><b>PhoneNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>PhoneNumber|string</span>] &mdash; 
+<li><b>Url</b> [<span style='font-family: Courier New; font-size: 10pt;'>Url|string</span>] &mdash; 
+<li><b>Map</b> [<span style='font-family: Courier New; font-size: 10pt;'>Map|string</span>] &mdash; 
+<li><b>MealChoices</b> [<span style='font-family: Courier New; font-size: 10pt;'>MealChoices|string</span>] &mdash; 
+<li><b>EmailOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailOn|DateTime</span>] &mdash; 
+<li><b>EmailedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailedOn|DateTime</span>] &mdash; 
+<li><b>DocumentName</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentName|string</span>] &mdash; 
+<li><b>RSVPBy</b> [<span style='font-family: Courier New; font-size: 10pt;'>RSVPBy|DateTime</span>] &mdash; 
+<li><b>RSVP Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>RSVPDate|string</span>] &mdash; 
+<li><b>ReservationCompleted</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReservationCompleted|bool</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>SpeakerSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>SpeakerSoid|string</span>] &mdash; 
+<li><b>ChaplainSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>ChaplainSoid|string</span>] &mdash; 
+<li><b>TableCount</b> [<span style='font-family: Courier New; font-size: 10pt;'>TableCount|int</span>] &mdash; 
+<li><b>MealInfoSentOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>MealInfoSentOn|DateTime</span>] &mdash; 
+<li><b>Meal Info Sent Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>MealInfoSentDate|string</span>] &mdash; 
+<li><b>DocumentTypeSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentTypeSoid|string</span>] &mdash; 
+<li><b>DocumentBatchSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentBatchSoid|string</span>] &mdash; 
+<li><b>HotelRooms</b> [<span style='font-family: Courier New; font-size: 10pt;'>HotelRooms|BanquetHotelRoom</span>] &mdash; 
+<li><b>RollCall</b> [<span style='font-family: Courier New; font-size: 10pt;'>RollCall|BanquetAttendance</span>] &mdash; 
+</ul>
+<h3>BanquetHotelRoom [Obj]</h3>
+<ul>
+<li><b>BanquetAreaHotelSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetAreaHotelSoid|string</span>] &mdash; 
+<li><b>BanquetSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetSoid|string</span>] &mdash; 
+<li><b>Trustee1Soid</b> [<span style='font-family: Courier New; font-size: 10pt;'>Trustee1Soid|string</span>] &mdash; 
+<li><b>Trustee2Soid</b> [<span style='font-family: Courier New; font-size: 10pt;'>Trustee2Soid|string</span>] &mdash; 
+<li><b>RoomNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>RoomNumber|string</span>] &mdash; 
+<li><b>RoomPrice</b> [<span style='font-family: Courier New; font-size: 10pt;'>RoomPrice|float</span>] &mdash; 
+<li><b>RoomTax</b> [<span style='font-family: Courier New; font-size: 10pt;'>RoomTax|float</span>] &mdash; 
+<li><b>RoomTotal</b> [<span style='font-family: Courier New; font-size: 10pt;'>RoomTotal|float</span>] &mdash; 
+</ul>
+<h3>BanquetAttendance [Obj]</h3>
+<ul>
+<li><b>BanquetSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetSoid|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>AdvisorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorSoid|string</span>] &mdash; 
+<li><b>AdvisorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorName|string</span>] &mdash; 
+<li><b>IsStudent</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsStudent|bool</span>] &mdash; 
+<li><b>IsAdvisor</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsAdvisor|bool</span>] &mdash; 
+<li><b>IsTrustee</b> [<span style='font-family: Courier New; font-size: 10pt;'>IsTrustee|bool</span>] &mdash; 
+<li><b>YearInCollege</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearInCollege|string</span>] &mdash; 
+<li><b>DocumentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentSoid|string</span>] &mdash; 
+<li><b>RSVP</b> [<span style='font-family: Courier New; font-size: 10pt;'>RSVP|bool</span>] &mdash; 
+<li><b>RSVP Timestamp</b> [<span style='font-family: Courier New; font-size: 10pt;'>RSVPTimestamp|string</span>] &mdash; 
+<li><b>Attending</b> [<span style='font-family: Courier New; font-size: 10pt;'>Attending|bool</span>] &mdash; 
+<li><b>Preference</b> [<span style='font-family: Courier New; font-size: 10pt;'>Preference|string</span>] &mdash; 
+<li><b>Present</b> [<span style='font-family: Courier New; font-size: 10pt;'>Present|bool</span>] &mdash; 
+<li><b>Comment</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comment|string</span>] &mdash; 
+<li><b>EmailSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailSoid|string</span>] &mdash; 
+<li><b>Driver</b> [<span style='font-family: Courier New; font-size: 10pt;'>Driver|bool</span>] &mdash; 
+<li><b>TableNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>TableNumber|int</span>] &mdash; 
+<li><b>Order</b> [<span style='font-family: Courier New; font-size: 10pt;'>Order|int</span>] &mdash; 
+<li><b>Guests</b> [<span style='font-family: Courier New; font-size: 10pt;'>Guests|BanquetGuest</span>] &mdash; 
+</ul>
+<h3>BanquetGuest [Obj]</h3>
+<ul>
+<li><b>BanquetSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetSoid|string</span>] &mdash; 
+<li><b>BanquetAttendanceSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>BanquetAttendanceSoid|string</span>] &mdash; 
+<li><b>Name</b> [<span style='font-family: Courier New; font-size: 10pt;'>Name|string</span>] &mdash; 
+<li><b>Relationship</b> [<span style='font-family: Courier New; font-size: 10pt;'>Relationship|string</span>] &mdash; 
+<li><b>MealChoice</b> [<span style='font-family: Courier New; font-size: 10pt;'>MealChoice|string</span>] &mdash; 
+<li><b>Present</b> [<span style='font-family: Courier New; font-size: 10pt;'>Present|bool</span>] &mdash; 
+<li><b>TableNumber</b> [<span style='font-family: Courier New; font-size: 10pt;'>TableNumber|int</span>] &mdash; 
+<li><b>Order</b> [<span style='font-family: Courier New; font-size: 10pt;'>Order|int</span>] &mdash; 
+</ul>
+<h2>Communication [MongoDB]</h2>
+<h3>EmailSent [Doc]</h3>
+<ul>
+<li><b>To</b> [<span style='font-family: Courier New; font-size: 10pt;'>To|string</span>] &mdash; 
+<li><b>From</b> [<span style='font-family: Courier New; font-size: 10pt;'>From|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>Subject</b> [<span style='font-family: Courier New; font-size: 10pt;'>Subject|string</span>] &mdash; 
+<li><b>Body</b> [<span style='font-family: Courier New; font-size: 10pt;'>Body|string</span>] &mdash; 
+<li><b>SentOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>SentOn|DateTime</span>] &mdash; 
+<li><b>Sent</b> [<span style='font-family: Courier New; font-size: 10pt;'>Sent|bool</span>] &mdash; 
+<li><b>Receipt</b> [<span style='font-family: Courier New; font-size: 10pt;'>Receipt|string</span>] &mdash; 
+<li><b>Error</b> [<span style='font-family: Courier New; font-size: 10pt;'>Error|string</span>] &mdash; 
+<li><b>Handled</b> [<span style='font-family: Courier New; font-size: 10pt;'>Handled|bool</span>] &mdash; 
+<li><b>RelatedSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>RelatedSoid|int</span>] &mdash; 
+</ul>
+<h3>BlogPost [Doc]</h3>
+<ul>
+<li><b>Active</b> [<span style='font-family: Courier New; font-size: 10pt;'>Active|bool</span>] &mdash; 
+<li><b>Author</b> [<span style='font-family: Courier New; font-size: 10pt;'>Author|string</span>] &mdash; 
+<li><b>PublishOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>PublishOn|DateTime</span>] &mdash; 
+<li><b>Subject</b> [<span style='font-family: Courier New; font-size: 10pt;'>Subject|string</span>] &mdash; 
+<li><b>Synopsis</b> [<span style='font-family: Courier New; font-size: 10pt;'>Synopsis|string</span>] &mdash; 
+<li><b>Body</b> [<span style='font-family: Courier New; font-size: 10pt;'>Body|string</span>] &mdash; 
+<li><b>Tags</b> [<span style='font-family: Courier New; font-size: 10pt;'>Tags|string</span>] &mdash; 
+<li><b>Category</b> [<span style='font-family: Courier New; font-size: 10pt;'>Category|string</span>] &mdash; 
+<li><b>Comments</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comments|BlogPostComment</span>] &mdash; 
+</ul>
+<h3>BlogPostComment [Obj]</h3>
+<ul>
+<li><b>AuthorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AuthorName|string</span>] &mdash; 
+<li><b>Content</b> [<span style='font-family: Courier New; font-size: 10pt;'>Content|string</span>] &mdash; 
+</ul>
+<h3>DocumentType [Doc]</h3>
+<ul>
+<li><b>Category</b> [<span style='font-family: Courier New; font-size: 10pt;'>Category|string</span>] &mdash; 
+<li><b>DocumentName</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentName|string</span>] &mdash; 
+<li><b>FileName</b> [<span style='font-family: Courier New; font-size: 10pt;'>FileName|string</span>] &mdash; 
+<li><b>Description</b> [<span style='font-family: Courier New; font-size: 10pt;'>Description|string</span>] &mdash; 
+<li><b>Url</b> [<span style='font-family: Courier New; font-size: 10pt;'>Url|string</span>] &mdash; 
+<li><b>FromCode</b> [<span style='font-family: Courier New; font-size: 10pt;'>FromCode|bool</span>] &mdash; 
+<li><b>ForStudent</b> [<span style='font-family: Courier New; font-size: 10pt;'>ForStudent|bool</span>] &mdash; 
+<li><b>ForAdvisor</b> [<span style='font-family: Courier New; font-size: 10pt;'>ForAdvisor|bool</span>] &mdash; 
+<li><b>ForTrustee</b> [<span style='font-family: Courier New; font-size: 10pt;'>ForTrustee|bool</span>] &mdash; 
+<li><b>ForGraduates</b> [<span style='font-family: Courier New; font-size: 10pt;'>ForGraduates|bool</span>] &mdash; 
+<li><b>Content</b> [<span style='font-family: Courier New; font-size: 10pt;'>Content|string</span>] &mdash; 
+<li><b>ResponseControl</b> [<span style='font-family: Courier New; font-size: 10pt;'>ResponseControl|string</span>] &mdash; 
+<li><b>Batches</b> [<span style='font-family: Courier New; font-size: 10pt;'>Batches|DocumentBatch</span>] &mdash; 
+</ul>
+<h3>DocumentBatch [Obj]</h3>
+<ul>
+<li><b>DocumentTypeSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentTypeSoid|string</span>] &mdash; 
+<li><b>Year</b> [<span style='font-family: Courier New; font-size: 10pt;'>Year|int</span>] &mdash; 
+<li><b>BatchName</b> [<span style='font-family: Courier New; font-size: 10pt;'>BatchName|string</span>] &mdash; 
+<li><b>ScheduledOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ScheduledOn|DateTime</span>] &mdash; 
+<li><b>HandledOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>HandledOn|DateTime</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>Documents</b> [<span style='font-family: Courier New; font-size: 10pt;'>Documents|Document</span>] &mdash; 
+</ul>
+<h3>Document [Obj]</h3>
+<ul>
+<li><b>DocumentBatchSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentBatchSoid|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>Year</b> [<span style='font-family: Courier New; font-size: 10pt;'>Year|int</span>] &mdash; 
+<li><b>YearInCollege</b> [<span style='font-family: Courier New; font-size: 10pt;'>YearInCollege|string</span>] &mdash; 
+<li><b>AdvisorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorSoid|string</span>] &mdash; 
+<li><b>DocumentName</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentName|string</span>] &mdash; 
+<li><b>MailedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>MailedOn|DateTime</span>] &mdash; 
+<li><b>EmailedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailedOn|DateTime</span>] &mdash; 
+<li><b>Content</b> [<span style='font-family: Courier New; font-size: 10pt;'>Content|string</span>] &mdash; 
+<li><b>EmailSentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailSentSoid|string</span>] &mdash; 
+<li><b>ViewedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ViewedOn|DateTime</span>] &mdash; 
+<li><b>CompletedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>CompletedOn|DateTime</span>] &mdash; 
+<li><b>RepliedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>RepliedOn|DateTime</span>] &mdash; 
+<li><b>DueOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>DueOn|DateTime</span>] &mdash; 
+<li><b>Due Date</b> [<span style='font-family: Courier New; font-size: 10pt;'>DueDate|string</span>] &mdash; 
+<li><b>Reference</b> [<span style='font-family: Courier New; font-size: 10pt;'>Reference|Guid</span>] &mdash; 
+</ul>
+<h3>EmailCommunication [Doc]</h3>
+<ul>
+<li><b>DocumentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentSoid|string</span>] &mdash; 
+<li><b>Subject</b> [<span style='font-family: Courier New; font-size: 10pt;'>Subject|string</span>] &mdash; 
+<li><b>Body</b> [<span style='font-family: Courier New; font-size: 10pt;'>Body|string</span>] &mdash; 
+<li><b>EmailedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>EmailedOn|DateTime</span>] &mdash; 
+<li><b>MailedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>MailedOn|DateTime</span>] &mdash; 
+<li><b>ResponseDueOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ResponseDueOn|DateTime</span>] &mdash; 
+<li><b>Response</b> [<span style='font-family: Courier New; font-size: 10pt;'>Response|string</span>] &mdash; 
+</ul>
+<h3>AdvisorEvaluation [Doc]</h3>
+<ul>
+<li><b>DocumentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentSoid|string</span>] &mdash; 
+<li><b>StudentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentSoid|string</span>] &mdash; 
+<li><b>StudentName</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentName|string</span>] &mdash; 
+<li><b>AdvisorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorSoid|string</span>] &mdash; 
+<li><b>AdvisorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorName|string</span>] &mdash; 
+<li><b>Q1A</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q1A|bool</span>] &mdash; 
+<li><b>Q1B</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q1B|bool</span>] &mdash; 
+<li><b>Q1C</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q1C|bool</span>] &mdash; 
+<li><b>Q1D</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q1D|bool</span>] &mdash; 
+<li><b>Q1E</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q1E|bool</span>] &mdash; 
+<li><b>Q1F</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q1F|bool</span>] &mdash; 
+<li><b>Q2</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q2|bool</span>] &mdash; 
+<li><b>Q3</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q3|bool</span>] &mdash; 
+<li><b>Q3Note</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q3Note|string</span>] &mdash; 
+<li><b>Q4</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q4|bool</span>] &mdash; 
+<li><b>Q4Note</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q4Note|string</span>] &mdash; 
+<li><b>Q5</b> [<span style='font-family: Courier New; font-size: 10pt;'>Q5|bool</span>] &mdash; 
+<li><b>Comments</b> [<span style='font-family: Courier New; font-size: 10pt;'>Comments|string</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+</ul>
+<h3>StudentEvaluation [Doc]</h3>
+<ul>
+<li><b>DocumentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentSoid|string</span>] &mdash; 
+<li><b>AdvisorSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorSoid|string</span>] &mdash; 
+<li><b>AdvisorName</b> [<span style='font-family: Courier New; font-size: 10pt;'>AdvisorName|string</span>] &mdash; 
+<li><b>StudentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentSoid|string</span>] &mdash; 
+<li><b>StudentName</b> [<span style='font-family: Courier New; font-size: 10pt;'>StudentName|string</span>] &mdash; 
+<li><b>Communication</b> [<span style='font-family: Courier New; font-size: 10pt;'>Communication|bool</span>] &mdash; 
+<li><b>CommunicationNotes</b> [<span style='font-family: Courier New; font-size: 10pt;'>CommunicationNotes|string</span>] &mdash; 
+<li><b>Achievements</b> [<span style='font-family: Courier New; font-size: 10pt;'>Achievements|bool</span>] &mdash; 
+<li><b>AchievementsNotes</b> [<span style='font-family: Courier New; font-size: 10pt;'>AchievementsNotes|string</span>] &mdash; 
+<li><b>LeadershipRoles</b> [<span style='font-family: Courier New; font-size: 10pt;'>LeadershipRoles|string</span>] &mdash; 
+<li><b>WorkRoles</b> [<span style='font-family: Courier New; font-size: 10pt;'>WorkRoles|string</span>] &mdash; 
+<li><b>Renewal</b> [<span style='font-family: Courier New; font-size: 10pt;'>Renewal|string</span>] &mdash; 
+<li><b>RenewalNote</b> [<span style='font-family: Courier New; font-size: 10pt;'>RenewalNote|string</span>] &mdash; 
+<li><b>NextYearAdvisor</b> [<span style='font-family: Courier New; font-size: 10pt;'>NextYearAdvisor|bool</span>] &mdash; 
+</ul>
+<h3>GraduateForm [Doc]</h3>
+<ul>
+<li><b>DocumentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentSoid|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>AddressChecked</b> [<span style='font-family: Courier New; font-size: 10pt;'>AddressChecked|bool</span>] &mdash; 
+<li><b>AwardsHonors</b> [<span style='font-family: Courier New; font-size: 10pt;'>AwardsHonors|string</span>] &mdash; 
+<li><b>Plans</b> [<span style='font-family: Courier New; font-size: 10pt;'>Plans|string</span>] &mdash; 
+<li><b>PotentialAdvisor</b> [<span style='font-family: Courier New; font-size: 10pt;'>PotentialAdvisor|bool</span>] &mdash; 
+<li><b>Newsletter</b> [<span style='font-family: Courier New; font-size: 10pt;'>Newsletter|bool</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+<li><b>CompletedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>CompletedOn|DateTime</span>] &mdash; 
+<li><b>ReceivedOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>ReceivedOn|DateTime</span>] &mdash; 
+</ul>
+<h3>TranscriptForm [Doc]</h3>
+<ul>
+<li><b>DocumentSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>DocumentSoid|string</span>] &mdash; 
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>GPA</b> [<span style='font-family: Courier New; font-size: 10pt;'>GPA|float</span>] &mdash; 
+<li><b>SentOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>SentOn|DateTime</span>] &mdash; 
+<li><b>Notes</b> [<span style='font-family: Courier New; font-size: 10pt;'>Notes|string</span>] &mdash; 
+</ul>
+<h3>Note [Doc]</h3>
+<ul>
+<li><b>MemberSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberSoid|string</span>] &mdash; 
+<li><b>MemberName</b> [<span style='font-family: Courier New; font-size: 10pt;'>MemberName|string</span>] &mdash; 
+<li><b>AccountSoid</b> [<span style='font-family: Courier New; font-size: 10pt;'>AccountSoid|string</span>] &mdash; 
+<li><b>TakenOn</b> [<span style='font-family: Courier New; font-size: 10pt;'>TakenOn|DateTime</span>] &mdash; 
+<li><b>Content</b> [<span style='font-family: Courier New; font-size: 10pt;'>Content|string</span>] &mdash; 
+</ul>
