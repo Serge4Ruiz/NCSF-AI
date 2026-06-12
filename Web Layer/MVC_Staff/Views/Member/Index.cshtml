@@ -1,29 +1,291 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Members";
 }
-<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnUploadPackage" onclick="$('#PackageFile').click()">
-	<i class="fas fa-eye"></i> Restore
+
+<!-- hidden file input for backup upload -->
+<input type="file" id="PackageFile" onchange="uploadPackage()" style="display:none;" />
+
+<style>
+/* ── Page header ─────────────────────────────────────────── */
+.mem-topbar {
+	display: flex; align-items: flex-start; justify-content: space-between;
+	margin-bottom: 22px; gap: 12px; flex-wrap: wrap;
+}
+.mem-topbar-left h1 {
+	font-size: 1.4rem; font-weight: 800; color: #0f172a;
+	letter-spacing: -0.025em; margin: 0 0 4px;
+}
+.mem-topbar-left p { font-size: .8rem; color: #94a3b8; margin: 0; }
+.mem-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.btn-mem {
+	display: inline-flex; align-items: center; gap: 6px;
+	padding: 8px 16px; border-radius: 8px; font-size: .82rem;
+	font-weight: 600; cursor: pointer; border: none; transition: all .15s;
+	font-family: 'Inter', sans-serif;
+}
+.btn-mem.primary   { background: #0d9488; color: #fff; box-shadow: 0 1px 4px rgba(13,148,136,.3); }
+.btn-mem.primary:hover { background: #0f766e; }
+.btn-mem.secondary { background: #fff; color: #475569; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.btn-mem.secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+.btn-mem.ghost     { background: transparent; color: #64748b; border: 1px solid transparent; }
+.btn-mem.ghost:hover { background: #f1f5f9; border-color: #e2e8f0; }
+.btn-mem.danger    { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; }
+.btn-mem.danger:hover { background: #fee2e2; }
+
+/* spinner inside buttons */
+#Wait { display: none; color: #64748b; font-size: .8rem; align-items: center; gap: 6px; }
+
+/* ── Search card ─────────────────────────────────────────── */
+.search-card {
+	background: #fff; border-radius: 14px; padding: 18px 22px;
+	box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	margin-bottom: 18px;
+}
+.search-card-header {
+	display: flex; align-items: center; gap: 8px;
+	font-size: .72rem; font-weight: 700; text-transform: uppercase;
+	letter-spacing: .07em; color: #94a3b8; margin-bottom: 14px;
+}
+.search-card-header i { font-size: .85rem; color: #0d9488; }
+.search-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr) auto;
+	gap: 10px; align-items: end;
+}
+.search-field { display: flex; flex-direction: column; gap: 5px; }
+.search-field label {
+	font-size: .72rem; font-weight: 600; color: #64748b;
+	text-transform: uppercase; letter-spacing: .06em;
+}
+.search-field select,
+.search-field input[type="text"] {
+	width: 100%; height: 36px !important; border: 1px solid #e2e8f0 !important;
+	border-radius: 8px !important; padding: 6px 10px !important;
+	font-size: .82rem !important; background: #f8fafc !important;
+	color: #0f172a !important; transition: all .15s;
+}
+.search-field select:focus,
+.search-field input:focus {
+	border-color: #0d9488 !important; background: #fff !important;
+	box-shadow: 0 0 0 3px rgba(13,148,136,.12) !important;
+}
+.search-btn {
+	height: 36px; padding: 0 20px; background: #0d9488; color: #fff;
+	border: none; border-radius: 8px; font-size: .82rem; font-weight: 600;
+	cursor: pointer; display: flex; align-items: center; gap: 6px;
+	transition: background .15s; white-space: nowrap; font-family: 'Inter', sans-serif;
+}
+.search-btn:hover { background: #0f766e; }
+
+/* ── Active filters ──────────────────────────────────────── */
+.filters-bar {
+	display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+	margin-bottom: 14px; min-height: 28px;
+}
+.filter-chip {
+	display: inline-flex; align-items: center; gap: 0;
+	background: #f0fdfa; border: 1px solid #99f6e4;
+	border-radius: 20px; overflow: hidden; font-size: .76rem;
+}
+.filter-chip .fc-label {
+	padding: 3px 8px; color: #0f766e; font-weight: 600;
+}
+.filter-chip .fc-val {
+	padding: 3px 6px 3px 0; color: #0d9488;
+}
+.filter-chip .fc-x {
+	padding: 3px 8px 3px 4px; color: #0f766e; cursor: pointer; font-weight: 700;
+	transition: background .12s;
+}
+.filter-chip .fc-x:hover { background: #ccfbf1; color: #ef4444; }
+
+.filters-count {
+	font-size: .8rem; color: #64748b; margin-left: auto;
+}
+.filters-count strong { color: #0f172a; font-weight: 700; }
+
+/* ── Results card ────────────────────────────────────────── */
+.results-card {
+	background: #fff; border-radius: 14px;
+	box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	overflow: hidden;
+}
+.results-header {
+	display: flex; align-items: center; justify-content: space-between;
+	padding: 14px 20px; border-bottom: 1px solid #f1f5f9;
+}
+.results-header h2 {
+	font-size: .82rem; font-weight: 700; color: #0f172a;
+	margin: 0; border: none !important; padding: 0;
+}
+.results-header .count-badge {
+	display: inline-flex; align-items: center; justify-content: center;
+	min-width: 28px; height: 20px; padding: 0 7px;
+	background: #0d9488; color: #fff; border-radius: 20px;
+	font-size: .7rem; font-weight: 700; margin-left: 8px;
+}
+
+/* ── Member Table ────────────────────────────────────────── */
+#MemberList { width: 100%; border-collapse: collapse; font-size: .82rem; }
+#MemberList thead tr { border-bottom: 2px solid #f1f5f9; }
+#MemberList th {
+	padding: 10px 14px; text-align: left;
+	font-size: .7rem; font-weight: 700; text-transform: uppercase;
+	letter-spacing: .06em; color: #94a3b8; background: #fafbfc;
+	border: none; white-space: nowrap;
+}
+#MemberList td {
+	padding: 11px 14px; border: none;
+	border-bottom: 1px solid #f8fafc; vertical-align: middle;
+}
+#MemberList tbody tr:hover > td { background: #f8fafc; }
+
+/* member avatar + name cell */
+.mem-identity { display: flex; align-items: center; gap: 10px; }
+.mem-avatar {
+	width: 34px; height: 34px; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	font-size: .74rem; font-weight: 700; color: #fff;
+	flex-shrink: 0; letter-spacing: .02em;
+}
+.mem-name { font-weight: 600; color: #0f172a; font-size: .84rem; }
+.mem-name a { color: inherit; text-decoration: none; }
+.mem-name a:hover { color: #0d9488; text-decoration: underline; }
+
+/* type badges */
+.mem-badge {
+	display: inline-block; padding: 2px 9px; border-radius: 20px;
+	font-size: .7rem; font-weight: 600; white-space: nowrap;
+}
+.badge-Candidate   { background: #f3e8ff; color: #7c3aed; }
+.badge-Student     { background: #dbeafe; color: #1d4ed8; }
+.badge-Graduated   { background: #dcfce7; color: #15803d; }
+.badge-Advisor     { background: #ccfbf1; color: #0f766e; }
+.badge-Trustee     { background: #fef9c3; color: #854d0e; }
+.badge-Donor       { background: #ffedd5; color: #c2410c; }
+.badge-Staff       { background: #e0e7ff; color: #4338ca; }
+.badge-Inactive    { background: #f1f5f9; color: #64748b; }
+
+/* status indicators */
+.mem-status-dots { display: flex; gap: 4px; }
+.status-dot {
+	width: 7px; height: 7px; border-radius: 50%;
+	title: attr(title);
+}
+
+/* row action icons */
+.row-icon-btn {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 28px; height: 28px; border-radius: 6px; border: none;
+	cursor: pointer; transition: all .15s; background: transparent;
+	font-size: .82rem; font-family: inherit;
+}
+.row-icon-btn.view-btn   { color: #0d9488; }
+.row-icon-btn.view-btn:hover { background: #f0fdfa; }
+.row-icon-btn.close-btn  { color: #94a3b8; }
+.row-icon-btn.close-btn:hover { background: #f1f5f9; }
+.row-icon-btn.delete-btn { color: #ef4444; }
+.row-icon-btn.delete-btn:hover { background: #fef2f2; }
+td.RowAction { width: 36px; padding: 0 4px !important; }
+
+/* ── Expanded member panel ───────────────────────────────── */
+tr.member-detail-row td {
+	padding: 0 !important; background: #f8fafc !important;
+	border-bottom: 2px solid #e2e8f0 !important;
+}
+.member-detail-inner {
+	padding: 20px 22px; display: flex; flex-direction: column; gap: 16px;
+}
+.detail-header {
+	display: flex; align-items: center; justify-content: space-between;
+}
+.detail-header .dh-name {
+	font-size: 1rem; font-weight: 700; color: #0f172a;
+}
+.detail-sections { display: flex; gap: 20px; flex-wrap: wrap; }
+.detail-section {
+	background: #fff; border-radius: 10px; padding: 14px 18px;
+	border: 1px solid #e2e8f0; min-width: 180px; flex: 1;
+}
+.detail-section h4 {
+	font-size: .67rem; font-weight: 700; text-transform: uppercase;
+	letter-spacing: .08em; color: #94a3b8; margin: 0 0 10px;
+	border: none !important; padding: 0;
+}
+.detail-row { display: flex; flex-direction: column; margin-bottom: 8px; }
+.detail-row:last-child { margin-bottom: 0; }
+.detail-label { font-size: .68rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; }
+.detail-value { font-size: .82rem; color: #0f172a; font-weight: 500; margin-top: 1px; }
+.detail-value:empty::after { content: '—'; color: #cbd5e1; font-weight: 400; }
+
+/* contact item chips */
+.contact-chip {
+	display: inline-flex; align-items: center; gap: 5px;
+	background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+	padding: 3px 8px; font-size: .76rem; color: #475569; margin: 2px 0;
+}
+.contact-chip i { font-size: .7rem; color: #0d9488; }
+.contact-chip .prim-dot {
+	width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+}
+
+/* ── Add Member modal ────────────────────────────────────── */
+#AddMemberPopup.Popup {
+	border-radius: 14px !important; padding: 0 !important;
+	box-shadow: 0 20px 60px rgba(0,0,0,.2) !important;
+	border: 1px solid #e2e8f0 !important; min-width: 360px;
+}
+
+@@media (max-width: 900px) {
+	.search-grid { grid-template-columns: 1fr 1fr; }
+	.detail-sections { flex-direction: column; }
+}
+@@media (max-width: 600px) {
+	.search-grid { grid-template-columns: 1fr; }
+	.mem-topbar { flex-direction: column; }
+}
+</style>
+
+<!-- ── Page Header ───────────────────────────────────────── -->
+<div class="mem-topbar">
+	<div class="mem-topbar-left">
+		<h1><i class="fas fa-users" style="color:#0d9488;font-size:1.1rem;margin-right:8px;"></i>Members</h1>
+		<p>Search, manage and access all foundation members</p>
+	</div>
+	<div class="mem-actions">
+		<div id="Wait" style="display:inline-flex;">
+			<i class="fas fa-spinner fa-spin"></i> working…
+		</div>
+		<button class="btn-mem ghost" onclick="fixMemberLinks()" title="Fix member links">
+			<i class="fas fa-link"></i> Fix Links
+		</button>
+		<button class="btn-mem ghost" onclick="fixAdvisorLinks()" title="Fix all advisor–student links (takes several minutes)">
+			<i class="fas fa-people-arrows"></i> Fix Advisor Links
+		</button>
+		<button class="btn-mem secondary" id="BtnBackupPackage" onclick="downloadPackage()">
+			<i class="fas fa-download"></i> Backup
+		</button>
+		<button class="btn-mem secondary" onclick="$('#PackageFile').click()">
+			<i class="fas fa-upload"></i> Restore
+		</button>
+		<button class="btn-mem primary" onclick="addMember()">
+			<i class="fas fa-plus"></i> Add Member
+		</button>
+	</div>
 </div>
-<input type="file" id="PackageFile" onchange="uploadPackage()" style="display: none; visibility: hidden;" />
-<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnBackupPackage" onclick="downloadPackage()">
-	<i class="fas fa-download"></i> Backup
-</div>
-<h1>Members Management</h1>
-<div class="Buttons">
-	<div class="Button BtnActive" onclick="addMember()">Add Member</div>
-	<div class="Button BtnActive" onclick="refreshMembers()">Refresh Members</div>
-	<div class="Button BtnActive" onclick="fixMemberLinks()">Fix Links</div>
-	<div class="Button BtnActive" onclick="fixAdvisorLinks()" title="Updates all the Advisor-Student links. This takes several minutes">Fix Advisor Links</div>
-	<div style="display: inline-block;"><div id="Wait"><i class="fas fa-spinner fa-spin"></i> working...</div></div>
-</div>
-<table class="PageHeaderMenu">
-	<tr>
-		<td class="SectionTitle">SEARCH</td>
-		<td class="Field">Type</td>
-		<td>
+
+<!-- ── Search Card ───────────────────────────────────────── -->
+<div class="search-card">
+	<div class="search-card-header">
+		<i class="fas fa-magnifying-glass"></i> Search Members
+	</div>
+	<div class="search-grid">
+		<div class="search-field">
+			<label>Type</label>
 			<select id="Type">
-				<option value="">-- select--</option>
+				<option value="">All types</option>
 				<option value="Candidate">Candidate</option>
 				<option value="Student">Student</option>
 				<option value="Graduated">Graduated</option>
@@ -34,15 +296,15 @@
 				<option value="Inactive">Inactive</option>
 				<option value="null">null</option>
 			</select>
-		</td>
-		<td class="Field">Name</td>
-		<td>
-			<input type="text" id="Name" />
-		</td>
-		<td class="Field">Banquet Area</td>
-		<td>
+		</div>
+		<div class="search-field">
+			<label>Name</label>
+			<input type="text" id="Name" placeholder="Search by name…" />
+		</div>
+		<div class="search-field">
+			<label>Banquet Area</label>
 			<select id="BanquetArea">
-				<option value="">-- select--</option>
+				<option value="">All areas</option>
 				<option value="Bay Area">Bay Area</option>
 				<option value="Los Angeles">Los Angeles</option>
 				<option value="San Diego">San Diego</option>
@@ -50,11 +312,11 @@
 				<option value="All">All</option>
 				<option value="None">None</option>
 			</select>
-		</td>
-		<td class="Field">School Year</td>
-		<td>
+		</div>
+		<div class="search-field">
+			<label>School Year</label>
 			<select id="Year">
-				<option value="">-- select--</option>
+				<option value="">All years</option>
 				<option value="Freshman">Freshman</option>
 				<option value="Sophomore">Sophomore</option>
 				<option value="Junior">Junior</option>
@@ -63,65 +325,75 @@
 				<option value="Graduate 1">Graduate 1</option>
 				<option value="None">None</option>
 			</select>
-		</td>
-		<td class="Button">
-			<div class="InlineButton" id="AdvSearch" onclick="search();">Search</div>
-		</td>
-	</tr>
-</table>
+		</div>
+		<button class="search-btn" onclick="search()">
+			<i class="fas fa-magnifying-glass"></i> Search
+		</button>
+	</div>
+</div>
+
+<!-- ── Results ───────────────────────────────────────────── -->
 <div id="List">
-	<table class="PageHeaderMenu">
-		<tr>
-			<td class="SectionTitle">FILTER</td>
-			<td id="AppliedFilters" style="display: inline-flex;"></td>
-			<td class="Button" style="display: none;" id="ClearAllFilters">
-				<div class="InlineButton" onclick="clearFilters();">Clear</div>
-			</td>
-		</tr>
-	</table>
-	<div><span id="MemberCount">...</span> members found</div>
-	<div class="Data">
-		<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="MemberList">
+	<!-- Active filter chips -->
+	<div class="filters-bar" id="FiltersBar" style="display:none;">
+		<i class="fas fa-filter" style="color:#0d9488;font-size:.78rem;"></i>
+		<div id="AppliedFilters" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></div>
+		<button class="btn-mem ghost" id="ClearAllFilters" onclick="clearFilters()" style="display:none;padding:3px 10px;font-size:.76rem;">
+			<i class="fas fa-xmark"></i> Clear all
+		</button>
+	</div>
+
+	<div class="results-card">
+		<div class="results-header">
+			<div style="display:flex;align-items:center;">
+				<h2>Members</h2>
+				<span class="count-badge" id="MemberCount">…</span>
+			</div>
+		</div>
+		<table id="MemberList">
 			<thead>
 				<tr>
+					<th>Member</th>
 					<th>Type</th>
-					<th>Name</th>
 					<th>Advisor</th>
 					<th>Foundation</th>
-					<th>Banquet</th>
+					<th>Banquet Area</th>
 					<th>University</th>
-					<th>School Year</th>
+					<th>Year</th>
+					<th></th>
+					<th></th>
 				</tr>
 			</thead>
-			<tbody>
-			</tbody>
+			<tbody></tbody>
 		</table>
 	</div>
 </div>
-<div id="AddMemberPopup" class="Popup" style="padding: 0; bottom: unset; left: 420px; top: 50px;">
+
+<!-- ── Add Member Popup ──────────────────────────────────── -->
+<div id="AddMemberPopup" class="Popup" style="display:none; bottom:unset; left:50%; top:80px; transform:translateX(-50%); width:380px;">
 	<div class="PopupHead">
 		<i class="fas fa-xmark PopupClose"></i>
-		New Member
+		<i class="fas fa-user-plus" style="color:#0d9488;margin-right:6px;"></i> New Member
 	</div>
-	<div class="PopupBody">
-		<table class="Form">
+	<div class="PopupBody" style="padding:20px 24px;">
+		<table class="Form" style="width:100%;">
 			<tr>
-				<td class="Label">First Name</td>
-				<td class="Value">
-					<input type="text" id="NewNameFirst" />
+				<td class="Label" style="width:100px;padding:8px 0;">First Name</td>
+				<td class="Value" style="padding:6px 0;">
+					<input type="text" id="NewNameFirst" placeholder="First name" style="width:100%;" />
 				</td>
 			</tr>
 			<tr>
-				<td class="Label">Last Name</td>
-				<td class="Value">
-					<input type="text" id="NewNameLast" />
+				<td class="Label" style="padding:8px 0;">Last Name</td>
+				<td class="Value" style="padding:6px 0;">
+					<input type="text" id="NewNameLast" placeholder="Last name" style="width:100%;" />
 				</td>
 			</tr>
 			<tr>
-				<td class="Label">Type</td>
-				<td class="Value">
-					<select id="NewType">
-						<option value="">-- select--</option>
+				<td class="Label" style="padding:8px 0;">Type</td>
+				<td class="Value" style="padding:6px 0;">
+					<select id="NewType" style="width:100%;">
+						<option value="">— select type —</option>
 						<option value="Candidate">Candidate</option>
 						<option value="Student">Student</option>
 						<option value="Graduated">Graduated</option>
@@ -135,490 +407,321 @@
 			</tr>
 		</table>
 	</div>
-	<div class="PopupFoot">
-		<button type="button" class="Secondary PopupClose">Close</button>
-		<button type="button" class="Active" onclick="createMember()">Save</button>
+	<div class="PopupFoot" style="justify-content:flex-end;gap:8px;">
+		<button type="button" class="Secondary PopupClose" style="padding:6px 16px;">Cancel</button>
+		<button type="button" class="Active" onclick="createMember()" style="padding:6px 20px;">
+			<i class="fas fa-check"></i> Create
+		</button>
 	</div>
 </div>
-<div id="MembershipUpload" class="Popup" style="display: none; width: 400px; right: 10px; top: 70px; left: unset; bottom: unset;">
-	<ul>
-		<li>Membership</li>
-		<li>
-			<input type="file" id="MembershipFile" style="width: 400px;" onchange="addFile()" />
-		</li>
-		<li>
-			<div class="Button BtnActive" id="BtnUploadMembership" onclick="uploadMemberships()">Submit</div>
-		</li>
-		<li id="MembershipFileStatus"></li>
-	</ul>
-</div>
-<div id="MembershipUploadX" class="Popup" style="display: none; width: 400px; right: 10px; top: 270px; left: unset; bottom: unset;">
-	<ul>
-		<li>Membership</li>
-		<li>
-			<input type="file" id="MembershipFileX" multiple style="width: 400px;" onchange="addFiles()" />
-		</li>
-		<li>
-			<div class="Button BtnActive" id="BtnUploadMembership" onclick="uploadMemberships()">Submit</div>
-		</li>
-		<li id="MembershipFileStatus"></li>
-		<li><ul id="FileDetails"></ul></li>
-	</ul>
-</div>
-<div style="height: 40px;"></div>
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
-	var filterFields = []
+	/* ── avatar colour by member type ─────────────────────── */
+	const avatarColor = {
+		Candidate:  '#7c3aed', Student:   '#1d4ed8', Graduated: '#15803d',
+		Advisor:    '#0f766e', Trustee:   '#854d0e', Donor:     '#c2410c',
+		Staff:      '#4338ca', Inactive:  '#64748b'
+	};
+	function initials(name) {
+		if (!name) return '?';
+		const parts = name.split(' ').filter(p => p);
+		if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+		return parts[0].substring(0, 2).toUpperCase();
+	}
+
+	var filterFields = [];
 
 	$(document).ready(() => {
+		$("#NavMembers").addClass('Selected');
 		$("#Type").change(function () { search($(this)); });
 		$("#BanquetArea").change(function () { search($(this)); });
 		$("#Year").change(function () { search($(this)); });
 		$("#Name").keyup(delay(function () { search($(this)); }, 800));
-		$(document).on('click', '#List .Clear', function () { clearFilter($(this)); });
-		$(document).on('click', '#List .View', e => { viewMember(e.target) });
-		$(document).on('click', '#List .Close', e => { closeMember(e.target) });
-		$(document).on('click', '#List .Delete', e => { deleteMember(e.target); });
-		$(document).on('click', '#List .Filter', e => { search(null, e.target) });
+		$(document).on('click', '#AppliedFilters .fc-x', function () {
+			clearFilter($(this).closest('.filter-chip'));
+		});
+		$(document).on('click', '#MemberList .View',   e => viewMember(e.target));
+		$(document).on('click', '#MemberList .Close',  e => closeMember(e.target));
+		$(document).on('click', '#MemberList .Delete', e => deleteMember(e.target));
+		$(document).on('click', '#MemberList .Filter', e => search(null, e.target));
 		search();
 	});
 
+	/* ── bind member rows ──────────────────────────────────── */
 	const bindMembers = (members) => {
-		$(".TableSorter").trigger("destroy");
-		$("#MemberCount").text(members.length)
+		$("#MemberCount").text(members.length);
 		$("#MemberList tbody").empty();
-		var list
-		$.each(members, (index, member) => {
-			var cssClass = "r";
-			if (member.OnProbation) { cssClass += " p"; }
-			if (member.OnLeave) { cssClass += " l"; }
-			list += `<tr soid="${member.Soid}" class="${cssClass}">`;
-			list += `<td type="Type" class="Filter">${displayValue(member.Type)}</td>`;
-			list += `<td><a href="/Member/Member/${member.Soid}">${displayValue(member.NameFull)}</a></td>`;
-			list += `<td type="AdvisorName" class="Filter">${displayValue(member.AdvisorName)}</td>`;
-			list += `<td type="Foundation" class="Filter">${displayValue(member.Foundation)}</td>`;
-			list += `<td type="BanquetArea" class="Filter">${displayValue(member.BanquetAreaName)}</td>`;
-			list += `<td type="University" class="Filter">${displayValue(member.University)}</td>`;
-			list += `<td type="Year" class="Filter">${displayValue(member.YearInCollege)}</td>`;
-			list += `<td class="RowAction View">view</td>`;
-			list += `<td class="RowAction Delete">delete</td>`;
-			list += `</tr>`;
-		})
-		$("#MemberList tbody").append(list);
-		$(".TableSorter").tablesorter();
-	}
+		let html = '';
+		members.forEach(m => {
+			const color  = avatarColor[m.Type] || '#64748b';
+			const ini    = initials(m.NameFull);
+			const status = [
+				m.OnProbation ? `<span class="status-dot" style="background:#f59e0b;" title="On Probation"></span>` : '',
+				m.OnLeave     ? `<span class="status-dot" style="background:#3b82f6;" title="On Leave"></span>` : ''
+			].filter(Boolean).join('');
 
-	function delay(callback, ms) {
-		let timer = 0;
-		return function () {
-			clearTimeout(timer);
-			timer = setTimeout(callback.bind(this), ms);
-		};
-	}
-	
-	const addMember = () => {
-		$('#AddMemberPopup').show();
-	}
+			html += `<tr soid="${m.Soid}">`;
+			html += `<td>
+				<div class="mem-identity">
+					<div class="mem-avatar" style="background:${color};">${ini}</div>
+					<div>
+						<div class="mem-name"><a href="/Member/Member/${m.Soid}">${m.NameFull || ''}</a></div>
+						${status ? `<div class="mem-status-dots" style="margin-top:3px;">${status}</div>` : ''}
+					</div>
+				</div>
+			</td>`;
+			html += `<td type="Type" class="Filter"><span class="mem-badge badge-${m.Type}">${m.Type || ''}</span></td>`;
+			html += `<td type="AdvisorName" class="Filter">${m.AdvisorName || '<span style="color:#cbd5e1;">—</span>'}</td>`;
+			html += `<td type="Foundation"  class="Filter">${m.Foundation  || '<span style="color:#cbd5e1;">—</span>'}</td>`;
+			html += `<td type="BanquetArea" class="Filter">${m.BanquetAreaName || '<span style="color:#cbd5e1;">—</span>'}</td>`;
+			html += `<td type="University"  class="Filter">${m.University  || '<span style="color:#cbd5e1;">—</span>'}</td>`;
+			html += `<td type="Year"        class="Filter">${m.YearInCollege || '<span style="color:#cbd5e1;">—</span>'}</td>`;
+			html += `<td class="RowAction View">
+				<button class="row-icon-btn view-btn View" title="Quick view" onclick="viewMember(this)">
+					<i class="fas fa-eye"></i>
+				</button>
+			</td>`;
+			html += `<td class="RowAction Delete">
+				<button class="row-icon-btn delete-btn Delete" title="Delete member" onclick="deleteMember(this)">
+					<i class="fas fa-trash-can"></i>
+				</button>
+			</td>`;
+			html += `</tr>`;
+		});
+		$("#MemberList tbody").html(html || `<tr><td colspan="9" style="text-align:center;padding:40px;color:#94a3b8;"><i class="fas fa-users-slash" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No members found</td></tr>`);
+	};
 
-	const createMember = () => {
-		const data = {};
-		data.NameFirst = $('#NewNameFirst').val();
-		data.NameLast = $('#NewNameLast').val();
-		data.Type = $('#NewType').val();
-		switch (data.Type) {
-			case 'Candidate': data.IsCandidate = true; break;
-			case 'Student': data.IsStudent = true; break;
-			case 'Graduated': data.IsGraduated = true; break;
-			case 'Advisor': data.IsAdvisor = true; break;
-			case 'Trustee': data.IsTrustee = true; break;
-			case 'Donor': data.IsDonor = true; break;
-			case 'Staff': data.IsStaff = true; break;
-			case 'Inactive': data.IsInactive = true; break;
-		}
-		const url = '/api/Membership/Create';
-		axiosHelper
-			.post(url, data)
-			.then(result => {
-				const memberSoid = result.data;
-				window.location.assign(`/Member/Member/${memberSoid}`);
-			})
-			.catch(error => {
-				handleError(error);
-			})
+	/* ── search / filter ───────────────────────────────────── */
+	function delay(cb, ms) {
+		let t = 0;
+		return function () { clearTimeout(t); t = setTimeout(cb.bind(this), ms); };
 	}
 
 	const search = (e, click) => {
 		if (click) {
-			var item = {}
-			item.Type = $(click).attr("type");
-			item.Value = $(click).text();
-			var indexItem = filterFields.findIndex(i => i.Type == item.Type);
-			if (indexItem != -1)
-				filterFields.splice(indexItem, 1);
+			const item = { Type: $(click).attr("type"), Value: $(click).text().trim() };
+			const idx  = filterFields.findIndex(i => i.Type === item.Type);
+			if (idx !== -1) filterFields.splice(idx, 1);
 			filterFields.push(item);
+		} else if (e) {
+			const item = { Type: $(e).attr("id"), Value: $(e).val() };
+			const idx  = filterFields.findIndex(i => i.Type === item.Type);
+			if (idx !== -1) filterFields.splice(idx, 1);
+			if (item.Value) filterFields.push(item);
 		}
-		else if (e) {
-			var item = {}
-			item.Type = $(e).attr("id");
-			item.Value = $(e).val();
-			var indexItem = filterFields.findIndex(i => i.Type == item.Type);
-			if (indexItem != -1)
-				filterFields.splice(indexItem, 1);
-			filterFields.push(item);
-		}
-		var div = "";
-		var filter = {};
-		$.each(filterFields, (index, filterField) => {
-			div += `<div class="AppliedFilter" type="${filterField.Type}">`;
-			div += `<div class="Label">${filterField.Type}</div>`;
-			div += `<div class="Value">${filterField.Value}</div>`;
-			div += `<div class="Clear">x</div>`;
-			div += `</div>`;
-			switch (filterField.Type) {
-				case "Type":
-					filter.Type = filterField.Value;
-					break;
-				case "Name":
-					filter.NameFull = filterField.Value;
-					break;
-				case "BanquetArea":
-					filter.BanquetAreaName = filterField.Value;
-					break;
-				case "Year":
-					filter.YearInCollege = filterField.Value;
-					break;
-				case "AdvisorName":
-					filter.AdvisorName = filterField.Value;
-					break;
-				case "Foundation":
-					filter.Foundation = filterField.Value;
-					break;
-				case "University":
-					filter.University = filterField.Value;
-					break;
+
+		let chips = '';
+		const filter = {};
+		filterFields.forEach(f => {
+			chips += `<div class="filter-chip">
+				<span class="fc-label">${f.Type}</span>
+				<span class="fc-val">${f.Value}</span>
+				<span class="fc-x" data-type="${f.Type}"><i class="fas fa-xmark" style="font-size:.65rem;"></i></span>
+			</div>`;
+			switch (f.Type) {
+				case "Type":        filter.Type             = f.Value; break;
+				case "Name":        filter.NameFull         = f.Value; break;
+				case "BanquetArea": filter.BanquetAreaName  = f.Value; break;
+				case "Year":        filter.YearInCollege    = f.Value; break;
+				case "AdvisorName": filter.AdvisorName      = f.Value; break;
+				case "Foundation":  filter.Foundation       = f.Value; break;
+				case "University":  filter.University       = f.Value; break;
 			}
-		})
-		const url = "/api/Membership/Members/SearchSummary";
-		axiosHelper
-			.post(url, filter)
-			.then(result => {
-				bindMembers(result.data);
-			})
-			.catch(error => {
-				console.log(error);
-			});
-		$("#AppliedFilters").html(div);
-		if (filterFields.length != 0)
-			$("#ClearAllFilters").show()
-		else
-			$("#ClearAllFilters").hide()
-		$("select").val("")
-	}
+		});
 
-	const clearFilters = () => {
-		filterFields = [];
-		$("#AppliedFilters").empty();
-		search();
-	}
+		$('#AppliedFilters').html(chips);
+		$('#FiltersBar').toggle(filterFields.length > 0);
+		$('#ClearAllFilters').toggle(filterFields.length > 0);
+		$('select').val('');
 
-	const clearFilter = (e) => {
-		var type = $(e).closest('div.AppliedFilter').attr("type");
-		var indexItem = filterFields.findIndex(i => i.Type == type);
-		if (indexItem != -1)
-			filterFields.splice(indexItem, 1);
-		$(e).closest("div.AppliedFilter").remove();
+		axiosHelper.post('/api/Membership/Members/SearchSummary', filter)
+			.then(r => bindMembers(r.data))
+			.catch(err => console.log(err));
+	};
+
+	const clearFilters = () => { filterFields = []; $('#AppliedFilters').empty(); $('#FiltersBar').hide(); search(); };
+
+	const clearFilter = (chip) => {
+		const type = chip.find('.fc-x').data('type');
+		const idx  = filterFields.findIndex(i => i.Type === type);
+		if (idx !== -1) filterFields.splice(idx, 1);
+		chip.remove();
+		if (!filterFields.length) { $('#FiltersBar').hide(); $('#ClearAllFilters').hide(); }
 		search();
 	};
 
+	/* ── view member inline ────────────────────────────────── */
 	const viewMember = (e) => {
-		var memberSoid = $(e).closest('tr').attr('soid');
-		if (memberSoid) {
-			$(e).text('close');
-			$(e).removeClass('View').addClass('Close');
-			const url = `/api/Membership/Member/${memberSoid}`;
-			axiosHelper
-				.get(url)
-				.then(result => {
-					var member = result.data;
-					var div = `<tr id="trDetails-${memberSoid}" class="NoHighlight"><td id="tdDetails-${memberSoid}" colspan="7">`;
-					div += `<div class="ViewPanel">`;
-					div += `<button type="button" class="Active" style="float: right;" onclick="accessMember('${memberSoid}')">Access</button>`;
-					div += `<div class="Section" style="border-top: none;">`;
-					div += `<div class="Subsection">`;
-					div += `	<div>`;
-					div += `		<div class="Caption">First Name</div>`;
-					div += `		<div class="Value">${displayValue(member.NameFirst)}</div>`;
-					div += `		<div class="Caption">Middle Name</div>`;
-					div += `		<div class="Value">${displayValue(member.NameMiddle)}</div>`;
-					div += `		<div class="Caption">Last Name</div>`;
-					div += `		<div class="Value">${displayValue(member.NameLast)}</div>`;
-					div += `	</div>`;
-					div += `</div>`;
-					div += `<div class="Subsection">`;
-					div += `	<div>`;
-					div += `		<div class="Caption">Date of Birth</div>`;
-					div += `		<div class="Value">${(member.BornOn != null ? moment(member.BornOn).format("MM/DD/YYYY") : "")}</div>`;
-					div += `		<div class="Caption">Birth Place</div>`;
-					div += `		<div class="Value">${displayValue(member.BirthPlace)}</div>`;
-					div += `		<div class="Caption">Citizenship</div>`;
-					div += `		<div class="Value">${displayValue(member.Citizenship)}</div>`;
-					div += `		<div class="Caption">Marital Status</div>`;
-					div += `		<div class="Value">${displayValue(member.MaritalStatus)}</div>`;
-					div += `		<div class="Caption">Spouse</div>`;
-					div += `		<div class="Value">${displayValue(member.SpouseName)}</div>`;
-					div += `	</div>`;
-					div += `</div>`;
-					div += `<div class="Subsection">`;
-					div += `	<div>`;
-					div += `		<div class="Caption">Major</div>`;
-					div += `		<div class="Value">${displayValue(member.Major)}</div>`;
-					div += `		<div class="Caption">School Status</div>`;
-					div += `		<div class="Value">${displayValue(member.SchoolStatus)}</div>`;
-					div += `		<div class="Caption">High School</div>`;
-					div += `		<div class="Value">${displayValue(member.HighSchool)}</div>`;
-					div += `		<div class="Caption">Year in College</div>`;
-					div += `		<div class="Value">${displayValue(member.YearInCollege)}</div>`;
-					div += `	</div>`;
-					div += `</div>`;
-					div += `<div class="Subsection">`;
-					div += `	<div>`;
-					div += `		<div class="Caption">Occupation</div>`;
-					div += `		<div class="Value">${displayValue(member.Occupation)}</div>`;
-					div += `		<div class="Caption">Expertise</div>`;
-					div += `		<div class="Value">${displayValue(member.Expertise)}</div>`;
-					div += `		<div class="Caption">Company</div>`;
-					div += `		<div class="Value">${displayValue(member.Company)}</div>`;
-					div += `	</div>`;
-					div += `</div>`;
-					$.each(member.Addresses, (index, x) => {
-						div += `<div class="Subsection">`;
-						div += `	<div>`;
-						div += `		<div class="Caption">Address</div>`;
-						div += `		<div class="Value"><div class='Primary ${(x.Primary ? "Prim" : "Sec")}'></div><div class='Verified ${(x.Verified ? "OK" : "KO")}'></div>[${displayValue(x.Type)}] ${displayValue(x.Street)} - ${displayValue(x.City)}, ${displayValue(x.State)} ${displayValue(x.ZipCode)}</div>`;
-						if (!x.Notes == null) {
-							div += `<div class="Caption">Notes</div>`;
-							div += `<div class="Value Notes">${displayValue(x.Notes)}</div>`;
-						}
-						if (!x.Notes == null) {
-							div += `<div class="Caption">Error</div>`;
-							div += `<div class="Value Error">${displayValue(x.Error)}</div>`;
-						}
-						div += `	</div>`;
-						div += `</div>`;
-					})
-					$.each(member.PhoneNumbers, (index, x) => {
-						div += `<div class="Subsection">`;
-						div += `	<div>`;
-						div += `		<div class="Caption">Phone Number</div>`;
-						div += `		<div class="Value"><div class='Primary ${(x.Primary ? "Prim" : "Sec")}'></div><div class='Verified ${(x.Verified ? "OK" : "KO")}'></div>[${displayValue(x.Type)}] ${displayValue(x.Number)}</div>`;
-						if (!x.Notes == null) {
-							div += `<div class="Caption">Notes</div>`;
-							div += `<div class="Value Notes">${displayValue(x.Notes)}</div>`;
-						}
-						if (!x.Notes == null) {
-							div += `<div class="Caption">Error</div>`;
-							div += `<div class="Value Error">${displayValue(x.Error)}</div>`;
-						}
-						div += `	</div>`;
-						div += `</div>`;
-					})
-					$.each(member.EmailAddresses, (index, x) => {
-						div += `<div class="Subsection">`;
-						div += `	<div>`;
-						div += `		<div class="Caption">Email Address</div>`;
-						div += `		<div class="Value"><div class='Primary ${(x.Primary ? "Prim" : "Sec")}'></div><div class='Verified ${(x.Verified ? "OK" : "KO")}'></div>[${displayValue(x.Type)}] ${displayValue(x.Address)}</div>`;
-						if (!x.Notes == null) {
-							div += `<div class="Caption">Notes</div>`;
-							div += `<div class="Value Notes">${displayValue(x.Notes)}</div>`;
-						}
-						if (!x.Notes == null) {
-							div += `<div class="Caption">Error</div>`;
-							div += `<div class="Value Error">${displayValue(x.Error)}</div>`;
-						}
-						div += `	</div>`;
-						div += `</div>`;
-					})
-					div += `</div>`;
-					if (member.Transcripts.length > 0) {
-						div += `<div class="Section">`;
-						$.each(member.Transcripts.sort((a, b) => a.ReportedOn.localeCompare(b.ReportedOn)), (index, x) => {
-							div += `<div class="Subsection">`;
-							div += `	<div>`;
-							div += `		<div class="Caption">Transcript - GPA</div>`;
-							div += `		<div class="Value">${displayValue(x.GPA.formatDecimal())}</div>`;
-							div += `		<div class="Caption">From</div>`;
-							div += `		<div class="Value">${displayValue(x.University)}</div>`;
-							//if (x.PeriodStart > DateTime.MinValue) {
-							if (x.PeriodStart != "0001-01-01T00:00:00Z") {
-								div += `		<div class="Caption">Period</div>`;
-								div += `		<div class="Value">${moment(x.PeriodStart).format("MM/DD/YYYY")}</div>`;
-								div += `		<div class="Caption">to</div>`;
-								div += `		<div class="Value">${moment(x.PeriodEnd).format("MM/DD/YYYY")}</div>`;
-							}
-							if (x.ReportedOn) {
-								div += `		<div class="Caption">Reported on</div>`;
-								div += `		<div class="Value">${moment(x.ReportedOn).format("MM/DD/YYYY")}</div>`;
-							}
-							div += `	</div>`;
-							div += `</div>`;
-						})
-						div += `</div>`;
-					}
-					if (!member.AdvisorName == null) {
-						div += `<div class="Section">`;
-						div += `<div class="Subsection">`;
-						div += `	<div>`;
-						div += `		<div class="Caption">Advisor</div>`;
-						div += `		<div class="Value">${displayValue(member.AdvisorName)}</div>`;
-						div += `		<div class="Caption">Phone Number</div>`;
-						div += `		<div class="Value">${displayValue(member.AdvisorPhoneNumber)}</div>`;
-						div += `		<div class="Caption">Email Address</div>`;
-						div += `		<div class="Value">${displayValue(member.AdvisorEmailAddress)}</div>`;
-						div += `	</div>`;
-						div += `</div>`;
-						div += `</div>`;
-					}
-					if (member.Students.length > 0) {
-						div += `<div class="Section">`;
-						$.each(member.Students, (index, student) => {
-							div += `<div class="Subsection">`;
-							div += `	<div>`;
-							div += `		<div class="Caption">Student</div>`;
-							div += `		<div class="Value">${displayValue(student.MemberName)}</div>`;
-							div += `		<div class="Caption">Phone Number</div>`;
-							div += `		<div class="Value">${displayValue(student.PhoneNumber)}</div>`;
-							div += `		<div class="Caption">Email Address</div>`;
-							div += `		<div class="Value">${displayValue(student.EmailAddress)}</div>`;
-							div += `	</div>`;
-							div += `</div>`;
-						})
-						div += `</div>`;
-					}
-					if (member.Checks.length > 0) {
-						div += `<div class="Section">`;
-						$.each(member.Checks.sort((a, b) => a.CheckNumber.localeCompare(b.CheckNumber)), (index, x) => {
-							div += `<div class="Subsection">`;
-							div += `	<div>`;
-							div += `		<div class="Caption">Check</div>`;
-							div += `		<div class="Value">${displayValue(x.CheckNumber)}</div>`;
-							div += `		<div class="Caption">For</div>`;
-							div += `		<div class="Value">${displayValue(x.Amount)}</div>`;
-							if (x.PrintedOn) {
-								div += `		<div class="Caption">On</div>`;
-								div += `		<div class="Value">${moment(x.PrintedOn).format("MM/DD/YYYY")}</div>`;
-							}
-							div += `	</div>`;
-							div += `</div>`;
-						})
-						div += `</div>`;
-					}
-					div += `</td></tr>`;
-					$(e).closest('tr').after(div);
-				})
-				.catch(error => {
-					console.log(error);
-				});
-		}
-	}
+		const tr   = $(e).closest('tr');
+		const soid = tr.attr('soid');
+		if (!soid) return;
+
+		// toggle button to close
+		$(e).closest('button').removeClass('view-btn View').addClass('close-btn Close')
+			.attr('title', 'Close').html('<i class="fas fa-xmark"></i>');
+
+		axiosHelper.get(`/api/Membership/Member/${soid}`)
+			.then(r => {
+				const m = r.data;
+				const color = avatarColor[m.Type] || '#64748b';
+				const ini   = initials(m.NameFull);
+
+				let addressHtml = (m.Addresses || []).map(a =>
+					`<div class="contact-chip">
+						<span class="prim-dot" style="background:${a.Primary?'#22c55e':'#cbd5e1'}" title="${a.Primary?'Primary':'Secondary'}"></span>
+						<i class="fas fa-location-dot"></i>
+						[${a.Type||''}] ${a.Street||''} ${a.City?', '+a.City:''} ${a.State||''} ${a.ZipCode||''}
+					</div>`).join('');
+
+				let phoneHtml = (m.PhoneNumbers || []).map(p =>
+					`<div class="contact-chip">
+						<span class="prim-dot" style="background:${p.Primary?'#22c55e':'#cbd5e1'}"></span>
+						<i class="fas fa-phone"></i> [${p.Type||''}] ${p.Number||''}
+					</div>`).join('');
+
+				let emailHtml = (m.EmailAddresses || []).map(em =>
+					`<div class="contact-chip">
+						<span class="prim-dot" style="background:${em.Primary?'#22c55e':'#cbd5e1'}"></span>
+						<i class="fas fa-envelope"></i> [${em.Type||''}] ${em.Address||''}
+					</div>`).join('');
+
+				const dob  = m.BornOn ? moment(m.BornOn).format('MM/DD/YYYY') : '';
+
+				const html = `<tr class="member-detail-row" id="trDetails-${soid}">
+					<td colspan="9">
+						<div class="member-detail-inner">
+							<div class="detail-header">
+								<div style="display:flex;align-items:center;gap:12px;">
+									<div class="mem-avatar" style="background:${color};width:44px;height:44px;font-size:.9rem;">${ini}</div>
+									<div>
+										<div class="dh-name">${m.NameFull||''}</div>
+										<div style="font-size:.78rem;color:#64748b;margin-top:2px;">${m.Type||''} &nbsp;·&nbsp; ${m.Status||''}</div>
+									</div>
+								</div>
+								<button class="btn-mem primary" onclick="accessMember('${soid}')" style="padding:6px 16px;font-size:.78rem;">
+									<i class="fas fa-arrow-up-right-from-square"></i> Open Profile
+								</button>
+							</div>
+							<div class="detail-sections">
+								<div class="detail-section">
+									<h4>Personal</h4>
+									<div class="detail-row"><span class="detail-label">Full Name</span><span class="detail-value">${m.NameFull||''}</span></div>
+									<div class="detail-row"><span class="detail-label">Date of Birth</span><span class="detail-value">${dob}</span></div>
+									<div class="detail-row"><span class="detail-label">Birth Place</span><span class="detail-value">${m.BirthPlace||''}</span></div>
+									<div class="detail-row"><span class="detail-label">Citizenship</span><span class="detail-value">${m.Citizenship||''}</span></div>
+									<div class="detail-row"><span class="detail-label">Marital Status</span><span class="detail-value">${m.MaritalStatus||''}</span></div>
+								</div>
+								<div class="detail-section">
+									<h4>Academic</h4>
+									<div class="detail-row"><span class="detail-label">Major</span><span class="detail-value">${m.Major||''}</span></div>
+									<div class="detail-row"><span class="detail-label">School Status</span><span class="detail-value">${m.SchoolStatus||''}</span></div>
+									<div class="detail-row"><span class="detail-label">High School</span><span class="detail-value">${m.HighSchool||''}</span></div>
+									<div class="detail-row"><span class="detail-label">Year in College</span><span class="detail-value">${m.YearInCollege||''}</span></div>
+								</div>
+								<div class="detail-section">
+									<h4>Professional</h4>
+									<div class="detail-row"><span class="detail-label">Occupation</span><span class="detail-value">${m.Occupation||''}</span></div>
+									<div class="detail-row"><span class="detail-label">Expertise</span><span class="detail-value">${m.Expertise||''}</span></div>
+									<div class="detail-row"><span class="detail-label">Company</span><span class="detail-value">${m.Company||''}</span></div>
+								</div>
+								<div class="detail-section" style="flex:2;min-width:220px;">
+									<h4>Contact</h4>
+									<div style="display:flex;flex-direction:column;gap:4px;">
+										${addressHtml || '<span style="color:#cbd5e1;font-size:.78rem;">No addresses</span>'}
+										${phoneHtml   || ''}
+										${emailHtml   || ''}
+									</div>
+								</div>
+							</div>
+						</div>
+					</td>
+				</tr>`;
+				tr.after(html);
+			})
+			.catch(err => console.log(err));
+	};
 
 	const closeMember = (e) => {
-		var tr = $(e).closest('tr');
-		var soid = tr.attr('soid');
-		$("#trDetails-" + soid).remove();
-		$(e).text('view');
-		$(e).removeClass('Close').addClass('View');
-	}
+		const tr   = $(e).closest('tr');
+		const soid = tr.attr('soid');
+		$(`#trDetails-${soid}`).remove();
+		$(e).closest('button').removeClass('close-btn Close').addClass('view-btn View')
+			.attr('title', 'Quick view').html('<i class="fas fa-eye"></i>');
+	};
 
 	const deleteMember = (e) => {
-		if (confirm("Are you sure? You won't be able to revert this!")) {
-			var tr = $(e).closest('tr');
-			var soid = tr.attr('soid');
-			const url = `api/Membership/Member/${soid}`;
-			axiosHelper
-				.delete(url)
-				.then(function () {
-					$('#tr-' + soid).remove();
-					$('#trDetails-' + soid).remove();
-					search();
-				})
-				.catch(error => {
-					console.log(error);
-				});
-		}
-	}
+		if (!confirm("Delete this member? This cannot be undone.")) return;
+		const tr   = $(e).closest('tr');
+		const soid = tr.attr('soid');
+		axiosHelper.delete(`api/Membership/Member/${soid}`)
+			.then(() => { $(`#trDetails-${soid}`).remove(); tr.remove(); search(); })
+			.catch(err => console.log(err));
+	};
 
+	/* ── add / create member ───────────────────────────────── */
+	const addMember = () => { $('#AddMemberPopup').show(); };
+
+	const createMember = () => {
+		const data = {
+			NameFirst: $('#NewNameFirst').val(),
+			NameLast:  $('#NewNameLast').val(),
+			Type:      $('#NewType').val()
+		};
+		const flags = { Candidate:'IsCandidate', Student:'IsStudent', Graduated:'IsGraduated',
+			Advisor:'IsAdvisor', Trustee:'IsTrustee', Donor:'IsDonor', Staff:'IsStaff', Inactive:'IsInactive' };
+		if (flags[data.Type]) data[flags[data.Type]] = true;
+		axiosHelper.post('/api/Membership/Create', data)
+			.then(r => window.location.assign(`/Member/Member/${r.data}`))
+			.catch(err => handleError(err));
+	};
+
+	const refreshMembers = () => search();
+
+	/* ── open member profile in new tab ────────────────────── */
 	const getStaffOrigin = () => {
 		const { protocol, hostname, port } = window.location;
-		switch (hostname) {
-			case "localhost":
-				return `${protocol}//${hostname}:${port}`;
-			case "staging.ncsfscholarships.org":
-			case "staff-staging.ncsfscholarships.org":
-			case "nomination-staging.ncsfscholarships.org":
-				return `${protocol}//staff-staging.ncsfscholarships.org`;
-		}
+		if (hostname === 'localhost') return `${protocol}//${hostname}:${port}`;
+		if (hostname.includes('staging')) return `${protocol}//staff-staging.ncsfscholarships.org`;
 		return `${protocol}//staff.ncsfscholarships.org`;
-	}
-
-	const accessMember = (memberSoid) => {
-		const origin = getStaffOrigin();
-		const url = `/Member/Membership?soid=${encodeURIComponent(memberSoid)}`;
-		window.open(url, "_blank");
-	}
+	};
+	const accessMember = (soid) => { window.open(`/Member/Membership?soid=${encodeURIComponent(soid)}`, '_blank'); };
 
 	const fixAdvisorLinks = () => {
-		const url = '/api/Membership/Members/FixAdvisorLinks';
-		axiosHelper
-			.patch(url)
-			.then(() => {
-				window.location.reload();
-			})
-	}
-</script>
-<script type="text/javascript">
-	const downloadPackage = () => {
-		$('#BtnBackupPackage').addClass('BtnDelete');
-		var config = { responseType: 'blob' };
-		const url = "/api/Members/Membership/Download";
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-				$('#BtnBackupPackage').removeClass('BtnDelete');
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+		$('#Wait').show();
+		axiosHelper.patch('/api/Membership/Members/FixAdvisorLinks')
+			.then(() => { window.location.reload(); })
+			.finally(() => $('#Wait').hide());
+	};
 
-	const uploadPackage = () => {
-		$('#BtnUploadPackage').addClass('BtnDelete');
-		const formData = new FormData();
-		formData.append('file', $('#PackageFile')[0].files[0]);
-		const url = `/api/Members/Membership/Upload`;
-		axiosHelper
-			.post(url, formData)
-			.then(() => {
-				search();
-			})
-			.catch(error => {
-				alert('Error uploading file:', error);
+	const fixMemberLinks = () => {
+		$('#Wait').show();
+		setTimeout(() => $('#Wait').hide(), 3000);
+	};
+
+	/* ── backup / restore ──────────────────────────────────── */
+	const downloadPackage = () => {
+		$('#BtnBackupPackage').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Backing up…');
+		axiosHelper.get('/api/Members/Membership/Download', { responseType: 'blob' })
+			.then(r => {
+				const fn   = r.headers['content-disposition'].split('filename=')[1].split(';')[0];
+				const url  = window.URL.createObjectURL(new Blob([r.data]));
+				const link = document.createElement('a');
+				link.href = url; link.setAttribute('download', fn);
+				document.body.appendChild(link); link.click();
 			})
 			.finally(() => {
-				$('#BtnUploadPackage').removeClass('BtnDelete');
-				$('#PackageFile').val('');
+				$('#BtnBackupPackage').prop('disabled', false).html('<i class="fas fa-download"></i> Backup');
 			});
-	}
+	};
+
+	const uploadPackage = () => {
+		const fd = new FormData();
+		fd.append('file', $('#PackageFile')[0].files[0]);
+		axiosHelper.post('/api/Members/Membership/Upload', fd)
+			.then(() => search())
+			.catch(err => alert('Error uploading file:', err))
+			.finally(() => $('#PackageFile').val(''));
+	};
 </script>
-<style>
-	div.ViewPanel div.Section { border-top: 1px solid #c0c0c0; border-bottom: none; }
-	div.ViewPanel div.Section div.Subsection > div { display: flex; margin-top: 3px; }
-	#MembershipUpload ul { margin: 0; padding: 0; list-style: none; }
-	#MembershipUploadX ul { margin: 0; padding: 0; list-style: none; }
-	#MembershipUpload li { display: inline-block; }
-</style>

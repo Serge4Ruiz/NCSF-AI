@@ -1,68 +1,64 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-	<title>NCSF - @ViewBag.Title</title>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>NCSF – @ViewBag.Title</title>
 	<link rel="icon" type="image/png" href="/Content/Icons/favicon.ico">
-	<link href="/Content/SitePublic.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="~/Scripts/jQuery/jquery-3.6.0.js"></script>
-	<script type="text/javascript" src="~/Scripts/jQuery-UI/jquery-ui.js"></script>
+	<link rel="stylesheet" type="text/css" href="/Content/SitePublic.css" />
+	<link rel="stylesheet" type="text/css" href="/Content/ncsf-design.css" />
+	<script src="https://cdn.tailwindcss.com"></script>
+	<script>tailwind.config = { corePlugins: { preflight: false } }</script>
+	<script src="~/Scripts/jQuery/jquery-3.6.0.js"></script>
+	<script src="~/Scripts/jQuery-UI/jquery-ui.js"></script>
 	<script type="text/javascript">
 		$(document).ready(function () {
 			$(document).on('click', '.Nav li', function () { activateMenu($(this)); });
-			$(document).on('blur', '.Updatable input[type="text"]', e => { displayOutcome(e.target) });
-			$(document).on('blur', '.Updatable input[type="date"]', e => { displayOutcome(e.target) });
-			$(document).on('blur', '.Updatable input[type="number"]', e => { displayOutcome(e.target) });
+			$(document).on('blur', '.Updatable input[type="text"]',     e => { displayOutcome(e.target) });
+			$(document).on('blur', '.Updatable input[type="date"]',     e => { displayOutcome(e.target) });
+			$(document).on('blur', '.Updatable input[type="number"]',   e => { displayOutcome(e.target) });
 			$(document).on('blur', '.Updatable input[type="password"]', e => { displayOutcome(e.target) });
 			$(document).on('change', '.Updatable input[type="checkbox"]', e => { displayOutcome(e.target) });
-			$(document).on('change', '.Updatable input[type="radio"]', e => { displayOutcome(e.target) });
-			$(document).on('change', '.Updatable select', e => { displayOutcome(e.target) });
-			$(document).on('blur', '.Updatable textarea', e => { displayOutcome(e.target) });
+			$(document).on('change', '.Updatable input[type="radio"]',    e => { displayOutcome(e.target) });
+			$(document).on('change', '.Updatable select',                 e => { displayOutcome(e.target) });
+			$(document).on('blur', '.Updatable textarea',                 e => { displayOutcome(e.target) });
 		});
-
 		const activateMenu = (e) => {
-			switch ($(e).text()) {
-				case "Home": window.location = '/'; break;
-				case "Application Process": window.location = '/Home/ApplicationProcess'; break;
-				case "Responsibilities": window.location = '/Home/Responsibilities'; break;
-				case "Requirements": window.location = '/Home/Requirements'; break;
-				case "FAQ": window.location = '/Home/FAQ'; break;
-				case "Contact": window.location = '/Home/Contact'; break;
+			switch ($(e).text().trim()) {
+				case "Home":               window.location = '/'; break;
+				case "Application Process":window.location = '/Home/ApplicationProcess'; break;
+				case "Responsibilities":   window.location = '/Home/Responsibilities'; break;
+				case "Requirements":       window.location = '/Home/Requirements'; break;
+				case "FAQ":                window.location = '/Home/FAQ'; break;
+				case "Contact":            window.location = '/Home/Contact'; break;
 			}
-		}
-
+		};
 		const displayOutcome = (e) => {
 			const outcome = $(e).closest('tr').find('.Outcome');
 			$(outcome).empty();
 			$(outcome).html('<div class="Success"></div>');
 			$(outcome).find('.Success').fadeIn(500).delay(2000).fadeOut(1000);
-		}
-
+		};
 		const clearFormByName = (formName) => {
-			$(`#${formName} input[type="text"]`).val('');
-			$(`#${formName} input[type="date"]`).val('');
-			$(`#${formName} input[type="number"]`).val('');
-			$(`#${formName} input[type="password"]`).val('');
-			$(`#${formName} input[type="checkbox"]`).prop('checked', false);
-			$(`#${formName} input[type="radio"]`).prop('checked', false);
-			$(`#${formName} select`).val('');
-			$(`#${formName} textarea`).val('');
+			$(`#${formName} input[type="text"],#${formName} input[type="date"],#${formName} input[type="number"],#${formName} input[type="password"]`).val('');
+			$(`#${formName} input[type="checkbox"],#${formName} input[type="radio"]`).prop('checked', false);
+			$(`#${formName} select,#${formName} textarea`).val('');
 			$(`#${formName} table.Data tbody`).empty();
-		}
+		};
 	</script>
 	<style>
-		.Header a { color: #fff; text-decoration: none; }
+		.Header a { color: #ccfbf1; text-decoration: none; }
 		.Header a:hover { text-decoration: underline; }
-		.ButtonPopupClose { background-color: #c0c0c0; border: 1px solid #333; border-radius: 2px; margin: 10px; float: right; }
-		.Outcome { width: 10px; height: 10px; border: 1px solid #c0c0c0; border-radius: 2px; }
-		.Outcome .Success { background-color: green; }
+		.Outcome { width: 10px; height: 10px; border: 1px solid #e2e8f0; border-radius: 2px; }
+		.Outcome .Success { background-color: #22c55e; }
 	</style>
 </head>
 <body>
 	<div class="Page">
-		<div class="Header">
-			<div style="float: right; margin: 5px 10px;"><a href="/Credentials/Login">login</a></div>
-			<h1>Northern California Scholarships Foundation</h1>
-			<div class="Subtitle">Progress Through Education</div>
+		<div class="Header" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);color:#fff;padding:20px 32px;">
+			<div style="float:right;margin:4px 0;"><a href="/Credentials/Login"><i class="fas fa-sign-in-alt" style="margin-right:4px;"></i>login</a></div>
+			<h1 style="color:#fff;margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;">Northern California Scholarships Foundation</h1>
+			<div class="Subtitle" style="color:#94a3b8;font-size:0.85rem;margin-top:4px;">Progress Through Education</div>
 		</div>
 		<div class="Nav">
 			<ul>
@@ -74,7 +70,7 @@
 				<li>Contact</li>
 			</ul>
 		</div>
-		<div class="Main">
+		<div class="Main" style="padding:24px 32px;">
 			@RenderBody()
 		</div>
 	</div>

@@ -1,38 +1,299 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Year in College";
 }
-<h2>Year Change</h2>
-<div class="Legend">
-	<ul class="Buckets">
-		<li>
-			<b>Summary</b>
-		</li>
-		<li class="Bucket"><div class="InlineValue" id="CountCandidate">0</div><div>Candidate</div></li>
-		<li class="Bucket"><div class="InlineValue" id="CountFreshman">0</div><div>Freshman</div></li>
-		<li class="Bucket"><div class="InlineValue" id="CountSophomore">0</div><div>Sophomore</div></li>
-		<li class="Bucket"><div class="InlineValue" id="CountJunior">0</div><div>Junior</div></li>
-		<li class="Bucket"><div class="InlineValue" id="CountSenior">0</div><div>Senior</div></li>
-		<li class="Bucket"><div class="InlineValue" id="CountGraduate1">0</div><div>Graduate 1</div></li>
-		<li class="Bucket"><div class="InlineValue" id="Count5thYear">0</div><div>5th Year</div></li>
-		<li class="Bucket"><div class="InlineValue" id="CountOnLeave">0</div><div>On Leave</div></li>
-	</ul>
+
+<style>
+/* ── Page header ───────────────────────────────────────────── */
+.yc-topbar {
+	display:flex; align-items:flex-start; justify-content:space-between;
+	margin-bottom:24px; gap:12px; flex-wrap:wrap;
+}
+.yc-topbar-left h1 {
+	font-size:1.4rem; font-weight:800; color:#0f172a;
+	letter-spacing:-.025em; margin:0 0 4px;
+}
+.yc-topbar-left p { font-size:.8rem; color:#94a3b8; margin:0; }
+.yc-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+.yc-btn {
+	display:inline-flex; align-items:center; gap:6px;
+	padding:8px 18px; border-radius:9px; font-size:.82rem;
+	font-weight:600; cursor:pointer; border:none;
+	transition:all .15s; font-family:'Inter',sans-serif;
+}
+.yc-btn.primary  { background:#0d9488; color:#fff; box-shadow:0 1px 4px rgba(13,148,136,.35); }
+.yc-btn.primary:hover  { background:#0f766e; }
+.yc-btn.secondary { background:#fff; color:#475569; border:1px solid #e2e8f0; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.yc-btn.secondary:hover { background:#f8fafc; border-color:#cbd5e1; }
+.yc-btn.warning  { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+.yc-btn.warning:hover  { background:#ffedd5; }
+
+#Wait {
+	display:none; align-items:center; gap:6px;
+	font-size:.8rem; color:#64748b; padding:8px 12px;
+	background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;
+}
+
+/* ── Stat cards grid ───────────────────────────────────────── */
+.yc-stats {
+	display:grid;
+	grid-template-columns:repeat(4, 1fr);
+	gap:12px; margin-bottom:20px;
+}
+.yc-stat-card {
+	background:#fff; border-radius:12px; padding:16px 18px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	display:flex; align-items:center; gap:14px;
+	transition:box-shadow .15s, transform .15s;
+}
+.yc-stat-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); transform:translateY(-1px); }
+.yc-stat-icon {
+	width:42px; height:42px; border-radius:10px;
+	display:flex; align-items:center; justify-content:center;
+	font-size:1.05rem; flex-shrink:0;
+}
+.yc-stat-body { flex:1; min-width:0; }
+.yc-stat-val {
+	font-size:1.7rem; font-weight:800; line-height:1;
+	color:#0f172a; letter-spacing:-.03em;
+}
+.yc-stat-label {
+	font-size:.7rem; font-weight:600; color:#94a3b8;
+	text-transform:uppercase; letter-spacing:.07em;
+	margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* ── Changes timeline card ─────────────────────────────────── */
+.yc-changes-card {
+	background:#fff; border-radius:12px; padding:16px 20px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	margin-bottom:20px; display:none;
+}
+.yc-changes-card.has-data { display:block; }
+.yc-changes-header {
+	font-size:.7rem; font-weight:700; text-transform:uppercase;
+	letter-spacing:.08em; color:#94a3b8; margin-bottom:12px;
+	display:flex; align-items:center; gap:6px;
+}
+.yc-changes-header i { color:#f59e0b; }
+.yc-changes-list {
+	display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+}
+.change-chip {
+	display:inline-flex; align-items:center; gap:8px;
+	border-radius:20px; padding:5px 14px; font-size:.78rem; font-weight:600;
+	border:1px solid transparent;
+}
+.change-chip .chip-count {
+	display:inline-flex; align-items:center; justify-content:center;
+	width:20px; height:20px; border-radius:50%;
+	font-size:.68rem; font-weight:700;
+}
+
+/* ── Results card ──────────────────────────────────────────── */
+.yc-results-card {
+	background:#fff; border-radius:14px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	overflow:hidden;
+}
+.yc-results-header {
+	display:flex; align-items:center; justify-content:space-between;
+	padding:14px 20px; border-bottom:1px solid #f1f5f9;
+}
+.yc-results-header h2 {
+	font-size:.82rem; font-weight:700; color:#0f172a;
+	margin:0; border:none !important; padding:0;
+	display:flex; align-items:center; gap:8px;
+}
+.record-badge {
+	display:inline-flex; align-items:center; justify-content:center;
+	min-width:26px; height:20px; padding:0 7px;
+	background:#0d9488; color:#fff; border-radius:20px;
+	font-size:.7rem; font-weight:700;
+}
+
+/* ── Table ─────────────────────────────────────────────────── */
+#List { width:100%; border-collapse:collapse; font-size:.82rem; }
+#List thead tr { border-bottom:2px solid #f1f5f9; }
+#List th {
+	padding:10px 14px; text-align:left;
+	font-size:.7rem; font-weight:700; text-transform:uppercase;
+	letter-spacing:.06em; color:#94a3b8; background:#fafbfc;
+	border:none; white-space:nowrap;
+}
+#List td {
+	padding:11px 14px; border:none;
+	border-bottom:1px solid #f8fafc; vertical-align:middle;
+}
+#List tbody tr:hover > td { background:#f8fafc; }
+
+/* type + year badges */
+.yc-type-badge {
+	display:inline-block; padding:2px 9px; border-radius:20px;
+	font-size:.7rem; font-weight:600;
+}
+.badge-Candidate { background:#f3e8ff; color:#7c3aed; }
+.badge-Student   { background:#dbeafe; color:#1d4ed8; }
+.badge-Advisor   { background:#ccfbf1; color:#0f766e; }
+
+.yc-year-pill {
+	display:inline-block; padding:2px 10px; border-radius:20px;
+	font-size:.72rem; font-weight:600; background:#f1f5f9; color:#475569;
+}
+.yr-Candidate { background:#f3e8ff; color:#7c3aed; }
+.yr-Freshman  { background:#dbeafe; color:#1d4ed8; }
+.yr-Sophomore { background:#dcfce7; color:#15803d; }
+.yr-Junior    { background:#fef9c3; color:#854d0e; }
+.yr-Senior    { background:#ffedd5; color:#c2410c; }
+.yr-Graduate1, .yr-Graduate\ 1 { background:#e0e7ff; color:#4338ca; }
+.yr-5thYear, .yr-5th\ Year { background:#fce7f3; color:#9d174d; }
+.yr-OnLeave   { background:#f1f5f9; color:#64748b; }
+
+/* leave badge */
+.leave-badge {
+	display:inline-flex; align-items:center; gap:5px;
+	background:#eff6ff; color:#2563eb; border-radius:20px;
+	padding:2px 10px; font-size:.72rem; font-weight:600; border:1px solid #bfdbfe;
+}
+.leave-badge i { font-size:.65rem; }
+
+/* date change colour rows */
+.Change0 { background:linear-gradient(90deg,rgba(250,204,21,.12),transparent) !important; }
+.Change1 { background:linear-gradient(90deg,rgba(168,85,247,.12),transparent) !important; }
+.Change2 { background:linear-gradient(90deg,rgba(20,184,166,.12),transparent) !important; }
+.Change3 { background:linear-gradient(90deg,rgba(234,179,8,.12),transparent) !important; }
+.Change4 { background:linear-gradient(90deg,rgba(239,68,68,.12),transparent) !important; }
+.Change5 { background:linear-gradient(90deg,rgba(59,130,246,.12),transparent) !important; }
+
+.change-date-label {
+	display:inline-flex; align-items:center; gap:5px;
+	font-size:.75rem; font-weight:600; color:#475569;
+}
+.change-dot {
+	width:7px; height:7px; border-radius:50%;
+}
+
+/* loading state */
+.tfoot-state { padding:36px; text-align:center; color:#94a3b8; }
+.tfoot-state i { font-size:1.8rem; margin-bottom:8px; display:block; }
+
+@@media (max-width:1100px) { .yc-stats { grid-template-columns:repeat(4,1fr); } }
+@@media (max-width:800px)  { .yc-stats { grid-template-columns:repeat(2,1fr); } }
+@@media (max-width:500px)  { .yc-stats { grid-template-columns:1fr 1fr; } }
+</style>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="yc-topbar">
+	<div class="yc-topbar-left">
+		<h1><i class="fas fa-arrow-up-from-bracket" style="color:#0d9488;font-size:1.05rem;margin-right:8px;"></i>Year Change</h1>
+		<p>Track and advance college year progression for all active members</p>
+	</div>
+	<div class="yc-actions">
+		<div id="Wait"><i class="fas fa-spinner fa-spin"></i> Working…</div>
+		<button class="yc-btn secondary" onclick="downloadSchoolYear()">
+			<i class="fa-solid fa-file-arrow-down" style="color:#22c55e;"></i> Export School Year
+		</button>
+		<button class="yc-btn warning" onclick="confirmProgress()">
+			<i class="fas fa-forward-step"></i> Advance Year
+		</button>
+	</div>
 </div>
-<div class="Legend">
-	<ul id="Changes" class="Buckets">
-		<li>
-			<b>Changes</b>
-		</li>
-	</ul>
+
+<!-- ── Stat Cards ───────────────────────────────────────────── -->
+<div class="yc-stats">
+	<div class="yc-stat-card">
+		<div class="yc-stat-icon" style="background:#f3e8ff;">
+			<i class="fas fa-user-graduate" style="color:#7c3aed;"></i>
+		</div>
+		<div class="yc-stat-body">
+			<div class="yc-stat-val" id="CountCandidate">—</div>
+			<div class="yc-stat-label">Candidates</div>
+		</div>
+	</div>
+	<div class="yc-stat-card">
+		<div class="yc-stat-icon" style="background:#dbeafe;">
+			<i class="fas fa-seedling" style="color:#1d4ed8;"></i>
+		</div>
+		<div class="yc-stat-body">
+			<div class="yc-stat-val" id="CountFreshman">—</div>
+			<div class="yc-stat-label">Freshmen</div>
+		</div>
+	</div>
+	<div class="yc-stat-card">
+		<div class="yc-stat-icon" style="background:#dcfce7;">
+			<i class="fas fa-book-open" style="color:#15803d;"></i>
+		</div>
+		<div class="yc-stat-body">
+			<div class="yc-stat-val" id="CountSophomore">—</div>
+			<div class="yc-stat-label">Sophomores</div>
+		</div>
+	</div>
+	<div class="yc-stat-card">
+		<div class="yc-stat-icon" style="background:#fef9c3;">
+			<i class="fas fa-pencil" style="color:#854d0e;"></i>
+		</div>
+		<div class="yc-stat-body">
+			<div class="yc-stat-val" id="CountJunior">—</div>
+			<div class="yc-stat-label">Juniors</div>
+		</div>
+	</div>
+	<div class="yc-stat-card">
+		<div class="yc-stat-icon" style="background:#ffedd5;">
+			<i class="fas fa-graduation-cap" style="color:#c2410c;"></i>
+		</div>
+		<div class="yc-stat-body">
+			<div class="yc-stat-val" id="CountSenior">—</div>
+			<div class="yc-stat-label">Seniors</div>
+		</div>
+	</div>
+	<div class="yc-stat-card">
+		<div class="yc-stat-icon" style="background:#e0e7ff;">
+			<i class="fas fa-flask" style="color:#4338ca;"></i>
+		</div>
+		<div class="yc-stat-body">
+			<div class="yc-stat-val" id="CountGraduate1">—</div>
+			<div class="yc-stat-label">Graduate 1</div>
+		</div>
+	</div>
+	<div class="yc-stat-card">
+		<div class="yc-stat-icon" style="background:#fce7f3;">
+			<i class="fas fa-star" style="color:#9d174d;"></i>
+		</div>
+		<div class="yc-stat-body">
+			<div class="yc-stat-val" id="Count5thYear">—</div>
+			<div class="yc-stat-label">5th Year</div>
+		</div>
+	</div>
+	<div class="yc-stat-card">
+		<div class="yc-stat-icon" style="background:#f1f5f9;">
+			<i class="fas fa-pause-circle" style="color:#64748b;"></i>
+		</div>
+		<div class="yc-stat-body">
+			<div class="yc-stat-val" id="CountOnLeave">—</div>
+			<div class="yc-stat-label">On Leave</div>
+		</div>
+	</div>
 </div>
-<div class="Buttons">
-	<button type="button" class="Button BtnActive" onclick="progress()">Progress</button>
-	<button type="button" class="Button BtnActive" onclick="downloadSchoolYear()"><i class="fa-solid fa-file-excel"></i> School Year</button>
-	<div style="display: inline-block;"><div id="Wait"><i class="fas fa-spinner fa-spin"></i> working...</div></div>
+
+<!-- ── Recent Changes Timeline ─────────────────────────────── -->
+<div class="yc-changes-card" id="ChangesCard">
+	<div class="yc-changes-header">
+		<i class="fas fa-clock-rotate-left"></i> Recent Year Changes
+	</div>
+	<div class="yc-changes-list" id="Changes"></div>
 </div>
-<div class="Data">
-	<div><span id="RecordCount">...</span> records found</div>
-	<table class="Data Highlight TableSorter" id="List">
+
+<!-- ── Results Table ────────────────────────────────────────── -->
+<div class="yc-results-card">
+	<div class="yc-results-header">
+		<h2>
+			<i class="fas fa-list" style="color:#0d9488;"></i>
+			Members
+			<span class="record-badge" id="RecordCount">…</span>
+		</h2>
+	</div>
+	<table id="List">
 		<thead>
 			<tr>
 				<th>Type</th>
@@ -44,145 +305,173 @@
 		</thead>
 		<tbody></tbody>
 		<tfoot>
-			<tr class="NoData">
-				<td colspan="5">No data</td>
+			<tr class="NoData" style="display:none;">
+				<td colspan="5" class="tfoot-state">
+					<i class="fas fa-users-slash"></i>
+					No records found
+				</td>
 			</tr>
 			<tr class="Hourglass">
-				<td colspan="5"><i class="fas fa-spinner fa-spin"></i> Loading...</td>
+				<td colspan="5" class="tfoot-state">
+					<i class="fas fa-spinner fa-spin" style="color:#0d9488;"></i>
+					Loading members…
+				</td>
 			</tr>
 		</tfoot>
 	</table>
 </div>
-<div style="height: 40px;"></div>
-@*<script src="../../Scripts/ncsf.memberYearChange.js" type="text/javascript"></script>*@
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
-	const collegeYears = { 'Freshman': 'Freshman', 'Sophomore': 'Sophomore', 'Junior': 'Junior', 'Senior': 'Senior', 'Graduate1': 'Graduate 1', '5thYear': '5th Year' }
+	/* ── Change-date colour palette ────────────────────────────── */
+	const changeColors = [
+		{ bg:'#fef9c3', text:'#854d0e', dot:'#eab308', chip:'rgba(250,204,21,.15)', chipBorder:'#fde047' },
+		{ bg:'#f3e8ff', text:'#6d28d9', dot:'#a855f7', chip:'rgba(168,85,247,.15)', chipBorder:'#d8b4fe' },
+		{ bg:'#ccfbf1', text:'#0f766e', dot:'#14b8a6', chip:'rgba(20,184,166,.15)', chipBorder:'#99f6e4' },
+		{ bg:'#fef3c7', text:'#92400e', dot:'#f59e0b', chip:'rgba(234,179,8,.15)',  chipBorder:'#fcd34d' },
+		{ bg:'#fee2e2', text:'#991b1b', dot:'#ef4444', chip:'rgba(239,68,68,.15)',  chipBorder:'#fca5a5' },
+		{ bg:'#dbeafe', text:'#1e40af', dot:'#3b82f6', chip:'rgba(59,130,246,.15)', chipBorder:'#93c5fd' },
+	];
+
+	const collegeYears = {
+		'Freshman':'Freshman','Sophomore':'Sophomore','Junior':'Junior',
+		'Senior':'Senior','Graduate1':'Graduate 1','5thYear':'5th Year'
+	};
 	let members;
 
 	$(document).ready(() => {
 		bind();
-		$("#NavMembersYearChange").addClass("Selected")
-	})
+		$("#NavMembersYearChange").addClass("Selected");
+	});
 
 	const bind = () => {
 		$('#List tbody').empty();
 		$('#List .NoData').hide();
 		$('#List .Hourglass').show();
-		const url = `/api/Membership/Members/YearChangeMembers`;
-		axiosHelper
-			.get(url)
+		$('#RecordCount').text('…');
+
+		axiosHelper.get('/api/Membership/Members/YearChangeMembers')
 			.then(result => {
-				$("#RecordCount").text(result.data.length)
-				$("#List tbody").empty();
-				$("#Counts").empty();
-				$("#List").trigger("destroy");
 				members = result.data;
+				$("#RecordCount").text(members.length);
+				$("#List tbody").empty();
+				$("#Changes").empty();
+				$("#List").trigger("destroy");
+
 				const dateKeys = {};
+
 				if (members && members.length > 0) {
 					members.forEach(member => {
-						let tr = '';
-						tr += `<tr id="${member.Soid}" name="${member.NameFull}">`;
-						tr += `<td>${member.Type}</td>`;
-						tr += `<td><a href="/Member/Member/${member.Soid}">${member.NameFull}</a></td>`;
-						if (member.Type == 'Candidate')
-							member.YearInCollege = "Candidate";
-						tr += `<td>${member.YearInCollege}</td>`;
+						if (member.Type === 'Candidate') member.YearInCollege = 'Candidate';
+
+						let dateIdx = '';
 						if (member.YearChangedOn) {
-							const dateKey = moment(member.YearChangedOn).format('MM/DD/YYYY');
-							if (dateKeys[dateKey])
-								dateKeys[dateKey]++;
-							else
-								dateKeys[dateKey] = 1;
-							tr += `<td class="Change${Object.keys(dateKeys).indexOf(dateKey)}">${dateKey}</td>`;
-						} else
-							tr += '<td></td>';
-						if (member.OnLeaveSince)
-							tr += `	<td>since ${moment(member.OnLeaveSince).format('MM/DD/YYYY')}</td>`;
-						else
-							tr += '<td></td>';
+							const dk = moment(member.YearChangedOn).format('MM/DD/YYYY');
+							if (dateKeys[dk] !== undefined) dateKeys[dk]++;
+							else dateKeys[dk] = 1;
+							dateIdx = Object.keys(dateKeys).indexOf(dk);
+						}
+
+						const yearKey = (member.YearInCollege || '').replace(/\s/g,'');
+						const yearClass = `yr-${yearKey}`;
+						const typeClass = `badge-${member.Type}`;
+
+						let leaveBadge = '';
+						if (member.OnLeaveSince) {
+							leaveBadge = `<span class="leave-badge"><i class="fas fa-pause"></i> since ${moment(member.OnLeaveSince).format('MM/DD/YYYY')}</span>`;
+						}
+
+						let changeTd = '<td></td>';
+						if (member.YearChangedOn) {
+							const dk  = moment(member.YearChangedOn).format('MM/DD/YYYY');
+							const idx = Object.keys(dateKeys).indexOf(dk);
+							const col = changeColors[idx % changeColors.length];
+							changeTd = `<td class="Change${idx}">
+								<span class="change-date-label">
+									<span class="change-dot" style="background:${col.dot};"></span>
+									${dk}
+								</span>
+							</td>`;
+						}
+
+						const rowClass = `Change${dateIdx}`;
+						let tr = `<tr id="${member.Soid}" name="${member.NameFull}" class="${dateIdx !== '' ? rowClass : ''}">`;
+						tr += `<td><span class="yc-type-badge ${typeClass}">${member.Type}</span></td>`;
+						tr += `<td><a href="/Member/Member/${member.Soid}" style="font-weight:600;color:#0f172a;text-decoration:none;" onmouseover="this.style.color='#0d9488'" onmouseout="this.style.color='#0f172a'">${member.NameFull}</a></td>`;
+						tr += `<td><span class="yc-year-pill ${yearClass}">${member.YearInCollege}</span></td>`;
+						tr += changeTd;
+						tr += `<td>${leaveBadge}</td>`;
 						tr += `</tr>`;
-						$("#List tbody").append(tr)
-					})
+						$("#List tbody").append(tr);
+					});
 				} else {
 					$('#List .NoData').show();
 				}
+
 				$('#List .Hourglass').hide();
 				$("#List").tablesorter();
-				$("#Counts").append(`<span>${members.length} Students</span>`);
-				$(`#CountCandidate`).text(members.filter(m => m.YearInCollege == 'Candidate').length);
-				Object.keys(collegeYears).forEach(collegeYear => {
-					const label = collegeYears[collegeYear];
-					$(`#Count${collegeYear}`).text(members.filter(m => m.YearInCollege == label).length);
-				})
+
+				/* stat counts */
+				$('#CountCandidate').text(members.filter(m => m.YearInCollege === 'Candidate').length);
+				Object.keys(collegeYears).forEach(k => {
+					$(`#Count${k}`).text(members.filter(m => m.YearInCollege === collegeYears[k]).length);
+				});
 				$('#CountOnLeave').text(members.filter(m => m.OnLeaveSince).length);
-				const dates = [];
-				Object.keys(dateKeys).forEach(dateKey => {
-					dates.push(moment(dateKey, 'MM/DD/YYYY').format('YYYYMMDD'));
-				})
-				$('.ChangeDate').parent().remove();
-				dates.sort().forEach(date => {
-					const dateKey = moment(date, 'YYYYMMDD').format('MM/DD/YYYY');
-					const cssclass = Object.keys(dateKeys).indexOf(dateKey);
-					let li = `<li class="Bucket Change${cssclass}">`;
-					li += `<div class="InlineValue ChangeDate">`;
-					li += dateKeys[dateKey];
-					li += '</div>';
-					li += '<div>';
-					li += dateKey;
-					li += '</div>';
-					li += '</li>';
-					$('#Changes').append(li);
-				})
+
+				/* changes timeline chips */
+				const dates = Object.keys(dateKeys).map(dk => ({
+					date: dk,
+					sortKey: moment(dk, 'MM/DD/YYYY').format('YYYYMMDD'),
+					count: dateKeys[dk]
+				})).sort((a,b) => a.sortKey.localeCompare(b.sortKey));
+
+				if (dates.length > 0) {
+					$('#ChangesCard').addClass('has-data');
+					dates.forEach((d, i) => {
+						const col = changeColors[i % changeColors.length];
+						$('#Changes').append(
+							`<div class="change-chip" style="background:${col.chip};border-color:${col.chipBorder};color:${col.text};">
+								<span class="chip-count" style="background:${col.dot};color:#fff;">${d.count}</span>
+								${d.date}
+							</div>`
+						);
+					});
+				} else {
+					$('#ChangesCard').removeClass('has-data');
+				}
 			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+			.catch(err => console.log(err));
+	};
+
+	/* ── Advance year (with confirmation) ─────────────────────── */
+	const confirmProgress = () => {
+		if (!confirm('Advance all members to the next college year?\n\nThis action cannot be undone.')) return;
+		progress();
+	};
 
 	const progress = () => {
-		$("#Wait").show();
-		const url = '/api/Membership/Members/AdvanceCollegeYear';
-		axiosHelper
-			.patch(url)
-			.then(() => {
-				bind();
-				$("#Wait").hide();
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+		$('#Wait').css('display','inline-flex');
+		axiosHelper.patch('/api/Membership/Members/AdvanceCollegeYear')
+			.then(() => { bind(); })
+			.catch(err => console.log(err))
+			.finally(() => $('#Wait').hide());
+	};
 
+	/* ── Export school year report ─────────────────────────────── */
 	const downloadSchoolYear = () => {
-		var config = { responseType: 'blob' };
-		const url = `/api/Membership/Members/SchoolYear`;
-		axiosHelper
-			.get(url, config)
-			.then(response => {
-				const contentDisposition = response.headers['content-disposition']
-				const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
-				const matches = filenameRegex.exec(contentDisposition);
-				const filename = matches != null && matches[1] ? matches[1].replace(/['"]/g, '') : 'untitled.pdf';
-				const blob = new Blob([response.data], { type: 'application/pdf' });
-				const url = window.URL.createObjectURL(blob);
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', filename);
-				document.body.appendChild(link);
-				link.click();
-				document.body.removeChild(link);
+		axiosHelper.get('/api/Membership/Members/SchoolYear', { responseType:'blob' })
+			.then(resp => {
+				const cd  = resp.headers['content-disposition'];
+				const re  = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+				const m   = re.exec(cd);
+				const fn  = m && m[1] ? m[1].replace(/['"]/g,'') : 'school-year.pdf';
+				const url = window.URL.createObjectURL(new Blob([resp.data], { type:'application/pdf' }));
+				const a   = document.createElement('a');
+				a.href = url; a.setAttribute('download', fn);
+				document.body.appendChild(a); a.click();
+				document.body.removeChild(a);
 			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+			.catch(err => console.log(err));
+	};
 </script>
-<style>
-	.ChangeDate { border: 1px solid #c0c0c0; border-radius: 3px; background-color: #fff; padding: 0 3px; margin-right: 5px; }
-	.Change0 { background-color: rgb(255, 255, 0, 0.3) !important; }
-	.Change1 { background-color: rgb(255, 0, 255, 0.3) !important; }
-	.Change2 { background-color: rgb(0, 255, 255, 0.3) !important; }
-	.Change3 { background-color: rgb(127, 127, 0, 0.3) !important; }
-	.Change4 { background-color: rgb(127, 0, 127, 0.3) !important; }
-	.Change5 { background-color: rgb(0, 127, 127, 0.3) !important; }
-</style>

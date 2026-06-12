@@ -1,6 +1,10 @@
-﻿<ul class="Nav">
-	<li id="NavHome">Home</li>
-	<li id="NavMembers">Members</li>
+<!-- Sidebar nav — IDs preserved for JS activateMenu() compatibility -->
+<ul class="Nav">
+	<span class="NavLabel">Overview</span>
+	<li id="NavHome"><i class="fas fa-house-chimney" style="width:16px;opacity:.7;"></i> Home</li>
+
+	<span class="NavLabel">Members</span>
+	<li id="NavMembers"><i class="fas fa-users" style="width:16px;opacity:.7;"></i> Members</li>
 	<div class="SubNav">
 		<ul class="SubNav">
 			<li id="NavMembersYearChange">Year Change</li>
@@ -14,33 +18,37 @@
 			<li id="NavMembersPictures">Pictures</li>
 		</ul>
 	</div>
-	<li id="NavNomination">Nomination</li>
+
+	<span class="NavLabel">Nomination</span>
+	<li id="NavNomination"><i class="fas fa-award" style="width:16px;opacity:.7;"></i> Nomination</li>
 	<div class="SubNav">
 		<ul class="SubNav">
 			<li id="NavNominationNominations">Nominations</li>
 			<li id="NavNominationApplications">Applications</li>
-			<li id="NavNominationSelection" style="padding-left: 20px;">Selection</li>
+			<li id="NavNominationSelection">Selection</li>
 			<li id="NavNominationCandidates">Candidates</li>
-			<li id="NavNominationDistances" style="padding-left: 20px;">Distances</li>
-			<li id="NavNominationTeams" style="padding-left: 20px;">Teams</li>
-			<li id="NavNominationSchedule" style="padding-left: 20px;">Schedule</li>
-			<li id="NavNominationDecision" style="padding-left: 20px;">Decision</li>
+			<li id="NavNominationDistances">Distances</li>
+			<li id="NavNominationTeams">Teams</li>
+			<li id="NavNominationSchedule">Schedule</li>
+			<li id="NavNominationDecision">Decision</li>
 			<li id="NavNominationSchools">Schools</li>
-		</ul>
-		<ul class="SubNav">
 			<li id="NavNominationDocuments">Documents</li>
 			<li id="NavNominationForm">Student Form</li>
 		</ul>
 	</div>
-	<li id="NavBanquets">Banquets</li>
+
+	<span class="NavLabel">Events</span>
+	<li id="NavBanquets"><i class="fas fa-utensils" style="width:16px;opacity:.7;"></i> Banquets</li>
 	<div class="SubNav">
 		<ul class="SubNav">
 			<li id="NavBanquetAreas">Areas</li>
 			<li id="NavBanquetData">Data</li>
 		</ul>
 	</div>
-	<li id="NavReports">Reports</li>
-	<li id="NavAdmin">Admin</li>
+
+	<span class="NavLabel">System</span>
+	<li id="NavReports"><i class="fas fa-chart-bar" style="width:16px;opacity:.7;"></i> Reports</li>
+	<li id="NavAdmin"><i class="fas fa-shield-halved" style="width:16px;opacity:.7;"></i> Admin</li>
 	<div class="SubNav">
 		<ul class="SubNav">
 			<li id="NavAdminDocuments">Documents</li>
@@ -49,39 +57,5 @@
 			<li id="NavAdminRestore">Restore</li>
 		</ul>
 	</div>
-	<li id="NavHelp">Help</li>
+	<li id="NavHelp"><i class="fas fa-circle-question" style="width:16px;opacity:.7;"></i> Help</li>
 </ul>
-<script type="application/json">
-	const activateMenu = (e) => {
-		switch (e.prop('id')) {
-			case "NavHome": window.location = '/Admin'; break;
-			case "NavMembers": window.location = '/Member'; break;
-			case "NavMembersYearChange": window.location = '/Member/YearChange'; break;
-			case "NavMembersProbations": window.location = '/Member/Probation'; break;
-			case "NavMembersLeaves": window.location = '/Member/Leaves'; break;
-			case "NavMembersExpertise": window.location = '/Member/Expertise'; break;
-			case "NavMembersChecks": window.location = '/Member/Checks'; break;
-			case "NavMembersUniversities": window.location = '/Member/Universities'; break;
-			case "NavMembersReports": window.location = '/Member/Reports'; break;
-			case "NavMembersChanges": window.location = '/Member/Changes'; break;
-			case "NavMembersPictures": window.location = '/Member/Pictures'; break;
-			case "NavMembersDirectory": window.location = '/Member/Directory'; break;
-			case "NavNomination": window.location = '/Nomination'; break;
-			case "NavNominationNominations": window.location = '/Nomination/Nominations'; break;
-			case "NavNominationApplications": window.location = '/Nomination/Applications'; break;
-			case "NavNominationCandidates": window.location = '/Nomination/Candidates'; break;
-			case "NavNominationDocuments": window.location = '/Nomination/Documents'; break;
-			case "NavNominationForm": window.location = '/Nomination/ApplicationFormParameters'; break;
-			case "NavNominationSchools": window.location = '/Nomination/Schools'; break;
-			case "NavBanquets": window.location = '/Banquet'; break;
-			case "NavBanquetAreas": window.location = '/Banquet/AreaList'; break;
-			case "NavReports": window.location = '/Reports'; break;
-			case "NavAdmin": window.location = '/Admin'; break;
-			case "NavAdminDocuments": window.location = '/Admin/Documents'; break;
-			case "NavAdminEmails": window.location = '/Admin/EmailsSent'; break;
-			case "NavAdminBackup": window.location = '/Admin/Backup'; break;
-			case "NavAdminRestore": window.location = '/Admin/Restore'; break;
-			case "NavHelp": window.location = '/Help'; break;
-		}
-	}
-</script>

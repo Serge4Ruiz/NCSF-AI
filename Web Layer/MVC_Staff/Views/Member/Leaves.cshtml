@@ -1,113 +1,438 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Leaves";
 }
-<h1>Leaves</h1>
-<div>
+
+<style>
+/* ── Page header ─────────────────────────────────────────────── */
+.lv-topbar {
+	display:flex; align-items:flex-start; justify-content:space-between;
+	margin-bottom:24px; gap:12px; flex-wrap:wrap;
+}
+.lv-topbar h1 {
+	font-size:1.4rem; font-weight:800; color:#0f172a;
+	letter-spacing:-.025em; margin:0 0 4px;
+}
+.lv-topbar p { font-size:.8rem; color:#94a3b8; margin:0; }
+
+/* ── Stat cards ──────────────────────────────────────────────── */
+.lv-stats {
+	display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+	margin-bottom:22px;
+}
+.lv-stat {
+	background:#fff; border-radius:14px; padding:18px 20px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	display:flex; align-items:center; gap:14px;
+	position:relative; overflow:hidden;
+	transition:box-shadow .15s, transform .15s;
+}
+.lv-stat:hover { box-shadow:0 6px 16px rgba(0,0,0,.1); transform:translateY(-1px); }
+.lv-stat::before {
+	content:''; position:absolute; top:0; left:0; right:0; height:3px;
+	border-radius:14px 14px 0 0;
+}
+.lv-stat.c-blue::before   { background:linear-gradient(90deg,#3b82f6,#60a5fa); }
+.lv-stat.c-teal::before   { background:linear-gradient(90deg,#0d9488,#14b8a6); }
+.lv-stat.c-amber::before  { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+.lv-stat.c-red::before    { background:linear-gradient(90deg,#ef4444,#f87171); }
+.lv-stat-icon {
+	width:44px; height:44px; border-radius:11px; flex-shrink:0;
+	display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+}
+.lv-stat-val {
+	font-size:2rem; font-weight:800; color:#0f172a;
+	line-height:1; letter-spacing:-.04em;
+}
+.lv-stat-label {
+	font-size:.7rem; font-weight:600; color:#94a3b8;
+	text-transform:uppercase; letter-spacing:.07em; margin-top:3px;
+}
+
+/* ── Duration legend ─────────────────────────────────────────── */
+.dur-legend {
+	display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;
+}
+.dur-pill {
+	display:inline-flex; align-items:center; gap:7px;
+	padding:6px 14px; border-radius:20px;
+	font-size:.76rem; font-weight:600; border:1px solid transparent;
+}
+.dur-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+/* ── Results card ────────────────────────────────────────────── */
+.lv-card {
+	background:#fff; border-radius:14px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	overflow:hidden;
+}
+.lv-card-header {
+	display:flex; align-items:center; justify-content:space-between;
+	padding:14px 20px; border-bottom:1px solid #f1f5f9; flex-wrap:wrap; gap:10px;
+}
+.lv-card-header h2 {
+	font-size:.85rem; font-weight:700; color:#0f172a;
+	margin:0; border:none !important; padding:0;
+	display:flex; align-items:center; gap:8px;
+}
+.count-badge {
+	display:inline-flex; align-items:center; justify-content:center;
+	min-width:26px; height:20px; padding:0 7px;
+	background:#0d9488; color:#fff; border-radius:20px;
+	font-size:.7rem; font-weight:700;
+}
+
+/* ── Toggle ──────────────────────────────────────────────────── */
+.toggle-wrap {
+	display:flex; align-items:center; gap:8px;
+	font-size:.8rem; font-weight:500; color:#64748b;
+	cursor:pointer; user-select:none;
+}
+.toggle-track {
+	width:36px; height:20px; border-radius:20px; background:#e2e8f0;
+	position:relative; transition:background .2s; flex-shrink:0;
+}
+.toggle-track.on { background:#3b82f6; }
+.toggle-thumb {
+	width:14px; height:14px; border-radius:50%; background:#fff;
+	position:absolute; top:3px; left:3px;
+	box-shadow:0 1px 3px rgba(0,0,0,.2); transition:left .2s;
+}
+.toggle-track.on .toggle-thumb { left:19px; }
+#ShowAll { display:none; }
+
+/* ── Table ───────────────────────────────────────────────────── */
+#List { width:100%; border-collapse:collapse; font-size:.82rem; }
+#List thead tr { border-bottom:2px solid #f1f5f9; }
+#List th {
+	padding:10px 14px; text-align:left;
+	font-size:.7rem; font-weight:700; text-transform:uppercase;
+	letter-spacing:.06em; color:#94a3b8; background:#fafbfc;
+	border:none; white-space:nowrap;
+}
+#List td {
+	padding:12px 14px; border:none;
+	border-bottom:1px solid #f8fafc; vertical-align:middle;
+}
+#List tbody tr:hover > td { background:#f9fafb !important; }
+
+/* member identity */
+.lv-identity { display:flex; align-items:center; gap:10px; }
+.lv-avatar {
+	width:34px; height:34px; border-radius:50%; flex-shrink:0;
+	display:flex; align-items:center; justify-content:center;
+	font-size:.72rem; font-weight:700; color:#fff;
+	background:linear-gradient(135deg,#3b82f6,#1d4ed8);
+}
+.lv-name { font-weight:600; color:#0f172a; font-size:.84rem; }
+.lv-name a { color:inherit; text-decoration:none; }
+.lv-name a:hover { color:#3b82f6; }
+
+/* status badges */
+.status-pill {
+	display:inline-flex; align-items:center; gap:5px;
+	padding:3px 10px; border-radius:20px;
+	font-size:.7rem; font-weight:600;
+}
+.status-active { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+.status-ended  { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+
+/* duration badge */
+.dur-badge {
+	display:inline-flex; align-items:center; gap:5px;
+	padding:3px 10px; border-radius:20px;
+	font-size:.72rem; font-weight:600;
+	background:#f1f5f9; color:#475569;
+}
+.dur-badge.long   { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+.dur-badge.xlong  { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
+/* row urgency tints */
+tr.Red    > td { background:linear-gradient(90deg,rgba(239,68,68,.07),transparent) !important; }
+tr.Orange > td { background:linear-gradient(90deg,rgba(249,115,22,.07),transparent) !important; }
+tr.Yellow > td { background:linear-gradient(90deg,rgba(234,179,8,.07),transparent) !important; }
+
+/* urgency badge */
+.urgency-badge {
+	display:inline-flex; align-items:center; gap:4px;
+	padding:2px 8px; border-radius:6px;
+	font-size:.68rem; font-weight:700;
+	text-transform:uppercase; letter-spacing:.03em;
+}
+
+/* empty state */
+#Empty {
+	display:none; padding:60px 20px; text-align:center; color:#94a3b8;
+}
+#Empty i { font-size:2.5rem; margin-bottom:12px; display:block; color:#dbeafe; }
+#Empty h3 { font-size:.95rem; font-weight:600; color:#475569; margin:0 0 4px; }
+#Empty p  { font-size:.8rem; margin:0; }
+
+/* loading */
+.loading-state { padding:40px; text-align:center; color:#94a3b8; }
+.loading-state i { font-size:1.8rem; display:block; margin-bottom:8px; color:#3b82f6; }
+
+tr.Hidden { display:none !important; }
+
+@@media (max-width:900px) { .lv-stats { grid-template-columns:repeat(2,1fr); } }
+@@media (max-width:560px) { .lv-stats { grid-template-columns:1fr 1fr; } }
+</style>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="lv-topbar">
 	<div>
-		<div><span id="RecordCount">...</span> records found</div>
-		<input type="checkbox" id="ShowAll" /><label>Show all</label>
-	</div>	<table border="0" cellpadding="0" cellspacing="0" class="Data" id="List">
+		<h1><i class="fas fa-umbrella-beach" style="color:#3b82f6;font-size:1.05rem;margin-right:8px;"></i>Leaves of Absence</h1>
+		<p>Track member leave periods, durations, and return status</p>
+	</div>
+</div>
+
+<!-- ── Stat Cards ─────────────────────────────────────────────── -->
+<div class="lv-stats">
+	<div class="lv-stat c-blue">
+		<div class="lv-stat-icon" style="background:#eff6ff;">
+			<i class="fas fa-person-walking-arrow-right" style="color:#2563eb;"></i>
+		</div>
+		<div>
+			<div class="lv-stat-val" id="StatActive">—</div>
+			<div class="lv-stat-label">On Leave Now</div>
+		</div>
+	</div>
+	<div class="lv-stat c-teal">
+		<div class="lv-stat-icon" style="background:#f0fdfa;">
+			<i class="fas fa-person-walking-arrow-loop-left" style="color:#0f766e;"></i>
+		</div>
+		<div>
+			<div class="lv-stat-val" id="StatReturned">—</div>
+			<div class="lv-stat-label">Returned</div>
+		</div>
+	</div>
+	<div class="lv-stat c-amber">
+		<div class="lv-stat-icon" style="background:#fef9c3;">
+			<i class="fas fa-hourglass-half" style="color:#854d0e;"></i>
+		</div>
+		<div>
+			<div class="lv-stat-val" id="StatLong">—</div>
+			<div class="lv-stat-label">Long Duration (&gt;12 mo)</div>
+		</div>
+	</div>
+	<div class="lv-stat c-red">
+		<div class="lv-stat-icon" style="background:#fee2e2;">
+			<i class="fas fa-circle-exclamation" style="color:#ef4444;"></i>
+		</div>
+		<div>
+			<div class="lv-stat-val" id="StatExtended">—</div>
+			<div class="lv-stat-label">Extended (&gt;21 mo)</div>
+		</div>
+	</div>
+</div>
+
+<!-- ── Duration Legend ────────────────────────────────────────── -->
+<div class="dur-legend">
+	<div class="dur-pill" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">
+		<span class="dur-dot" style="background:#ef4444;"></span>
+		Extended — 23–24 months leave duration
+	</div>
+	<div class="dur-pill" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412;">
+		<span class="dur-dot" style="background:#f97316;"></span>
+		Warning — 22–23 months leave duration
+	</div>
+	<div class="dur-pill" style="background:#fefce8;border-color:#fde68a;color:#854d0e;">
+		<span class="dur-dot" style="background:#eab308;"></span>
+		Caution — 21–22 months leave duration
+	</div>
+</div>
+
+<!-- ── Results Card ──────────────────────────────────────────── -->
+<div class="lv-card">
+	<div class="lv-card-header">
+		<h2>
+			<i class="fas fa-list" style="color:#3b82f6;"></i>
+			Leave Records
+			<span class="count-badge" style="background:#3b82f6;" id="RecordCount">…</span>
+		</h2>
+		<label class="toggle-wrap" for="ShowAll">
+			<div class="toggle-track" id="ToggleTrack">
+				<div class="toggle-thumb"></div>
+			</div>
+			<span id="ToggleLabel">Show active only</span>
+		</label>
+		<input type="checkbox" id="ShowAll" />
+	</div>
+
+	<!-- empty state -->
+	<div id="Empty">
+		<i class="fas fa-umbrella-beach"></i>
+		<h3>No active leaves</h3>
+		<p>All members are currently active — no leave records found.</p>
+	</div>
+
+	<table id="List" style="display:none;">
 		<thead>
 			<tr>
-				<th>Student</th>
+				<th>Member</th>
+				<th>Status</th>
 				<th>Start Date</th>
 				<th>End Date</th>
+				<th>Duration</th>
+				<th>Flag</th>
 				<th>Reason</th>
 				<th>Comments</th>
 			</tr>
 		</thead>
 		<tbody></tbody>
 		<tfoot>
-			<tr>
-				<td colspan="5">Loading...</td>
+			<tr id="LoadingRow">
+				<td colspan="8" class="loading-state">
+					<i class="fas fa-spinner fa-spin"></i>
+					Loading leave records…
+				</td>
 			</tr>
 		</tfoot>
 	</table>
-	<div class="NoData" style="display: none;" id="Empty">No one is on probation at this time.</div>
 </div>
-@*<script src="../../Scripts/ncsf.memberProbations.js" type="text/javascript"></script>*@
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
 	var i = 0;
 	var h = 0;
-	var members;
-	var leaves;
-	$(document).ready(() => {
-		$(document).on("change", "#ShowAll", e => {
-			if ($(e.target).is(":checked")) {
-				$(".Hidden").show()
-				$("#RecordCount").text(i + h)
-			}
-			else {
-				$(".Hidden").hide()
-				$("#RecordCount").text(i)
-			}
-		})
-		$("#NavMembersLeaves").addClass("Selected")
-		bind();
-	})
+	var members, leaves;
 
-	const bind = () => {
-		var filter = {};
-		const url = "/api/Membership/Members/SearchSummary";
-		axiosHelper
-			.post(url, filter)
-			.then(result => {
-				members = result.data;
-				const url = `/api/Membership/Members/GetLeaves`
-				axiosHelper(url)
-				.then((result) => {
-					leaves = result.data;
-					if (leaves.length > 0) {
-						var trs;
-						$.each(leaves, (index, leave) => {
-							var color = getColor(leave.StartedOn);
-							var member = members.find(m => m.Soid == leave.StudentSoid);
-							if (typeof member === "undefined")
-								return;
-							if (leave.FinishedOn !== null)
-								i++
-							else
-								h++
-							trs += `<tr class="${(leave.FinishedOn === null ? "Hidden" : "")} ${color}"  id="${leave.Soid}">`;
-							trs += `<td><a href="/Member/Member/${member.Soid}">${member.NameFull}</a></td>`;
-							trs += `<td>${moment(leave.StartedOn).format("MM/DD/YYYY")}</td>`;
-							trs += `<td>${moment(leave.FinishedOn).format("MM/DD/YYYY")}</td>`;
-							trs += `<td>${displayValue(leave.Reason)}</td>`;
-							trs += `<td>${displayValue(leave.Comments)}</td>`;
-							trs += `</tr>`;
-						})
-						$("#List tbody").append(trs);
-						$("#List").tablesorter();
-					} else {
-						$("#Empty").show()
-						$("#List").hide()
-					}
-					$("#RecordCount").text(i)
-				}).finally(() => { $("#List tfoot").hide() })
-			})
-			.catch(error => {
-				console.log(error);
-			});
+	$(document).ready(() => {
+		$("#NavMembersLeaves").addClass("Selected");
+
+		/* custom toggle */
+		$('#ShowAll').on('change', function () {
+			const checked = $(this).is(':checked');
+			$('#ToggleTrack').toggleClass('on', checked);
+			$('#ToggleLabel').text(checked ? 'Show all records' : 'Show active only');
+			if (checked) {
+				$('.Hidden').show();
+				$('#RecordCount').text(i + h);
+			} else {
+				$('.Hidden').hide();
+				$('#RecordCount').text(i);
+			}
+		});
+		$('#ToggleTrack, .toggle-wrap').on('click', function () {
+			$('#ShowAll').prop('checked', !$('#ShowAll').is(':checked')).trigger('change');
+		});
+
+		bind();
+	});
+
+	function getInitials(name) {
+		if (!name) return '?';
+		const p = name.trim().split(/\s+/);
+		return p.length >= 2
+			? (p[0][0] + p[p.length-1][0]).toUpperCase()
+			: p[0].substring(0,2).toUpperCase();
 	}
 
-	const getColor = (startedOn) => {
-		const currentDate = moment();
-		const diffMonths = currentDate.diff(moment(startedOn), 'months');
+	const bind = () => {
+		i = 0; h = 0;
+		$('#LoadingRow').show();
+		$('#List').hide();
+		$('#Empty').hide();
 
-		if (diffMonths >= 23 && diffMonths < 24) {
-			return "Red";
-		} else if (diffMonths >= 22 && diffMonths < 23) {
-			return "Orange";
-		} else if (diffMonths >= 21 && diffMonths < 22) {
-			return "Yellow";
-		}
-		return "";
+		axiosHelper.post('/api/Membership/Members/SearchSummary', {})
+			.then(r => {
+				members = r.data;
+				return axiosHelper('/api/Membership/Members/GetLeaves');
+			})
+			.then(r => {
+				leaves = r.data;
+				$('#List tbody').empty();
+
+				let longCount = 0, extendedCount = 0;
+
+				if (leaves.length > 0) {
+					leaves.forEach(leave => {
+						const member = members.find(m => m.Soid === leave.StudentSoid);
+						if (!member) return;
+
+						const colorClass = getColor(leave.StartedOn);
+						const isActive   = (leave.FinishedOn === null);
+						if (isActive) h++; else i++;
+
+						/* duration */
+						const months   = moment().diff(moment(leave.StartedOn), 'months');
+						const durLabel = months >= 12
+							? `${Math.floor(months/12)}y ${months%12}m`
+							: `${months} mo`;
+
+						let durClass = 'dur-badge';
+						if (months >= 21) { durClass += ' xlong'; extendedCount++; }
+						else if (months >= 12) { durClass += ' long'; longCount++; }
+
+						/* flag badge */
+						let flagHtml = '';
+						if (colorClass === 'Red') {
+							flagHtml = `<span class="urgency-badge" style="background:#fee2e2;color:#991b1b;">
+								<i class="fas fa-circle-exclamation" style="font-size:.65rem;"></i> Extended
+							</span>`;
+						} else if (colorClass === 'Orange') {
+							flagHtml = `<span class="urgency-badge" style="background:#fff7ed;color:#9a3412;">
+								<i class="fas fa-triangle-exclamation" style="font-size:.65rem;"></i> Warning
+							</span>`;
+						} else if (colorClass === 'Yellow') {
+							flagHtml = `<span class="urgency-badge" style="background:#fefce8;color:#854d0e;">
+								<i class="fas fa-clock" style="font-size:.65rem;"></i> Caution
+							</span>`;
+						}
+
+						const statusHtml = isActive
+							? `<span class="status-pill status-active"><i class="fas fa-circle" style="font-size:.45rem;"></i> On Leave</span>`
+							: `<span class="status-pill status-ended"><i class="fas fa-check-circle" style="font-size:.65rem;"></i> Returned</span>`;
+
+						const endDate = leave.FinishedOn
+							? moment(leave.FinishedOn).format('MM/DD/YYYY')
+							: '<span style="color:#cbd5e1;font-style:italic;font-size:.78rem;">Ongoing</span>';
+
+						let tr = `<tr class="${isActive ? 'Hidden' : ''} ${colorClass}" id="${leave.Soid}">`;
+						tr += `<td>
+							<div class="lv-identity">
+								<div class="lv-avatar">${getInitials(member.NameFull)}</div>
+								<div class="lv-name"><a href="/Member/Member/${member.Soid}">${member.NameFull}</a></div>
+							</div>
+						</td>`;
+						tr += `<td>${statusHtml}</td>`;
+						tr += `<td style="color:#475569;font-size:.8rem;">${moment(leave.StartedOn).format('MM/DD/YYYY')}</td>`;
+						tr += `<td style="color:#475569;font-size:.8rem;">${endDate}</td>`;
+						tr += `<td><span class="${durClass}"><i class="fas fa-clock" style="font-size:.65rem;opacity:.7;"></i> ${durLabel}</span></td>`;
+						tr += `<td>${flagHtml}</td>`;
+						tr += `<td style="color:#475569;max-width:160px;">${displayValue(leave.Reason)}</td>`;
+						tr += `<td style="color:#64748b;font-size:.78rem;max-width:200px;">${displayValue(leave.Comments)}</td>`;
+						tr += `</tr>`;
+						$('#List tbody').append(tr);
+					});
+
+					$('#StatActive').text(h);
+					$('#StatReturned').text(i);
+					$('#StatLong').text(longCount);
+					$('#StatExtended').text(extendedCount);
+					$('#RecordCount').text(i);
+
+					$('#List').show();
+					$('#List').tablesorter();
+				} else {
+					$('#StatActive').text(0);
+					$('#StatReturned').text(0);
+					$('#StatLong').text(0);
+					$('#StatExtended').text(0);
+					$('#RecordCount').text(0);
+					$('#Empty').show();
+				}
+			})
+			.catch(err => console.log(err))
+			.finally(() => $('#LoadingRow').hide());
+	};
+
+	const getColor = (startedOn) => {
+		const m = moment().diff(moment(startedOn), 'months');
+		if (m >= 23 && m < 24) return 'Red';
+		if (m >= 22 && m < 23) return 'Orange';
+		if (m >= 21 && m < 22) return 'Yellow';
+		return '';
 	};
 </script>
-<style>
-	tr.Hidden { display: none }
-	tr.Red td { background-color: #ff697d }
-	tr.Orange td { background-color: #ffb669 }
-	tr.Yellow td { background-color: #ffeb69 }
-</style>

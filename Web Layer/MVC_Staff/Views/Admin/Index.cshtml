@@ -1,209 +1,456 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
-	//ViewBag.Title = "Admin Access";
-	//var mgrNominations = new NCSF.Portal.BusinessLayer.Nomination.NominationProcessManager();
-	//var process = mgrNominations.GetCurrentProcess();
 }
-<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnShowUploadPackage" onclick="toggleUploadPackage()">
-	<i class="fas fa-eye"></i> Restore
-</div>
-<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnBackupPackage" onclick="downloadPackage()">
-	<i class="fas fa-download"></i> Backup
-</div>
-<h2>Admin</h2>
-<div id="PackageUpload" class="Popup" style="display: none; width: 400px; height: 100px; right: 10px; top: 70px; left: unset;">
-	<ul>
-		<li>Admin Data</li>
-		<li>
-			<input type="file" id="PackageFile" style="width: 400px;" />
-		</li>
-		<li>
-			<div class="Button BtnActive" id="BtnUploadPackage" onclick="uploadPackage()">Submit</div>
-		</li>
-		<li id="PackageFileStatus"></li>
-	</ul>
-</div>
-<div id="ChartNominations" style="width: 200px; height: 200px; display: inline-block;"></div>
-<div id="ChartApplications" style="width: 200px; height: 200px; display: inline-block;"></div>
-<div id="ChartSelections" style="width: 400px; height: 200px; display: inline-block;"></div>
-<script type="text/javascript" src="https://www.google.com/jsapi"></script>
-<script type="text/javascript">
-	var nominationLimit1 = 0;
-	var nominationLimit2 = 0;
-	var nominationMax = 0;
-	var optionsNominations;
-	var dataNominations;
-	var chartNominations;
-	var applicationLimit1 = 0;
-	var applicationLimit2 = 0;
-	var applicationMax = 0;
-	var optionsApplications;
-	var dataApplications;
-	var chartApplications;
-	var optionsSelections;
-	var dataSelections;
-	var chartSelections;
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
-	$(document).ready(() => {
-		$("#NavHome").addClass('Selected');
-	});
+<style>
+	.dash-page { padding: 0; }
+	.dash-topbar {
+		display: flex; align-items: center; justify-content: space-between;
+		margin-bottom: 24px;
+	}
+	.dash-topbar h1 {
+		font-size: 1.35rem; font-weight: 700; color: #0f172a; margin: 0 0 2px;
+		letter-spacing: -0.02em;
+	}
+	.dash-topbar .cycle-badge {
+		display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em;
+		text-transform: uppercase; color: #0d9488; background: #f0fdfa;
+		border: 1px solid #99f6e4; border-radius: 20px; padding: 2px 10px;
+	}
+	.dash-actions { display: flex; gap: 8px; }
+	.btn-dash {
+		display: inline-flex; align-items: center; gap: 6px;
+		padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+		cursor: pointer; border: none; transition: all .15s;
+	}
+	.btn-dash.secondary {
+		background: #fff; color: #475569; border: 1px solid #e2e8f0;
+		box-shadow: 0 1px 2px rgba(0,0,0,.05);
+	}
+	.btn-dash.secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+	.btn-dash.primary {
+		background: #0d9488; color: #fff;
+		box-shadow: 0 1px 3px rgba(13,148,136,.3);
+	}
+	.btn-dash.primary:hover { background: #0f766e; }
 
-	google.load("visualization", "1", { packages: ["gauge"] });
-	google.load("visualization", "1", { packages: ["corechart"] });
-	google.setOnLoadCallback(drawChart);
-
-	function drawChart() {
-		// Nomination
-		dataNominations = google.visualization.arrayToDataTable([['Label', 'Value'], ['Nominations', 0]]);
-		optionsNominations = { width: 200, height: 200, greenFrom: 0, max: 100, minorTicks: 5 };
-		chartNominations = new google.visualization.Gauge(document.getElementById('ChartNominations'));
-		chartNominations.draw(dataNominations, optionsNominations);
-		// Application
-		dataApplications = google.visualization.arrayToDataTable([['Label', 'Value'], ['Applications', 0]]);
-		optionsApplications = { width: 200, height: 200, greenFrom: 0, max: 100, minorTicks: 5 };
-		chartApplications = new google.visualization.Gauge(document.getElementById('ChartApplications'));
-		chartApplications.draw(dataApplications, optionsApplications);
-		// Selection
-		dataSelections = google.visualization.arrayToDataTable([['Label', 'Value'], ['Selections', 0]]);
-		optionsSelections = { width: 400, height: 200, title: "Selection", bar: { groupWidth: "95%" }, legend: { position: "none" }, hAxis: { minValue: "0" } };
-		chartSelections = new google.visualization.BarChart(document.getElementById('ChartSelections'));
-		chartSelections.draw(dataSelections, optionsSelections);
-		// get the data
-		getMetrics();
+	/* KPI Cards */
+	.kpi-grid {
+		display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+		margin-bottom: 24px;
+	}
+	.kpi-card {
+		background: #fff; border-radius: 14px; padding: 20px 22px;
+		box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+		display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden;
+	}
+	.kpi-card::before {
+		content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+		border-radius: 14px 14px 0 0;
+	}
+	.kpi-card.c-teal::before   { background: linear-gradient(90deg,#0d9488,#14b8a6); }
+	.kpi-card.c-blue::before   { background: linear-gradient(90deg,#3b82f6,#60a5fa); }
+	.kpi-card.c-green::before  { background: linear-gradient(90deg,#22c55e,#4ade80); }
+	.kpi-card.c-amber::before  { background: linear-gradient(90deg,#f59e0b,#fbbf24); }
+	.kpi-card .kpi-label {
+		font-size: 0.72rem; font-weight: 600; letter-spacing: .07em;
+		text-transform: uppercase; color: #94a3b8;
+		display: flex; align-items: center; gap: 6px;
+	}
+	.kpi-card .kpi-label i { font-size: 0.9rem; }
+	.kpi-card .kpi-value {
+		font-size: 2.1rem; font-weight: 800; letter-spacing: -0.03em;
+		color: #0f172a; line-height: 1;
+	}
+	.kpi-card .kpi-sub {
+		font-size: 0.74rem; color: #94a3b8; margin-top: -4px;
+	}
+	.kpi-card .kpi-icon {
+		position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+		font-size: 2.2rem; opacity: .07; color: #0f172a;
 	}
 
+	/* Charts grid */
+	.charts-grid {
+		display: grid;
+		grid-template-columns: 240px 240px 1fr;
+		gap: 16px; align-items: start; margin-bottom: 24px;
+	}
+	.chart-card {
+		background: #fff; border-radius: 14px; padding: 22px;
+		box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	}
+	.chart-card h3 {
+		font-size: 0.8rem; font-weight: 700; letter-spacing: .06em;
+		text-transform: uppercase; color: #64748b; margin: 0 0 18px;
+	}
+	.donut-wrap {
+		position: relative; width: 160px; height: 160px; margin: 0 auto 16px;
+	}
+	.donut-center {
+		position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+		text-align: center; pointer-events: none;
+	}
+	.donut-center .dc-val {
+		font-size: 1.6rem; font-weight: 800; color: #0f172a; line-height: 1;
+		display: block;
+	}
+	.donut-center .dc-lbl {
+		font-size: 0.65rem; font-weight: 600; color: #94a3b8;
+		text-transform: uppercase; letter-spacing: .05em;
+	}
+	.donut-legend { display: flex; flex-direction: column; gap: 6px; }
+	.donut-legend-item {
+		display: flex; align-items: center; gap: 8px;
+		font-size: 0.76rem; color: #475569;
+	}
+	.donut-legend-item .dl-dot {
+		width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+	}
+	.donut-legend-item .dl-val {
+		margin-left: auto; font-weight: 700; color: #0f172a;
+	}
+
+	/* Selection bar chart card */
+	.chart-card.chart-bar h3 { margin-bottom: 12px; }
+	.chart-card.chart-bar canvas { max-height: 260px; }
+
+	/* Restore popup */
+	#PackageUpload {
+		background: #fff; border-radius: 12px;
+		border: 1px solid #e2e8f0; box-shadow: 0 8px 30px rgba(0,0,0,.12);
+		padding: 16px; position: absolute; right: 16px; top: 56px;
+		z-index: 200; width: 360px; display: none;
+	}
+	#PackageUpload h4 { font-size: .82rem; font-weight: 700; color: #0f172a; margin: 0 0 12px; }
+	#PackageUpload input[type=file] {
+		width: 100%; font-size: .8rem; margin-bottom: 10px;
+		border: 1px dashed #cbd5e1; border-radius: 8px; padding: 8px;
+		background: #f8fafc; cursor: pointer;
+	}
+	#PackageUpload .popup-footer { display: flex; gap: 8px; align-items: center; }
+	#PackageFileStatus { font-size: .75rem; color: #64748b; }
+
+	@@media (max-width: 1100px) {
+		.kpi-grid { grid-template-columns: repeat(2,1fr); }
+		.charts-grid { grid-template-columns: 1fr 1fr; }
+		.charts-grid .chart-card.chart-bar { grid-column: 1 / -1; }
+	}
+	@@media (max-width: 700px) {
+		.kpi-grid { grid-template-columns: 1fr 1fr; }
+		.charts-grid { grid-template-columns: 1fr; }
+	}
+</style>
+
+<div class="dash-page" style="position:relative;">
+	<!-- Top bar -->
+	<div class="dash-topbar">
+		<div>
+			<h1>Dashboard &nbsp;<span class="cycle-badge">2024–2025 Cycle</span></h1>
+		</div>
+		<div class="dash-actions">
+			<button class="btn-dash secondary" onclick="toggleUploadPackage()">
+				<i class="fas fa-upload"></i> Restore
+			</button>
+			<button class="btn-dash primary" id="BtnBackupPackage" onclick="downloadPackage()">
+				<i class="fas fa-download"></i> Backup
+			</button>
+		</div>
+	</div>
+
+	<!-- Restore popup -->
+	<div id="PackageUpload">
+		<h4><i class="fas fa-upload" style="color:#0d9488;margin-right:6px;"></i>Restore from Backup</h4>
+		<input type="file" id="PackageFile" accept=".zip,.json,.bak" />
+		<div class="popup-footer">
+			<button class="btn-dash primary" onclick="uploadPackage()" style="padding:6px 14px;font-size:.78rem;">
+				<i class="fas fa-check"></i> Submit
+			</button>
+			<span id="PackageFileStatus"></span>
+		</div>
+	</div>
+
+	<!-- KPI Cards -->
+	<div class="kpi-grid">
+		<div class="kpi-card c-teal">
+			<div class="kpi-label"><i class="fas fa-file-alt" style="color:#0d9488;"></i> Nominations</div>
+			<div class="kpi-value" id="KpiNominations">—</div>
+			<div class="kpi-sub" id="KpiNominationsMax">of — capacity</div>
+			<i class="fas fa-file-alt kpi-icon"></i>
+		</div>
+		<div class="kpi-card c-blue">
+			<div class="kpi-label"><i class="fas fa-layer-group" style="color:#3b82f6;"></i> Applications</div>
+			<div class="kpi-value" id="KpiApplications">—</div>
+			<div class="kpi-sub" id="KpiApplicationsMax">of — capacity</div>
+			<i class="fas fa-layer-group kpi-icon"></i>
+		</div>
+		<div class="kpi-card c-green">
+			<div class="kpi-label"><i class="fas fa-circle-check" style="color:#22c55e;"></i> Approved</div>
+			<div class="kpi-value" id="KpiApproved">—</div>
+			<div class="kpi-sub">Selected candidates</div>
+			<i class="fas fa-circle-check kpi-icon"></i>
+		</div>
+		<div class="kpi-card c-amber">
+			<div class="kpi-label"><i class="fas fa-clock" style="color:#f59e0b;"></i> Pending Review</div>
+			<div class="kpi-value" id="KpiPending">—</div>
+			<div class="kpi-sub">Awaiting decision</div>
+			<i class="fas fa-clock kpi-icon"></i>
+		</div>
+	</div>
+
+	<!-- Charts -->
+	<div class="charts-grid">
+		<!-- Nominations donut -->
+		<div class="chart-card">
+			<h3><i class="fas fa-file-alt" style="color:#0d9488;margin-right:5px;"></i>Nominations</h3>
+			<div class="donut-wrap">
+				<canvas id="ChartNominations"></canvas>
+				<div class="donut-center">
+					<span class="dc-val" id="DonutNomVal">0</span>
+					<span class="dc-lbl">submitted</span>
+				</div>
+			</div>
+			<div class="donut-legend">
+				<div class="donut-legend-item">
+					<span class="dl-dot" style="background:#0d9488;"></span>
+					<span>Current</span>
+					<span class="dl-val" id="LegNomGreen">0</span>
+				</div>
+				<div class="donut-legend-item">
+					<span class="dl-dot" style="background:#f59e0b;"></span>
+					<span>Soft cap</span>
+					<span class="dl-val" id="LegNomYellow">0</span>
+				</div>
+				<div class="donut-legend-item">
+					<span class="dl-dot" style="background:#ef4444;"></span>
+					<span>Hard cap</span>
+					<span class="dl-val" id="LegNomRed">0</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Applications donut -->
+		<div class="chart-card">
+			<h3><i class="fas fa-layer-group" style="color:#3b82f6;margin-right:5px;"></i>Applications</h3>
+			<div class="donut-wrap">
+				<canvas id="ChartApplications"></canvas>
+				<div class="donut-center">
+					<span class="dc-val" id="DonutAppVal">0</span>
+					<span class="dc-lbl">submitted</span>
+				</div>
+			</div>
+			<div class="donut-legend">
+				<div class="donut-legend-item">
+					<span class="dl-dot" style="background:#3b82f6;"></span>
+					<span>Current</span>
+					<span class="dl-val" id="LegAppBlue">0</span>
+				</div>
+				<div class="donut-legend-item">
+					<span class="dl-dot" style="background:#f59e0b;"></span>
+					<span>Soft cap</span>
+					<span class="dl-val" id="LegAppYellow">0</span>
+				</div>
+				<div class="donut-legend-item">
+					<span class="dl-dot" style="background:#ef4444;"></span>
+					<span>Hard cap</span>
+					<span class="dl-val" id="LegAppRed">0</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Selection horizontal bar -->
+		<div class="chart-card chart-bar">
+			<h3><i class="fas fa-chart-bar" style="color:#6366f1;margin-right:5px;"></i>Selection Status Breakdown</h3>
+			<canvas id="ChartSelections"></canvas>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(() => {
+		$("#NavHome").addClass('Selected');
+		getMetrics();
+	});
+
+	// ── Chart instances ───────────────────────────────────────────────
+	const donutDefaults = {
+		type: 'doughnut',
+		options: {
+			cutout: '72%',
+			plugins: { legend: { display: false }, tooltip: { enabled: true } },
+			animation: { animateRotate: true, duration: 700 }
+		}
+	};
+
+	const chartNominations = new Chart(document.getElementById('ChartNominations'), {
+		...donutDefaults,
+		data: {
+			labels: ['Current', 'Soft cap', 'Hard cap'],
+			datasets: [{
+				data: [0, 0, 1],
+				backgroundColor: ['#0d9488', '#f59e0b', '#ef4444'],
+				borderWidth: 0,
+				hoverOffset: 4
+			}]
+		},
+		options: { ...donutDefaults.options }
+	});
+
+	const chartApplications = new Chart(document.getElementById('ChartApplications'), {
+		...donutDefaults,
+		data: {
+			labels: ['Current', 'Soft cap', 'Hard cap'],
+			datasets: [{
+				data: [0, 0, 1],
+				backgroundColor: ['#3b82f6', '#f59e0b', '#ef4444'],
+				borderWidth: 0,
+				hoverOffset: 4
+			}]
+		},
+		options: { ...donutDefaults.options }
+	});
+
+	const selectionColors = {
+		'Approved':       '#22c55e',
+		'Pending':        '#a855f7',
+		'Rejected':       '#ef4444',
+		'Alternate':      '#f59e0b',
+		'Underachiever':  '#fb923c',
+		'Declined':       '#94a3b8',
+		'Not Considered': '#cbd5e1'
+	};
+
+	const chartSelections = new Chart(document.getElementById('ChartSelections'), {
+		type: 'bar',
+		data: {
+			labels: Object.keys(selectionColors),
+			datasets: [{
+				data: [0, 0, 0, 0, 0, 0, 0],
+				backgroundColor: Object.values(selectionColors),
+				borderRadius: 6,
+				borderSkipped: false
+			}]
+		},
+		options: {
+			indexAxis: 'y',
+			plugins: {
+				legend: { display: false },
+				tooltip: {
+					callbacks: {
+						label: ctx => ` ${ctx.parsed.x} candidates`
+					}
+				}
+			},
+			scales: {
+				x: {
+					beginAtZero: true,
+					ticks: { precision: 0, color: '#94a3b8', font: { size: 11 } },
+					grid: { color: '#f1f5f9' }
+				},
+				y: {
+					ticks: { color: '#475569', font: { size: 12, weight: '600' } },
+					grid: { display: false }
+				}
+			},
+			animation: { duration: 700 }
+		}
+	});
+
+	// ── API calls (endpoints unchanged) ──────────────────────────────
 	const getMetrics = () => {
 		getNominationMetrics();
 		getApplicationMetrics();
 		getSelectionMetrics();
-	}
+	};
 
 	const getNominationMetrics = () => {
-		const url = "/api/Nomination/NominationProcesses/CurrentMetrics";
-		axiosHelper
-			.get(url)
+		axiosHelper.get('/api/Nomination/NominationProcesses/CurrentMetrics')
 			.then(result => {
-				nominationLimit1 = result.data.GreenSize;
-				nominationLimit2 = result.data.GreenSize + result.data.YellowSize;
-				nominationMax = result.data.GreenSize + result.data.YellowSize + result.data.RedSize;
-				dataNominations.setValue(0, 1, nominationLimit1);
-				optionsNominations.max = nominationMax;
-				optionsNominations.greenTo = nominationLimit1;
-				optionsNominations.yellowFrom = nominationLimit1;
-				optionsNominations.yellowTo = nominationLimit2;
-				optionsNominations.redFrom = nominationLimit2;
-				optionsNominations.redTo = nominationMax;
-				chartNominations.draw(dataNominations, optionsNominations);
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+				const g = result.data.GreenSize || 0;
+				const y = result.data.YellowSize || 0;
+				const r = result.data.RedSize    || 0;
+				const total = g + y + r || 1;
+				chartNominations.data.datasets[0].data = [g, y, r || (total - g - y)];
+				chartNominations.update();
+				$('#DonutNomVal').text(g);
+				$('#KpiNominations').text(g);
+				$('#KpiNominationsMax').text('of ' + total + ' capacity');
+				$('#LegNomGreen').text(g);
+				$('#LegNomYellow').text(y);
+				$('#LegNomRed').text(r);
+			}).catch(err => console.log(err));
+	};
 
 	const getApplicationMetrics = () => {
-		const url = "/api/Nomination/Applications/ApplicationMetrics";
-		axiosHelper
-			.get(url)
+		axiosHelper.get('/api/Nomination/Applications/ApplicationMetrics')
 			.then(result => {
-				applicationLimit1 = result.data.GreenSize;
-				applicationLimit2 = result.data.GreenSize + result.data.YellowSize;
-				applicationMax = result.data.GreenSize + result.data.YellowSize + result.data.RedSize;
-				dataApplications.setValue(0, 1, applicationLimit1);
-				optionsApplications.max = applicationMax;
-				optionsApplications.greenTo = applicationLimit1;
-				optionsApplications.yellowFrom = applicationLimit1;
-				optionsApplications.yellowTo = applicationLimit2;
-				optionsApplications.redFrom = applicationLimit2;
-				optionsApplications.redTo = applicationMax;
-				chartApplications.draw(dataApplications, optionsApplications);
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+				const g = result.data.GreenSize || 0;
+				const y = result.data.YellowSize || 0;
+				const r = result.data.RedSize    || 0;
+				const total = g + y + r || 1;
+				chartApplications.data.datasets[0].data = [g, y, r || (total - g - y)];
+				chartApplications.update();
+				$('#DonutAppVal').text(g);
+				$('#KpiApplications').text(g);
+				$('#KpiApplicationsMax').text('of ' + total + ' capacity');
+				$('#LegAppBlue').text(g);
+				$('#LegAppYellow').text(y);
+				$('#LegAppRed').text(r);
+			}).catch(err => console.log(err));
+	};
 
 	const getSelectionMetrics = () => {
-		const url = "/api/Nomination/Applications/SelectionMetrics";
-		axiosHelper
-			.get(url)
+		axiosHelper.get('/api/Nomination/Applications/SelectionMetrics')
 			.then(result => {
-				var data = google.visualization.arrayToDataTable([
-					["Status", "Count", { role: "style" }],
-					["Approved", result.data.Approved, "#008000"],
-					["Pending", result.data.Pending, "#9900ff"],
-					["Rejected", result.data.Rejected, "#ff0000"],
-					["Alternate", result.data.Alternate, "#ffff00"],
-					["Underachiever", result.data.Underachiever, "#ffa500"],
-					["Declined", result.data.Declined, "#808080"],
-					["Not Considered", result.data.NotConsidered, "#808000"]
-				]);
-				var view = new google.visualization.DataView(data);
-				view.setColumns([0, 1, { calc: "stringify", sourceColumn: 1, type: "string", role: "annotation" }, 2]);
-				chartSelections.draw(view, optionsSelections);
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-</script>
-<script type="text/javascript">
+				const d = result.data;
+				const values = [
+					d.Approved || 0, d.Pending || 0, d.Rejected || 0,
+					d.Alternate || 0, d.Underachiever || 0, d.Declined || 0,
+					d.NotConsidered || 0
+				];
+				chartSelections.data.datasets[0].data = values;
+				chartSelections.update();
+				$('#KpiApproved').text(d.Approved || 0);
+				$('#KpiPending').text(d.Pending || 0);
+			}).catch(err => console.log(err));
+	};
 
+	// ── Backup / Restore (logic unchanged) ───────────────────────────
 	const downloadPackage = () => {
-		$('#BtnBackupPackage').addClass('BtnDelete');
-		var config = { responseType: 'blob' };
-		const url = "/api/Admin/Package/Download";
-		axiosHelper
-			.get(url, config)
+		$('#BtnBackupPackage').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Backing up...');
+		axiosHelper.get('/api/Admin/Package/Download', { responseType: 'blob' })
 			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const fileName = result.headers['content-disposition'].split('filename=')[1].split(';')[0];
 				const url = window.URL.createObjectURL(new Blob([result.data]));
 				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-				$('#BtnBackupPackage').removeClass('BtnDelete');
-			})
-			.catch(error => {
-				console.log(error);
+				link.href = url; link.setAttribute('download', fileName);
+				document.body.appendChild(link); link.click();
+				$('#BtnBackupPackage').prop('disabled', false).html('<i class="fas fa-download"></i> Backup');
+			}).catch(err => {
+				console.log(err);
+				$('#BtnBackupPackage').prop('disabled', false).html('<i class="fas fa-download"></i> Backup');
 			});
-	}
+	};
 
 	const toggleUploadPackage = () => {
 		$('#PackageFileStatus').text('');
-		const icon = $('#BtnShowUploadPackage').find('.fas');
-		if (icon.hasClass('fa-eye')) {
-			icon.removeClass('fa-eye').addClass('fa-eye-slash');
-			$('#PackageUpload').show();
-		} else {
-			icon.removeClass('fa-eye-slash').addClass('fa-eye');
-			$('#PackageUpload').hide();
-		}
-	}
+		$('#PackageUpload').toggle();
+	};
 
 	const uploadPackage = () => {
 		const fileInput = $('#PackageFile')[0].files[0];
-		if (fileInput === null) {
-			alert("You have to select a file");
-			return;
-		}
+		if (!fileInput) { alert('Please select a file.'); return; }
 		const formData = new FormData();
 		formData.append('file', fileInput);
-		$('#PackageFileStatus').text('Loading...');
-		const url = `/api/Admin/Package/Upload`;
-		axiosHelper
-			.post(url, formData)
+		$('#PackageFileStatus').text('Uploading…');
+		axiosHelper.post('/api/Admin/Package/Upload', formData)
 			.then(result => {
 				$('#PackageFileStatus').text(JSON.stringify(result.data));
-				toggleUploadPackage();
-			})
-			.catch(error => {
-				$('#PackageFileStatus').text('See console for details:', error);
-				console.error('Error uploading file:', error);
+				setTimeout(toggleUploadPackage, 2000);
+			}).catch(error => {
+				$('#PackageFileStatus').text('Error — see console');
+				console.error('Upload error:', error);
 			});
-	}
+	};
 </script>
-<style>
-	#PackageUpload ul { margin: 0; padding: 0; list-style: none; }
-	#PackageUpload li { display: inline-block; }
-</style>
