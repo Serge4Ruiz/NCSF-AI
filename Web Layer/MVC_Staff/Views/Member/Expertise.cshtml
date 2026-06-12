@@ -1,51 +1,398 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Expertise";
 }
-<h1>Expertise</h1>
-	<div id="Loading">Loading...</div>
-	<ol id="Expertises"></ol>
-	<div class="NoData" id="Empty" style="display: none;">There is no expertise at this time.</div>
-<div style="height: 40px;"></div>
+
+<style>
+/* ── Page header ─────────────────────────────────────────────── */
+.exp-topbar {
+	display:flex; align-items:flex-start; justify-content:space-between;
+	margin-bottom:24px; gap:12px; flex-wrap:wrap;
+}
+.exp-topbar h1 {
+	font-size:1.4rem; font-weight:800; color:#0f172a;
+	letter-spacing:-.025em; margin:0 0 4px;
+}
+.exp-topbar p { font-size:.8rem; color:#94a3b8; margin:0; }
+
+/* ── Stat strip ──────────────────────────────────────────────── */
+.exp-stats {
+	display:flex; gap:14px; margin-bottom:22px; flex-wrap:wrap;
+}
+.exp-stat {
+	background:#fff; border-radius:12px; padding:16px 22px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	display:flex; align-items:center; gap:14px; flex:1; min-width:160px;
+}
+.exp-stat-icon {
+	width:42px; height:42px; border-radius:10px;
+	display:flex; align-items:center; justify-content:center;
+	font-size:1.05rem; flex-shrink:0;
+}
+.exp-stat-val {
+	font-size:1.8rem; font-weight:800; color:#0f172a;
+	line-height:1; letter-spacing:-.03em;
+}
+.exp-stat-label {
+	font-size:.7rem; font-weight:600; color:#94a3b8;
+	text-transform:uppercase; letter-spacing:.07em; margin-top:3px;
+}
+
+/* ── Search bar ──────────────────────────────────────────────── */
+.exp-search-wrap {
+	position:relative; margin-bottom:20px;
+}
+.exp-search-wrap i {
+	position:absolute; left:13px; top:50%; transform:translateY(-50%);
+	color:#94a3b8; font-size:.85rem; pointer-events:none;
+}
+#ExpSearch {
+	width:100%; max-width:360px; height:38px;
+	padding:0 14px 0 36px !important;
+	border:1px solid #e2e8f0 !important; border-radius:9px !important;
+	background:#fff !important; font-size:.83rem !important;
+	color:#0f172a !important; transition:all .15s;
+}
+#ExpSearch:focus {
+	border-color:#6366f1 !important;
+	box-shadow:0 0 0 3px rgba(99,102,241,.12) !important;
+	max-width:420px;
+}
+#ExpSearch::placeholder { color:#cbd5e1; }
+
+/* ── Cards grid ──────────────────────────────────────────────── */
+.exp-grid {
+	display:grid;
+	grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+	gap:16px;
+}
+
+.exp-card {
+	background:#fff; border-radius:14px; overflow:hidden;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	transition:box-shadow .15s, transform .15s;
+	display:flex; flex-direction:column;
+}
+.exp-card:hover {
+	box-shadow:0 8px 24px rgba(0,0,0,.1);
+	transform:translateY(-2px);
+}
+.exp-card.hidden { display:none; }
+
+.exp-card-head {
+	padding:14px 18px 12px;
+	display:flex; align-items:center; gap:12px;
+	border-bottom:1px solid #f1f5f9;
+}
+.exp-card-dot {
+	width:36px; height:36px; border-radius:9px; flex-shrink:0;
+	display:flex; align-items:center; justify-content:center;
+	font-size:.95rem;
+}
+.exp-card-title {
+	flex:1; font-size:.88rem; font-weight:700; color:#0f172a;
+	line-height:1.3;
+}
+.exp-count-badge {
+	display:inline-flex; align-items:center; justify-content:center;
+	min-width:24px; height:20px; padding:0 7px;
+	border-radius:20px; font-size:.7rem; font-weight:700;
+}
+
+.exp-card-body { padding:14px 18px 16px; flex:1; }
+
+/* member chips */
+.exp-members { display:flex; flex-direction:column; gap:6px; }
+.exp-member-chip {
+	display:flex; align-items:center; gap:9px;
+	padding:6px 10px; border-radius:8px;
+	background:#f8fafc; border:1px solid #f1f5f9;
+	transition:background .12s, border-color .12s;
+	text-decoration:none;
+}
+.exp-member-chip:hover {
+	background:#f0f9ff; border-color:#bae6fd;
+}
+.exp-member-avatar {
+	width:26px; height:26px; border-radius:50%; flex-shrink:0;
+	display:flex; align-items:center; justify-content:center;
+	font-size:.62rem; font-weight:700; color:#fff;
+}
+.exp-member-name {
+	font-size:.8rem; font-weight:500; color:#0f172a;
+	flex:1; text-decoration:none;
+}
+.exp-member-chip:hover .exp-member-name { color:#0369a1; }
+.exp-member-chip i {
+	font-size:.7rem; color:#cbd5e1;
+	transition:color .12s; margin-left:auto;
+}
+.exp-member-chip:hover i { color:#0ea5e9; }
+
+/* ── Loading / Empty ─────────────────────────────────────────── */
+#Loading {
+	display:flex; align-items:center; justify-content:center;
+	gap:10px; padding:60px 20px;
+	color:#94a3b8; font-size:.88rem;
+}
+#Loading i { font-size:1.5rem; color:#6366f1; }
+
+#Empty {
+	display:none; padding:70px 20px; text-align:center;
+}
+#Empty i { font-size:3rem; color:#e2e8f0; display:block; margin-bottom:14px; }
+#Empty h3 { font-size:1rem; font-weight:600; color:#475569; margin:0 0 6px; }
+#Empty p  { font-size:.82rem; color:#94a3b8; margin:0; }
+
+/* no-search-results */
+#NoResults {
+	display:none; padding:40px 20px; text-align:center;
+	color:#94a3b8; font-size:.85rem;
+}
+#NoResults i { font-size:1.8rem; display:block; margin-bottom:8px; color:#e2e8f0; }
+
+@@media (max-width:700px) {
+	.exp-grid { grid-template-columns:1fr; }
+	.exp-stats { flex-direction:column; }
+}
+</style>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="exp-topbar">
+	<div>
+		<h1><i class="fas fa-brain" style="color:#6366f1;font-size:1.05rem;margin-right:8px;"></i>Expertise Directory</h1>
+		<p>Browse members grouped by their area of professional expertise</p>
+	</div>
+</div>
+
+<!-- ── Stat Strip ─────────────────────────────────────────────── -->
+<div class="exp-stats">
+	<div class="exp-stat">
+		<div class="exp-stat-icon" style="background:#ede9fe;">
+			<i class="fas fa-shapes" style="color:#6d28d9;"></i>
+		</div>
+		<div>
+			<div class="exp-stat-val" id="StatCategories">—</div>
+			<div class="exp-stat-label">Expertise Areas</div>
+		</div>
+	</div>
+	<div class="exp-stat">
+		<div class="exp-stat-icon" style="background:#dbeafe;">
+			<i class="fas fa-users" style="color:#1d4ed8;"></i>
+		</div>
+		<div>
+			<div class="exp-stat-val" id="StatMembers">—</div>
+			<div class="exp-stat-label">Experts Listed</div>
+		</div>
+	</div>
+	<div class="exp-stat">
+		<div class="exp-stat-icon" style="background:#dcfce7;">
+			<i class="fas fa-star" style="color:#15803d;"></i>
+		</div>
+		<div>
+			<div class="exp-stat-val" id="StatLargest">—</div>
+			<div class="exp-stat-label">Largest Group</div>
+		</div>
+	</div>
+</div>
+
+<!-- ── Search ─────────────────────────────────────────────────── -->
+<div class="exp-search-wrap">
+	<i class="fas fa-magnifying-glass"></i>
+	<input type="text" id="ExpSearch" placeholder="Filter by expertise area or member name…" />
+</div>
+
+<!-- ── Loading ────────────────────────────────────────────────── -->
+<div id="Loading">
+	<i class="fas fa-spinner fa-spin"></i> Loading expertise data…
+</div>
+
+<!-- ── Cards grid ─────────────────────────────────────────────── -->
+<div class="exp-grid" id="ExpGrid"></div>
+
+<!-- ── No search results ──────────────────────────────────────── -->
+<div id="NoResults">
+	<i class="fas fa-magnifying-glass"></i>
+	No matches found for your search
+</div>
+
+<!-- ── Empty state ────────────────────────────────────────────── -->
+<div id="Empty">
+	<i class="fas fa-brain"></i>
+	<h3>No expertise data available</h3>
+	<p>Member expertise areas will appear here once added to profiles.</p>
+</div>
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
+	/* ── colour palette for cards (cycles) ─────────────────────── */
+	const palette = [
+		{ bg:'#ede9fe', icon:'#7c3aed', badge:'#6d28d9', badgeBg:'#f3e8ff', dot:'#a78bfa' },
+		{ bg:'#dbeafe', icon:'#1d4ed8', badge:'#1e40af', badgeBg:'#eff6ff', dot:'#60a5fa' },
+		{ bg:'#dcfce7', icon:'#15803d', badge:'#166534', badgeBg:'#f0fdf4', dot:'#4ade80' },
+		{ bg:'#ccfbf1', icon:'#0f766e', badge:'#115e59', badgeBg:'#f0fdfa', dot:'#2dd4bf' },
+		{ bg:'#fef9c3', icon:'#854d0e', badge:'#713f12', badgeBg:'#fefce8', dot:'#facc15' },
+		{ bg:'#ffedd5', icon:'#c2410c', badge:'#9a3412', badgeBg:'#fff7ed', dot:'#fb923c' },
+		{ bg:'#fce7f3', icon:'#9d174d', badge:'#831843', badgeBg:'#fdf2f8', dot:'#f472b6' },
+		{ bg:'#e0e7ff', icon:'#4338ca', badge:'#3730a3', badgeBg:'#eef2ff', dot:'#818cf8' },
+	];
+
+	/* avatar colours */
+	const avatarColors = [
+		'#7c3aed','#1d4ed8','#0f766e','#15803d',
+		'#c2410c','#9d174d','#4338ca','#0369a1',
+	];
+
+	function initials(name) {
+		if (!name) return '?';
+		const p = name.trim().split(/\s+/);
+		return p.length >= 2
+			? (p[0][0] + p[p.length-1][0]).toUpperCase()
+			: p[0].substring(0,2).toUpperCase();
+	}
+
+	/* consistent colour from string hash */
+	function hashIdx(str, len) {
+		let h = 0;
+		for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) & 0xffffffff;
+		return Math.abs(h) % len;
+	}
+
 	var members;
+
 	$(document).ready(() => {
+		$("#NavMembersExpertise").addClass("Selected");
+
+		/* live search */
+		$('#ExpSearch').on('input', function () {
+			const q = $(this).val().toLowerCase().trim();
+			let visible = 0;
+			$('.exp-card').each(function () {
+				const title  = $(this).data('expertise').toLowerCase();
+				const names  = $(this).data('names').toLowerCase();
+				const match  = !q || title.includes(q) || names.includes(q);
+				$(this).toggleClass('hidden', !match);
+				if (match) visible++;
+			});
+			$('#NoResults').toggle(visible === 0 && q.length > 0);
+		});
+
 		bind();
-		$("#NavMembersExpertise").addClass("Selected")
-	})
+	});
 
 	const bind = () => {
-		var expertises = {}
-		const url = `api/Membership/Members/Expertise`;
-		axiosHelper
-			.get(url)
+		$('#Loading').show();
+		$('#ExpGrid').empty();
+		$('#Empty').hide();
+		$('#NoResults').hide();
+
+		axiosHelper.get('api/Membership/Members/Expertise')
 			.then(result => {
 				members = result.data;
-				$.each(members, (index, member) => {
-					if (!Object.hasOwn(expertises, member.Expertise)) {
-						expertises[member.Expertise] = {};
-					}
-					expertises[member.Expertise][member.Soid] = member.NameFull;
-				})
-				if (Object.keys(expertises).length > 0) {
-					$.each(expertises, (index, expertise) => {
-						var li = `<li>`;
-						li += index;
-						li += `<ul type="a">`;
-						$.each(expertises[index], (soid, name) => {
-							li += `<li><a href="/Member/Member/${soid}">${name}</a></li>`;
-						})
-						li += `</ul>`;
-						li += `</li>`;
-						$("#Expertises").append(li);
-					})
-				} else {
-					$("#Empty").show();
-					$("#Expertises").hide();
+
+				/* group by expertise */
+				const expertises = {};
+				members.forEach(m => {
+					const key = m.Expertise || '(Unspecified)';
+					if (!expertises[key]) expertises[key] = {};
+					expertises[key][m.Soid] = m.NameFull;
+				});
+
+				const keys = Object.keys(expertises).sort();
+
+				if (keys.length === 0) {
+					$('#Empty').show();
+					$('#StatCategories').text(0);
+					$('#StatMembers').text(0);
+					$('#StatLargest').text(0);
+					return;
 				}
+
+				/* stats */
+				const totalMembers  = members.length;
+				const largestCount  = Math.max(...keys.map(k => Object.keys(expertises[k]).length));
+				$('#StatCategories').text(keys.length);
+				$('#StatMembers').text(totalMembers);
+				$('#StatLargest').text(largestCount);
+
+				/* build cards */
+				keys.forEach(expertise => {
+					const group   = expertises[expertise];
+					const soids   = Object.keys(group);
+					const count   = soids.length;
+					const ci      = hashIdx(expertise, palette.length);
+					const col     = palette[ci];
+					const names   = soids.map(s => group[s]).join(' ');
+
+					/* icon by keyword */
+					const ei = expertiseIcon(expertise);
+
+					let membersHtml = '';
+					soids.forEach((soid, idx) => {
+						const name     = group[soid];
+						const avatarC  = avatarColors[hashIdx(soid, avatarColors.length)];
+						membersHtml += `
+							<a class="exp-member-chip" href="/Member/Member/${soid}">
+								<div class="exp-member-avatar" style="background:${avatarC};">${initials(name)}</div>
+								<span class="exp-member-name">${name}</span>
+								<i class="fas fa-chevron-right"></i>
+							</a>`;
+					});
+
+					const card = `
+						<div class="exp-card" data-expertise="${expertise}" data-names="${names.toLowerCase()}">
+							<div class="exp-card-head">
+								<div class="exp-card-dot" style="background:${col.bg};">
+									<i class="${ei}" style="color:${col.icon};"></i>
+								</div>
+								<div class="exp-card-title">${expertise}</div>
+								<span class="exp-count-badge" style="background:${col.badgeBg};color:${col.badge};">
+									${count} ${count === 1 ? 'member' : 'members'}
+								</span>
+							</div>
+							<div class="exp-card-body">
+								<div class="exp-members">${membersHtml}</div>
+							</div>
+						</div>`;
+					$('#ExpGrid').append(card);
+				});
 			})
-			.catch(error => {
-				console.log(error);
-			});
+			.catch(err => console.log(err))
+			.finally(() => $('#Loading').hide());
+	};
+
+	/* ── map expertise label → Font Awesome icon ────────────────── */
+	function expertiseIcon(name) {
+		const n = (name || '').toLowerCase();
+		if (n.includes('engineer') || n.includes('technical') || n.includes('tech'))
+			return 'fas fa-microchip';
+		if (n.includes('finance') || n.includes('account') || n.includes('banking'))
+			return 'fas fa-chart-line';
+		if (n.includes('law') || n.includes('legal') || n.includes('attorney'))
+			return 'fas fa-scale-balanced';
+		if (n.includes('medic') || n.includes('health') || n.includes('doctor') || n.includes('nurse'))
+			return 'fas fa-stethoscope';
+		if (n.includes('teach') || n.includes('education') || n.includes('school'))
+			return 'fas fa-chalkboard-teacher';
+		if (n.includes('business') || n.includes('management') || n.includes('consult'))
+			return 'fas fa-briefcase';
+		if (n.includes('science') || n.includes('research') || n.includes('lab'))
+			return 'fas fa-flask';
+		if (n.includes('art') || n.includes('design') || n.includes('creative'))
+			return 'fas fa-palette';
+		if (n.includes('market') || n.includes('sales') || n.includes('adverti'))
+			return 'fas fa-bullhorn';
+		if (n.includes('computer') || n.includes('software') || n.includes('data') || n.includes('it ') || n === 'it')
+			return 'fas fa-laptop-code';
+		if (n.includes('architect') || n.includes('construct') || n.includes('civil'))
+			return 'fas fa-building';
+		if (n.includes('human') || n.includes('resource') || n.includes(' hr'))
+			return 'fas fa-people-group';
+		if (n.includes('commun') || n.includes('media') || n.includes('journal'))
+			return 'fas fa-newspaper';
+		if (n.includes('non') || n.includes('social') || n.includes('nonprofit'))
+			return 'fas fa-hand-holding-heart';
+		return 'fas fa-star';
 	}
 </script>

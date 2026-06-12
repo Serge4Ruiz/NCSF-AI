@@ -1,61 +1,120 @@
 <!-- Sidebar nav — IDs preserved for JS activateMenu() compatibility -->
+
+<!-- User Profile Card -->
+<div class="nav-user-card">
+	<div class="nav-avatar" id="NavAvatar">S</div>
+	<div class="nav-user-info">
+		<div class="nav-user-name" id="NavUserName">Staff User</div>
+		<div class="nav-user-role">Administrator</div>
+	</div>
+</div>
+
 <ul class="Nav">
+
+	<!-- ── Overview ── -->
 	<span class="NavLabel">Overview</span>
-	<li id="NavHome"><i class="fas fa-house-chimney" style="width:16px;opacity:.7;"></i> Home</li>
+	<li id="NavHome">
+		<span class="nav-item-icon"><i class="fas fa-house-chimney"></i></span>
+		<span class="nav-item-text">Home</span>
+	</li>
 
+	<!-- ── Members ── -->
 	<span class="NavLabel">Members</span>
-	<li id="NavMembers"><i class="fas fa-users" style="width:16px;opacity:.7;"></i> Members</li>
+	<li id="NavMembers">
+		<span class="nav-item-icon"><i class="fas fa-users"></i></span>
+		<span class="nav-item-text">Members</span>
+		<span class="nav-chevron"><i class="fas fa-chevron-right"></i></span>
+	</li>
 	<div class="SubNav">
 		<ul class="SubNav">
-			<li id="NavMembersYearChange">Year Change</li>
-			<li id="NavMembersProbations">Probations</li>
-			<li id="NavMembersLeaves">Leaves</li>
-			<li id="NavMembersExpertise">Expertise</li>
-			<li id="NavMembersChecks">Checks</li>
-			<li id="NavMembersUniversities">Universities</li>
-			<li id="NavMembersReports">Reports</li>
-			<li id="NavMembersChanges">Changes</li>
-			<li id="NavMembersPictures">Pictures</li>
+			<li id="NavMembersYearChange"><i class="fas fa-calendar-xmark nav-sub-icon"></i> Year Change</li>
+			<li id="NavMembersProbations"><i class="fas fa-triangle-exclamation nav-sub-icon"></i> Probations</li>
+			<li id="NavMembersLeaves"><i class="fas fa-plane-departure nav-sub-icon"></i> Leaves</li>
+			<li id="NavMembersExpertise"><i class="fas fa-lightbulb nav-sub-icon"></i> Expertise</li>
+			<li id="NavMembersChecks"><i class="fas fa-money-check-dollar nav-sub-icon"></i> Checks</li>
+			<li id="NavMembersUniversities"><i class="fas fa-building-columns nav-sub-icon"></i> Universities</li>
+			<li id="NavMembersReports"><i class="fas fa-chart-bar nav-sub-icon"></i> Reports</li>
+			<li id="NavMembersChanges"><i class="fas fa-clock-rotate-left nav-sub-icon"></i> Changes</li>
+			<li id="NavMembersPictures"><i class="fas fa-images nav-sub-icon"></i> Pictures</li>
 		</ul>
 	</div>
 
+	<!-- ── Nomination ── -->
 	<span class="NavLabel">Nomination</span>
-	<li id="NavNomination"><i class="fas fa-award" style="width:16px;opacity:.7;"></i> Nomination</li>
+	<li id="NavNomination">
+		<span class="nav-item-icon"><i class="fas fa-award"></i></span>
+		<span class="nav-item-text">Nomination</span>
+		<span class="nav-chevron"><i class="fas fa-chevron-right"></i></span>
+	</li>
 	<div class="SubNav">
 		<ul class="SubNav">
-			<li id="NavNominationNominations">Nominations</li>
-			<li id="NavNominationApplications">Applications</li>
-			<li id="NavNominationSelection">Selection</li>
-			<li id="NavNominationCandidates">Candidates</li>
-			<li id="NavNominationDistances">Distances</li>
-			<li id="NavNominationTeams">Teams</li>
-			<li id="NavNominationSchedule">Schedule</li>
-			<li id="NavNominationDecision">Decision</li>
-			<li id="NavNominationSchools">Schools</li>
-			<li id="NavNominationDocuments">Documents</li>
-			<li id="NavNominationForm">Student Form</li>
+			<li id="NavNominationNominations"><i class="fas fa-graduation-cap nav-sub-icon"></i> Nominations</li>
+			<li id="NavNominationApplications"><i class="fas fa-file-pen nav-sub-icon"></i> Applications</li>
+			<li id="NavNominationSelection"><i class="fas fa-trophy nav-sub-icon"></i> Selection</li>
+			<li id="NavNominationCandidates"><i class="fas fa-user-graduate nav-sub-icon"></i> Candidates</li>
+			<li id="NavNominationDistances"><i class="fas fa-map-location-dot nav-sub-icon"></i> Distances</li>
+			<li id="NavNominationTeams"><i class="fas fa-people-group nav-sub-icon"></i> Teams</li>
+			<li id="NavNominationSchedule"><i class="fas fa-calendar-days nav-sub-icon"></i> Schedule</li>
+			<li id="NavNominationDecision"><i class="fas fa-gavel nav-sub-icon"></i> Decision</li>
+			<li id="NavNominationSchools"><i class="fas fa-school nav-sub-icon"></i> Schools</li>
+			<li id="NavNominationDocuments"><i class="fas fa-folder-open nav-sub-icon"></i> Documents</li>
+			<li id="NavNominationForm"><i class="fas fa-wpforms nav-sub-icon"></i> Student Form</li>
 		</ul>
 	</div>
 
+	<!-- ── Events ── -->
 	<span class="NavLabel">Events</span>
-	<li id="NavBanquets"><i class="fas fa-utensils" style="width:16px;opacity:.7;"></i> Banquets</li>
+	<li id="NavBanquets">
+		<span class="nav-item-icon"><i class="fas fa-champagne-glasses"></i></span>
+		<span class="nav-item-text">Banquets</span>
+		<span class="nav-chevron"><i class="fas fa-chevron-right"></i></span>
+	</li>
 	<div class="SubNav">
 		<ul class="SubNav">
-			<li id="NavBanquetAreas">Areas</li>
-			<li id="NavBanquetData">Data</li>
+			<li id="NavBanquetAreas"><i class="fas fa-map-pin nav-sub-icon"></i> Areas</li>
+			<li id="NavBanquetData"><i class="fas fa-database nav-sub-icon"></i> Data</li>
 		</ul>
 	</div>
 
+	<!-- ── System ── -->
 	<span class="NavLabel">System</span>
-	<li id="NavReports"><i class="fas fa-chart-bar" style="width:16px;opacity:.7;"></i> Reports</li>
-	<li id="NavAdmin"><i class="fas fa-shield-halved" style="width:16px;opacity:.7;"></i> Admin</li>
+	<li id="NavReports">
+		<span class="nav-item-icon"><i class="fas fa-chart-line"></i></span>
+		<span class="nav-item-text">Reports</span>
+	</li>
+	<li id="NavAdmin">
+		<span class="nav-item-icon"><i class="fas fa-shield-halved"></i></span>
+		<span class="nav-item-text">Admin</span>
+		<span class="nav-chevron"><i class="fas fa-chevron-right"></i></span>
+	</li>
 	<div class="SubNav">
 		<ul class="SubNav">
-			<li id="NavAdminDocuments">Documents</li>
-			<li id="NavAdminEmails">Emails Sent</li>
-			<li id="NavAdminBackup">Backup</li>
-			<li id="NavAdminRestore">Restore</li>
+			<li id="NavAdminDocuments"><i class="fas fa-file-lines nav-sub-icon"></i> Documents</li>
+			<li id="NavAdminEmails"><i class="fas fa-envelope nav-sub-icon"></i> Emails Sent</li>
+			<li id="NavAdminBackup"><i class="fas fa-hard-drive nav-sub-icon"></i> Backup</li>
+			<li id="NavAdminRestore"><i class="fas fa-rotate-left nav-sub-icon"></i> Restore</li>
 		</ul>
 	</div>
-	<li id="NavHelp"><i class="fas fa-circle-question" style="width:16px;opacity:.7;"></i> Help</li>
+	<li id="NavHelp">
+		<span class="nav-item-icon"><i class="fas fa-circle-question"></i></span>
+		<span class="nav-item-text">Help</span>
+	</li>
+
 </ul>
+
+<!-- Sidebar Footer -->
+<div class="nav-footer">
+	<div class="nav-footer-btn" onclick="logout()" title="Sign out">
+		<i class="fas fa-right-from-bracket"></i>
+		<span>Sign Out</span>
+	</div>
+</div>
+
+<script>
+	// Populate user info from localStorage
+	(function() {
+		var name = localStorage.ScreenName || 'Staff';
+		$('#NavUserName').text(name);
+		$('#NavAvatar').text(name.charAt(0).toUpperCase());
+	})();
+</script>

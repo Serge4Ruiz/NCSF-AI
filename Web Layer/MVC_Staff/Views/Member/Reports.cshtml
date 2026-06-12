@@ -1,430 +1,309 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Reports";
 }
-<h2>Reports</h2>
-<h3>Existing Reports</h3>
-<div style="margin-bottom: 20px;">
-	<div><span id="ReportCount">...</span> reports</div>
-	<table id="List" class="Data Highlight TableSorter">
-		<thead>
-			<tr>
-				<th>Name</th>
-				<th>Description</th>
-				<th>Criteria</th>
-				<th>Field Names</th>
-			</tr>
-		</thead>
-		<tbody></tbody>
-		<tfoot>
-			<tr class="NoData">
-				<td colspan="4">No Data</td>
-			</tr>
-			<tr class="Hourglass">
-				<td colspan="4">
-					<i class="fas fa-spinner fa-spin"></i> loading...
-				</td>
-			</tr>
-		</tfoot>
-	</table>
+
+<!-- Page Header -->
+<div class="rpt-page-header">
+	<div class="rpt-header-left">
+		<div class="rpt-header-icon"><i class="fas fa-chart-bar"></i></div>
+		<div>
+			<div class="rpt-page-title">Member Reports</div>
+			<div class="rpt-page-sub">Build custom reports with filters and column selection</div>
+		</div>
+	</div>
+	<div class="rpt-header-actions">
+		<span id="ReportCount" class="rpt-count-badge">0</span>
+		<span class="rpt-count-label">saved reports</span>
+	</div>
+</div>
+
+<!-- Existing Reports -->
+<div class="rpt-card">
+	<div class="rpt-card-header">
+		<i class="fas fa-bookmark"></i> Saved Reports
+	</div>
+	<div class="rpt-card-body" style="padding:0;">
+		<table id="List" class="rpt-table Data Highlight TableSorter">
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Description</th>
+					<th>Criteria</th>
+					<th>Field Names</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+			<tfoot>
+				<tr class="NoData">
+					<td colspan="5">
+						<div class="rpt-empty">
+							<i class="fas fa-folder-open"></i>
+							<div>No saved reports yet</div>
+							<div class="rpt-empty-sub">Build a report below and save it for future use</div>
+						</div>
+					</td>
+				</tr>
+				<tr class="Hourglass">
+					<td colspan="5">
+						<div class="rpt-loading"><i class="fas fa-spinner fa-spin"></i> Loading reports&hellip;</div>
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
 	<div id="RunStatus"></div>
 </div>
-<h3>New Report</h3>
-<div id="ReportParameters">
-	<h4>Filtering</h4>
-	<form id="ParametersCriteria" style="display: inline-block;">
-		<table border="0" cellpadding="0" cellspacing="0">
-			<tr valign="top">
-				<td style="padding-right: 10px; border-right: 1px solid Silver;">
-					<div class="Section">Personal Info</div>
-					<table class="Form">
-						<tr>
-							<td class="Label">First Name</td>
-							<td class="Value">
-								<input type="text" name="NameFirst" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Middle Name</td>
-							<td class="Value">
-								<input type="text" name="NameMiddle" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Last Name</td>
-							<td class="Value">
-								<input type="text" name="NameLast" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Full Name</td>
-							<td class="Value">
-								<input type="text" name="NameFull" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Birth Year</td>
-							<td class="Value">
-								<input type="text" name="BornOn" class="Num" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Birth Place</td>
-							<td class="Value">
-								<input type="text" name="BirthPlace" />
-							</td>
-						</tr>
-					</table>
-				</td>
-				<td style="padding: 0 10px; border-right: 1px solid Silver;">
-					<div class="Section">NCSF Info</div>
-					<table border="0" cellpadding="0" cellspacing="0">
-						<tr valign="top">
-							<td style="padding-right: 10px; border-right: 1px solid #c0c0c0;">
-								<table class="Form" style="float: left; margin-top: 5px;">
-									<tr>
-										<td class="Label" rowspan="8" style="padding-top: 0;">Type</td>
-										<td class="Value">
-											<input type="checkbox" name="IsCandidate" /><div class="CheckboxLabel">Candidate</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsStudent" /><div class="CheckboxLabel">Student</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsGraduated" /><div class="CheckboxLabel">Graduated</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsAdvisor" /><div class="CheckboxLabel">Advisor</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsTrustee" /><div class="CheckboxLabel">Trustee</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsDonor" /><div class="CheckboxLabel">Donor</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsStaff" /><div class="CheckboxLabel">Staff</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsInactive" /><div class="CheckboxLabel">Inactive</div>
-										</td>
-									</tr>
-								</table>
-							</td>
-							<td style="padding-right: 10px; border-right: 1px solid #c0c0c0;">
-								<table class="Form" style="float: left; margin-top: 5px;">
-									<tr>
-										<td class="Label" rowspan="8" style="padding-top: 0;">Year</td>
-										<td class="Value">
-											<input type="checkbox" name="IsFreshman" /><div class="CheckboxLabel">Freshman</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsSophomore" /><div class="CheckboxLabel">Sophomore</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsJunior" /><div class="CheckboxLabel">Junior</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsSenior" /><div class="CheckboxLabel">Senior</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="Is5thYear" /><div class="CheckboxLabel">5th Year</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsGraduate1" /><div class="CheckboxLabel">Graduate 1</div>
-										</td>
-									</tr>
-									<tr>
-										<td class="Value">
-											<input type="checkbox" name="IsGraduate2" /><div class="CheckboxLabel">Graduate 2</div>
-										</td>
-									</tr>
-								</table>
-							</td>
-							<td style="padding-left: 10px;">
-								<table class="Form">
-									<tr>
-										<td class="Label">Banquet Area</td>
-										<td class="Value">
-											<select name="BanquetAreaName" style="width: 154px;">
-												<option value="">-- select--</option>
-												<option value="Bay Area">Bay Area</option>
-												<option value="Los Angeles">Los Angeles</option>
-												<option value="San Diego">San Diego</option>
-												<option value="San Luis Obispo">San Luis Obispo</option>
-												<option value="None">None</option>
-												<option value="All">All</option>
-											</select>
-										</td>
-									</tr>
-									<tr>
-										<td class="Label">Foundation</td>
-										<td class="Value">
-											<select name="Foundation" style="width: 154px;">
-												<option value="">-- not set--</option>
-												<option value="SCAIFE">SCAIFE</option>
-												<option value="BENJAMIN">BENJAMIN</option>
-												<option value="NCSF">NCSF</option>
-												<option value="LAIRD">LAIRD</option>
-												<option value="BENJ. U.">BENJ. U.</option>
-											</select>
-										</td>
-									</tr>
-									<tr>
-										<td class="Label">University</td>
-										<td class="Value">
-											<input type="text" name="University" />
-										</td>
-									</tr>
-									<tr>
-										<td class="Label">Major</td>
-										<td class="Value">
-											<input type="text" name="Major" />
-										</td>
-									</tr>
-									<tr>
-										<td class="Label">Advisor</td>
-										<td class="Value">
-											<select name="AdvisorSoid" style="width: 154px;">
-												<option value="">-- not set--</option>
-											</select>
-										</td>
-									</tr>
-								</table>
-							</td>
-						</tr>
-					</table>
-				</td>
-				<td style="padding-left: 10px;">
-					<div class="Section">Extended Info</div>
-					<table class="Form">
-						<tr>
-							<td class="Label">Occupation</td>
-							<td class="Value">
-								<input type="text" name="Occupation" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Expertise</td>
-							<td class="Value">
-								<input type="text" name="Expertise" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Company</td>
-							<td class="Value">
-								<input type="text" name="Company" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">High School</td>
-							<td class="Value">
-								<input type="text" name="HighSchool" />
-							</td>
-						</tr>
-					</table>
-				</td>
-			</tr>
-		</table>
-	</form>
-	<h4>Columns</h4>
-	<form id="ParametersColumns" style="display: inline-block">
-		<table border="0" cellpadding="0" cellspacing="0">
-			<tr valign="top">
-				<td style="padding-right: 10px; border-right: 1px solid Silver;">
-					<div class="Section">Personal Info</div>
-					<table class="Form AllChecks">
-						<tr>
-							<td class="Label">First Name</td>
-							<td class="Value">
-								<input type="checkbox" name="ColNameFirst" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Last Name</td>
-							<td class="Value">
-								<input type="checkbox" name="ColNameLast" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Full Name</td>
-							<td class="Value">
-								<input type="checkbox" name="ColNameFull" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Email Address</td>
-							<td class="Value">
-								<input type="checkbox" name="ColEmailAddress" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Phone Number</td>
-							<td class="Value">
-								<input type="checkbox" name="ColPhoneNumber" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Address</td>
-							<td class="Value">
-								<input type="checkbox" name="ColAddress" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Date of Birth</td>
-							<td class="Value">
-								<input type="checkbox" name="ColBornOn" />
-							</td>
-						</tr>
-					</table>
-				</td>
-				<td style="padding: 0 10px; border-right: 1px solid Silver;">
-					<div class="Section">NCSF Info</div>
-					<table class="Form AllChecks">
-						<tr>
-							<td class="Label">Type</td>
-							<td class="Value">
-								<input type="checkbox" name="ColType" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Banquet Area</td>
-							<td class="Value">
-								<input type="checkbox" name="ColBanquetAreaName" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Foundation</td>
-							<td class="Value">
-								<input type="checkbox" name="ColFoundation" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">University</td>
-							<td class="Value">
-								<input type="checkbox" name="ColUniversity" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Major</td>
-							<td class="Value">
-								<input type="checkbox" name="ColMajor" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Year in College</td>
-							<td class="Value">
-								<input type="checkbox" name="ColYearInCollege" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Advisor</td>
-							<td class="Value">
-								<input type="checkbox" name="ColAdvisor" />
-							</td>
-						</tr>
-					</table>
-				</td>
-				<td style="padding-left: 10px;">
-					<div class="Section">Extended Info</div>
-					<table class="Form AllChecks">
-						<tr>
-							<td class="Label">Occupation</td>
-							<td class="Value">
-								<input type="checkbox" name="ColOccupation" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Expertise</td>
-							<td class="Value">
-								<input type="checkbox" name="ColExpertise" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Company</td>
-							<td class="Value">
-								<input type="checkbox" name="ColCompany" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">High School</td>
-							<td class="Value">
-								<input type="checkbox" name="ColHighSchool" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Spouse</td>
-							<td class="Value">
-								<input type="checkbox" name="ColSpouse" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">Total Checks Amount</td>
-							<td class="Value">
-								<input type="checkbox" name="ColChecks" />
-							</td>
-						</tr>
-						<tr>
-							<td class="Label">GPA</td>
-							<td class="Value">
-								<input type="checkbox" name="ColGPA" />
-							</td>
-						</tr>
-					</table>
-				</td>
-			</tr>
-		</table>
-	</form>
-	<div style="margin: 5px 0 10px;">
-		<div class="Button BtnActive" id="BtnSubmitReport" onclick="submitReport()">Submit</div>
-		<oiv style="display: inline-block">
-			<div style="display: none;" id="Wait">
-				<img src="/Content/Icons/ajax-loader.gif" /> building the report...
+
+<!-- New Report Builder -->
+<div class="rpt-card" id="ReportParameters">
+	<div class="rpt-card-header">
+		<i class="fas fa-sliders"></i> Build New Report
+	</div>
+	<div class="rpt-card-body">
+
+		<!-- Filtering Section -->
+		<div class="rpt-section-label">
+			<i class="fas fa-filter"></i> Filter Criteria
+		</div>
+		<form id="ParametersCriteria">
+			<div class="rpt-filter-grid">
+
+				<!-- Personal Info -->
+				<div class="rpt-filter-group">
+					<div class="rpt-group-title"><i class="fas fa-user"></i> Personal Info</div>
+					<div class="rpt-field-list">
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">First Name</label>
+							<input type="text" name="NameFirst" class="rpt-input" placeholder="e.g. John" />
+						</div>
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">Middle Name</label>
+							<input type="text" name="NameMiddle" class="rpt-input" placeholder="optional" />
+						</div>
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">Last Name</label>
+							<input type="text" name="NameLast" class="rpt-input" placeholder="e.g. Smith" />
+						</div>
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">Full Name</label>
+							<input type="text" name="NameFull" class="rpt-input" placeholder="full name search" />
+						</div>
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">Birth Year</label>
+							<input type="text" name="BornOn" class="rpt-input Num" placeholder="e.g. 1998" />
+						</div>
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">Birth Place</label>
+							<input type="text" name="BirthPlace" class="rpt-input" placeholder="city or country" />
+						</div>
+					</div>
+				</div>
+
+				<!-- NCSF Info -->
+				<div class="rpt-filter-group rpt-filter-group--wide">
+					<div class="rpt-group-title"><i class="fas fa-id-badge"></i> NCSF Info</div>
+					<div class="rpt-ncsf-grid">
+
+						<!-- Type checkboxes -->
+						<div class="rpt-check-block">
+							<div class="rpt-check-block-label">Member Type</div>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsCandidate" /><span>Candidate</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsStudent" /><span>Student</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsGraduated" /><span>Graduated</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsAdvisor" /><span>Advisor</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsTrustee" /><span>Trustee</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsDonor" /><span>Donor</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsStaff" /><span>Staff</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsInactive" /><span>Inactive</span></label>
+						</div>
+
+						<!-- Year checkboxes -->
+						<div class="rpt-check-block">
+							<div class="rpt-check-block-label">Year in College</div>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsFreshman" /><span>Freshman</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsSophomore" /><span>Sophomore</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsJunior" /><span>Junior</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsSenior" /><span>Senior</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="Is5thYear" /><span>5th Year</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsGraduate1" /><span>Graduate 1</span></label>
+							<label class="rpt-chip-check"><input type="checkbox" name="IsGraduate2" /><span>Graduate 2</span></label>
+						</div>
+
+						<!-- Dropdowns + inputs -->
+						<div class="rpt-check-block">
+							<div class="rpt-check-block-label">Affiliation</div>
+							<div class="rpt-field-list">
+								<div class="rpt-field-row">
+									<label class="rpt-field-label">Banquet Area</label>
+									<select name="BanquetAreaName" class="rpt-select">
+										<option value="">&mdash; any &mdash;</option>
+										<option value="Bay Area">Bay Area</option>
+										<option value="Los Angeles">Los Angeles</option>
+										<option value="San Diego">San Diego</option>
+										<option value="San Luis Obispo">San Luis Obispo</option>
+										<option value="None">None</option>
+										<option value="All">All</option>
+									</select>
+								</div>
+								<div class="rpt-field-row">
+									<label class="rpt-field-label">Foundation</label>
+									<select name="Foundation" class="rpt-select">
+										<option value="">&mdash; any &mdash;</option>
+										<option value="SCAIFE">SCAIFE</option>
+										<option value="BENJAMIN">BENJAMIN</option>
+										<option value="NCSF">NCSF</option>
+										<option value="LAIRD">LAIRD</option>
+										<option value="BENJ. U.">BENJ. U.</option>
+									</select>
+								</div>
+								<div class="rpt-field-row">
+									<label class="rpt-field-label">University</label>
+									<input type="text" name="University" class="rpt-input" placeholder="university name" />
+								</div>
+								<div class="rpt-field-row">
+									<label class="rpt-field-label">Major</label>
+									<input type="text" name="Major" class="rpt-input" placeholder="field of study" />
+								</div>
+								<div class="rpt-field-row">
+									<label class="rpt-field-label">Advisor</label>
+									<select name="AdvisorSoid" class="rpt-select">
+										<option value="">&mdash; any &mdash;</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+
+				<!-- Extended Info -->
+				<div class="rpt-filter-group">
+					<div class="rpt-group-title"><i class="fas fa-briefcase"></i> Extended Info</div>
+					<div class="rpt-field-list">
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">Occupation</label>
+							<input type="text" name="Occupation" class="rpt-input" placeholder="job title" />
+						</div>
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">Expertise</label>
+							<input type="text" name="Expertise" class="rpt-input" placeholder="area of expertise" />
+						</div>
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">Company</label>
+							<input type="text" name="Company" class="rpt-input" placeholder="employer" />
+						</div>
+						<div class="rpt-field-row">
+							<label class="rpt-field-label">High School</label>
+							<input type="text" name="HighSchool" class="rpt-input" placeholder="high school name" />
+						</div>
+					</div>
+				</div>
+
 			</div>
-		</oiv>
+		</form>
+
+		<!-- Columns Section -->
+		<div class="rpt-section-label" style="margin-top:28px;">
+			<i class="fas fa-table-columns"></i> Select Columns to Include
+		</div>
+		<form id="ParametersColumns">
+			<div class="rpt-col-grid">
+
+				<!-- Personal Info Columns -->
+				<div class="rpt-col-group">
+					<div class="rpt-group-title"><i class="fas fa-user"></i> Personal Info</div>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColNameFirst" /><span>First Name</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColNameLast" /><span>Last Name</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColNameFull" /><span>Full Name</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColEmailAddress" /><span>Email Address</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColPhoneNumber" /><span>Phone Number</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColAddress" /><span>Address</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColBornOn" /><span>Date of Birth</span></label>
+				</div>
+
+				<!-- NCSF Info Columns -->
+				<div class="rpt-col-group">
+					<div class="rpt-group-title"><i class="fas fa-id-badge"></i> NCSF Info</div>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColType" /><span>Type</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColBanquetAreaName" /><span>Banquet Area</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColFoundation" /><span>Foundation</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColUniversity" /><span>University</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColMajor" /><span>Major</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColYearInCollege" /><span>Year in College</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColAdvisor" /><span>Advisor</span></label>
+				</div>
+
+				<!-- Extended Info Columns -->
+				<div class="rpt-col-group">
+					<div class="rpt-group-title"><i class="fas fa-briefcase"></i> Extended Info</div>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColOccupation" /><span>Occupation</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColExpertise" /><span>Expertise</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColCompany" /><span>Company</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColHighSchool" /><span>High School</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColSpouse" /><span>Spouse</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColChecks" /><span>Total Checks Amount</span></label>
+					<label class="rpt-chip-check"><input type="checkbox" name="ColGPA" /><span>GPA</span></label>
+				</div>
+
+			</div>
+		</form>
+
+		<!-- Submit Bar -->
+		<div class="rpt-submit-bar">
+			<div class="Button BtnActive rpt-submit-btn" id="BtnSubmitReport" onclick="submitReport()">
+				<i class="fas fa-play"></i> Generate Report
+			</div>
+			<div id="Wait" style="display:none;" class="rpt-wait-indicator">
+				<i class="fas fa-spinner fa-spin"></i> Building report&hellip;
+			</div>
+		</div>
 	</div>
 </div>
-<div id="ReportResult" style="display: none;">
-	<h3>Result</h3>
-	<div>Download the report <u id="ReportLink" class="Link" onclick="downloadReport()">here</u></div>
-	<div><b>Filter</b></div>
-	<ul id="FieldsFilter"></ul>
-	<div><b>Columns</b></div>
-	<ul id="FieldsColumns"></ul>
-	<div id="ReportSerialization">
-		<div><b>Report</b></div>
-		<div>Name</div>
-		<div><input type="text" id="ReportName" /></div>
-		<div>Description</div>
-		<div><textarea id="ReportDescription" style="width: 600px; height: 100px;"></textarea></div>
-		<div><button class="Active" onclick="saveReport()">Save</button></div>
+
+<!-- Report Result -->
+<div id="ReportResult" style="display:none;" class="rpt-card">
+	<div class="rpt-card-header rpt-card-header--success">
+		<i class="fas fa-circle-check"></i> Report Ready
+	</div>
+	<div class="rpt-card-body">
+		<div class="rpt-result-row">
+			<div class="rpt-result-block">
+				<div class="rpt-result-label"><i class="fas fa-filter"></i> Applied Filters</div>
+				<ul id="FieldsFilter" class="rpt-tag-list"></ul>
+			</div>
+			<div class="rpt-result-block">
+				<div class="rpt-result-label"><i class="fas fa-table-columns"></i> Included Columns</div>
+				<ul id="FieldsColumns" class="rpt-tag-list"></ul>
+			</div>
+		</div>
+		<div class="rpt-download-bar">
+			<div class="rpt-dl-btn" onclick="downloadReport()">
+				<i class="fas fa-download"></i> Download Excel
+			</div>
+		</div>
+		<div id="ReportSerialization" class="rpt-save-panel">
+			<div class="rpt-save-title"><i class="fas fa-floppy-disk"></i> Save This Report</div>
+			<div class="rpt-save-grid">
+				<div class="rpt-field-row">
+					<label class="rpt-field-label">Report Name</label>
+					<input type="text" id="ReportName" class="rpt-input" placeholder="descriptive name" />
+				</div>
+				<div class="rpt-field-row">
+					<label class="rpt-field-label">Description</label>
+					<textarea id="ReportDescription" class="rpt-textarea" placeholder="what does this report show?"></textarea>
+				</div>
+			</div>
+			<button class="Active rpt-save-btn" onclick="saveReport()">
+				<i class="fas fa-floppy-disk"></i> Save Report
+			</button>
+		</div>
 	</div>
 </div>
-<div style="height: 40px;"></div>
+
+<div style="height:48px;"></div>
+
 <script type="text/javascript">
 	let members;
 	let fileName;
@@ -452,28 +331,23 @@
 				if (list && list.length) {
 					list.forEach(item => {
 						let tr = `<tr valign="top" soid="${item.Soid}" name="${item.Name}">`;
-						tr += `<td style="padding-top: 4px;">${item.Name}</td>`;
-						tr += `<td style="padding-top: 4px; max-width: 600px; white-space: normal;">${item.Description}</td>`;
-						tr += '<td style="max-width: 400px; white-space: normal;">';
+						tr += `<td class="rpt-td-name"><i class="fas fa-file-lines rpt-file-icon"></i>${item.Name}</td>`;
+						tr += `<td class="rpt-td-desc">${item.Description}</td>`;
+						tr += '<td class="rpt-td-tags">';
 						const definition = JSON.parse(item.Definition);
-						tr += '<ul class="Itemized">';
 						Object.keys(definition.Criteria).forEach(fieldName => {
-							tr += `<li>${fieldName} = ${definition.Criteria[fieldName]}</li>`;
-						})
-						tr += '</ul>';
+							tr += `<span class="rpt-tag">${fieldName} = ${definition.Criteria[fieldName]}</span>`;
+						});
 						tr += '</td>';
-						tr += '<td style="max-width: 400px; white-space: normal;">';
-						tr += '<ul class="Itemized">';
+						tr += '<td class="rpt-td-tags">';
 						definition.FieldNames.forEach(fieldName => {
-							tr += `<li>${fieldName}</li>`;
-						})
-						tr += '</ul>';
+							tr += `<span class="rpt-tag rpt-tag--col">${fieldName}</span>`;
+						});
 						tr += '</td>';
-						tr += `<td class="RowAction Run">run</td>`;
-						tr += `<td class="RowAction Delete">delete</td>`;
+						tr += `<td class="rpt-td-actions"><button class="rpt-icon-btn rpt-icon-btn--run Run" title="Run Report"><i class="fas fa-play"></i></button><button class="rpt-icon-btn rpt-icon-btn--del Delete" title="Delete"><i class="fas fa-trash"></i></button></td>`;
 						tr += '</tr>';
 						$('#List tbody').append(tr);
-					})
+					});
 				} else {
 					$('#List .NoData').show();
 				}
@@ -482,7 +356,7 @@
 			})
 			.catch(error => {
 				console.log(error);
-			})
+			});
 	}
 
 	const runReport = (e) => {
@@ -503,7 +377,7 @@
 			})
 			.catch(error => {
 				console.log(error);
-			})
+			});
 	}
 
 	const deleteReport = (e) => {
@@ -513,11 +387,11 @@
 			axiosHelper
 				.delete(url)
 				.then(() => {
-					$(e).closest('tr').remove()
+					$(e).closest('tr').remove();
 				})
 				.catch(error => {
 					console.log(error);
-				})
+				});
 		}
 	}
 
@@ -529,7 +403,7 @@
 				members = result.data;
 				$.each(members.filter(m => m.IsAdvisor === true).sort((a, b) => a.NameFull.localeCompare(b.NameFull)), (index, advisor) => {
 					$("select[name='AdvisorSoid']").append(`<option value="${advisor.Soid}">${advisor.NameFull}</option>`);
-				})
+				});
 			})
 			.catch(error => {
 				console.log(error);
@@ -561,12 +435,13 @@
 				$("#BtnSubmitReport").click(() => { submitReport(); });
 				$("#ReportResult").show();
 				Object.keys(criteria).forEach(fieldName => {
-					$('#FieldsFilter').append(`<li>${fieldName} = ${response.criteria[fieldName]}</li>`);
-				})
+					$('#FieldsFilter').append(`<li class="rpt-tag-li">${fieldName} = ${response.criteria[fieldName]}</li>`);
+				});
 				fieldNames.forEach(fieldName => {
-					$('#FieldsColumns').append(`<li>${fieldName.replace('Col', '')}</li>`);
-				})
+					$('#FieldsColumns').append(`<li class="rpt-tag-li rpt-tag-li--col">${fieldName.replace('Col', '')}</li>`);
+				});
 				$('#ReportSerialization').show();
+				$('html, body').animate({ scrollTop: $('#ReportResult').offset().top - 20 }, 400);
 			})
 			.catch(error => {
 				console.log(error);
@@ -602,16 +477,222 @@
 			.post(url, data)
 			.then(() => {
 				bindReports();
-				$('#ReportSerialization input, textarea').val('').hide();
+				$('#ReportSerialization input, textarea').val('');
 			})
 			.catch(error => {
 				console.log(error);
-			})
+			});
 	}
 </script>
+
 <style>
-	table.Form td:first-child { width: unset; }
-	u.Link { color: blue; cursor: pointer; }
-	ul.Itemized { margin: 0; padding: 0; list-style: none; }
-	ul.Itemized li { background-color: #f0f0f0; border: 1px solid #c0c0c0; border-radius: 3px; padding: 0px 3px; margin: 1px; display: inline-block; }
+/* ── Page Header ── */
+.rpt-page-header {
+	display: flex; align-items: center; justify-content: space-between;
+	margin-bottom: 20px; padding-bottom: 16px;
+	border-bottom: 1px solid #e2e8f0;
+}
+.rpt-header-left { display: flex; align-items: center; gap: 14px; }
+.rpt-header-icon {
+	width: 48px; height: 48px; border-radius: 12px;
+	background: linear-gradient(135deg, #0d9488, #0f766e);
+	display: flex; align-items: center; justify-content: center;
+	color: #fff; font-size: 20px; flex-shrink: 0;
+}
+.rpt-page-title { font-size: 22px; font-weight: 700; color: #0f172a; }
+.rpt-page-sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+.rpt-header-actions { display: flex; align-items: baseline; gap: 6px; }
+.rpt-count-badge { font-size: 28px; font-weight: 800; color: #0d9488; line-height: 1; }
+.rpt-count-label { font-size: 13px; color: #64748b; }
+
+/* ── Card ── */
+.rpt-card {
+	background: #fff; border-radius: 12px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 1px 4px rgba(0,0,0,.05);
+	margin-bottom: 20px; overflow: hidden;
+}
+.rpt-card-header {
+	display: flex; align-items: center; gap: 8px;
+	padding: 14px 20px; font-weight: 600; font-size: 14px;
+	color: #0f172a; background: #f8fafc;
+	border-bottom: 1px solid #e2e8f0;
+}
+.rpt-card-header--success { background: #f0fdf9; color: #0d9488; border-color: #ccfbf1; }
+.rpt-card-body { padding: 20px; }
+
+/* ── Existing Reports Table ── */
+.rpt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rpt-table thead th {
+	padding: 10px 14px; text-align: left;
+	font-size: 11px; font-weight: 700; letter-spacing: .06em;
+	text-transform: uppercase; color: #64748b;
+	border-bottom: 2px solid #e2e8f0; background: #f8fafc;
+}
+.rpt-table tbody tr { border-bottom: 1px solid #f1f5f9; }
+.rpt-table tbody tr:hover td { background: #f8fafc !important; }
+.rpt-td-name { padding: 12px 14px; font-weight: 600; color: #1e293b; white-space: nowrap; }
+.rpt-file-icon { color: #0d9488; margin-right: 7px; }
+.rpt-td-desc { padding: 12px 14px; color: #475569; max-width: 320px; white-space: normal; }
+.rpt-td-tags { padding: 10px 14px; max-width: 280px; }
+.rpt-td-actions { padding: 10px 14px; white-space: nowrap; }
+.rpt-tag {
+	display: inline-block; padding: 2px 7px; margin: 2px;
+	font-size: 11px; border-radius: 4px;
+	background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe;
+}
+.rpt-tag--col { background: #f0fdf9; color: #0f766e; border-color: #99f6e4; }
+
+/* Icon action buttons */
+.rpt-icon-btn {
+	border: none; cursor: pointer; border-radius: 6px;
+	width: 30px; height: 30px; font-size: 12px;
+	display: inline-flex; align-items: center; justify-content: center;
+	margin: 0 2px; transition: background .15s;
+}
+.rpt-icon-btn--run { background: #eff6ff; color: #2563eb; }
+.rpt-icon-btn--run:hover { background: #dbeafe; }
+.rpt-icon-btn--del { background: #fff1f2; color: #dc2626; }
+.rpt-icon-btn--del:hover { background: #fee2e2; }
+
+/* Empty / Loading */
+.rpt-empty { padding: 40px; text-align: center; color: #94a3b8; font-size: 14px; line-height: 1.8; }
+.rpt-empty i { font-size: 32px; margin-bottom: 8px; display: block; }
+.rpt-empty-sub { font-size: 12px; color: #cbd5e1; }
+.rpt-loading { padding: 20px; text-align: center; color: #94a3b8; font-size: 13px; }
+
+/* ── Section Label ── */
+.rpt-section-label {
+	display: flex; align-items: center; gap: 8px;
+	font-weight: 700; font-size: 13px; color: #0f172a;
+	margin-bottom: 14px; padding-bottom: 8px;
+	border-bottom: 2px solid #e2e8f0;
+}
+
+/* ── Filter Grid ── */
+.rpt-filter-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+.rpt-filter-group {
+	flex: 1; min-width: 200px; max-width: 260px;
+	background: #f8fafc; border: 1px solid #e2e8f0;
+	border-radius: 10px; padding: 14px;
+}
+.rpt-filter-group--wide { flex: 2; min-width: 400px; max-width: none; }
+.rpt-group-title {
+	font-size: 11px; font-weight: 700; letter-spacing: .06em;
+	text-transform: uppercase; color: #64748b;
+	margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+}
+
+/* ── NCSF grid inside filter ── */
+.rpt-ncsf-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+.rpt-check-block { min-width: 140px; }
+.rpt-check-block-label {
+	font-size: 11px; font-weight: 600; color: #94a3b8;
+	margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em;
+}
+
+/* ── Chip Checkboxes ── */
+.rpt-chip-check {
+	display: inline-flex; align-items: center; gap: 5px;
+	padding: 4px 10px; margin: 3px 2px; border-radius: 20px;
+	font-size: 12px; font-weight: 500; cursor: pointer;
+	border: 1px solid #e2e8f0; background: #fff; color: #475569;
+	transition: all .15s; user-select: none;
+}
+.rpt-chip-check input[type="checkbox"] { display: none; }
+.rpt-chip-check:has(input:checked) { background: #0d9488; border-color: #0d9488; color: #fff; }
+.rpt-chip-check:hover { border-color: #0d9488; color: #0d9488; }
+.rpt-chip-check:has(input:checked):hover { background: #0f766e; border-color: #0f766e; color: #fff; }
+
+/* ── Text Fields ── */
+.rpt-field-list { display: flex; flex-direction: column; gap: 8px; }
+.rpt-field-row { display: flex; flex-direction: column; gap: 3px; }
+.rpt-field-label { font-size: 11px; color: #64748b; font-weight: 600; }
+.rpt-input {
+	padding: 7px 10px; font-size: 13px;
+	border: 1px solid #e2e8f0; border-radius: 7px;
+	background: #fff; color: #1e293b;
+	transition: border-color .15s;
+	width: 100%; box-sizing: border-box;
+}
+.rpt-input:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 2px rgba(13,148,136,.12); }
+.rpt-select {
+	padding: 7px 10px; font-size: 13px;
+	border: 1px solid #e2e8f0; border-radius: 7px;
+	background: #fff; color: #1e293b;
+	width: 100%; box-sizing: border-box;
+}
+.rpt-select:focus { outline: none; border-color: #0d9488; }
+
+/* ── Column Selector ── */
+.rpt-col-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+.rpt-col-group {
+	flex: 1; min-width: 200px;
+	background: #f8fafc; border: 1px solid #e2e8f0;
+	border-radius: 10px; padding: 14px;
+}
+
+/* ── Submit Bar ── */
+.rpt-submit-bar {
+	display: flex; align-items: center; gap: 16px;
+	margin-top: 24px; padding-top: 20px;
+	border-top: 1px solid #e2e8f0;
+}
+.rpt-submit-btn {
+	display: inline-flex !important; align-items: center !important; gap: 8px !important;
+	padding: 10px 24px !important; font-size: 14px !important;
+	border-radius: 8px !important; font-weight: 600 !important;
+	background: linear-gradient(135deg, #0d9488, #0f766e) !important;
+	color: #fff !important; border: none !important; cursor: pointer !important;
+}
+.rpt-wait-indicator { font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 8px; }
+
+/* ── Result Panel ── */
+.rpt-result-row { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+.rpt-result-block { flex: 1; min-width: 200px; }
+.rpt-result-label {
+	font-size: 12px; font-weight: 700; color: #64748b;
+	text-transform: uppercase; letter-spacing: .05em;
+	margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.rpt-tag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.rpt-tag-li {
+	display: inline-block; padding: 3px 10px;
+	font-size: 12px; border-radius: 4px;
+	background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe;
+}
+.rpt-tag-li--col { background: #f0fdf9; color: #0f766e; border-color: #99f6e4; }
+.rpt-download-bar { margin-bottom: 20px; }
+.rpt-dl-btn {
+	display: inline-flex; align-items: center; gap: 8px;
+	padding: 9px 20px; border-radius: 8px; cursor: pointer;
+	background: #1e293b; color: #fff; font-size: 13px; font-weight: 600;
+	transition: background .15s;
+}
+.rpt-dl-btn:hover { background: #0f172a; }
+
+/* ── Save Panel ── */
+.rpt-save-panel {
+	background: #f8fafc; border: 1px solid #e2e8f0;
+	border-radius: 10px; padding: 18px; margin-top: 8px;
+}
+.rpt-save-title {
+	font-size: 13px; font-weight: 700; color: #0f172a;
+	margin-bottom: 14px; display: flex; align-items: center; gap: 7px;
+}
+.rpt-save-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.rpt-textarea {
+	padding: 8px 10px; font-size: 13px;
+	border: 1px solid #e2e8f0; border-radius: 7px;
+	background: #fff; color: #1e293b;
+	width: 100%; min-height: 80px; box-sizing: border-box; resize: vertical;
+}
+.rpt-textarea:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 2px rgba(13,148,136,.12); }
+.rpt-save-btn {
+	display: inline-flex; align-items: center; gap: 7px;
+	padding: 9px 20px; border: none; border-radius: 8px; cursor: pointer;
+	background: #0d9488; color: #fff; font-size: 13px; font-weight: 600;
+	transition: background .15s;
+}
+.rpt-save-btn:hover { background: #0f766e; }
 </style>

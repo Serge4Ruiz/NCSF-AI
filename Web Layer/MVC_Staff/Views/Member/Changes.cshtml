@@ -1,29 +1,77 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Changes";
 }
-<h2>Changes</h2>
-<button type="button" class="Button BtnDelete" style="float: right;" onclick="clearAll()">ClearAll</button>
-<button type="button" class="Button BtnActive" onclick="bind()">Refresh</button>
-<div><span id="TotalCount"></span> Member Changes - <span id="UserCount"></span> unseen - <span id="Count"></span> on the page.</div>
-<div class="Link" onclick="selectAll()">select all</div> | <div class="Link" onclick="unselectAll()">unselect all</div> | <div class="Link" onclick="archiveSelected()">archive selected</div>
-<div id="Loading">Loading...</div>
-<ol id="Changes"></ol>
+
+<!-- Page Header -->
+<div class="chg-page-header">
+	<div class="chg-header-left">
+		<div class="chg-header-icon"><i class="fas fa-clock-rotate-left"></i></div>
+		<div>
+			<div class="chg-page-title">Member Changes</div>
+			<div class="chg-page-sub">Audit log of all member field modifications</div>
+		</div>
+	</div>
+	<div class="chg-header-actions">
+		<button type="button" class="chg-btn chg-btn--refresh" onclick="bind()">
+			<i class="fas fa-rotate-right"></i> Refresh
+		</button>
+		<button type="button" class="chg-btn chg-btn--danger" onclick="clearAll()">
+			<i class="fas fa-trash-can"></i> Clear All
+		</button>
+	</div>
+</div>
+
+<!-- Stat Bar -->
+<div class="chg-stat-bar">
+	<div class="chg-stat">
+		<div class="chg-stat-val" id="TotalCount">—</div>
+		<div class="chg-stat-lbl"><i class="fas fa-list-check"></i> Total Changes</div>
+	</div>
+	<div class="chg-stat-divider"></div>
+	<div class="chg-stat">
+		<div class="chg-stat-val chg-stat-val--amber" id="UserCount">—</div>
+		<div class="chg-stat-lbl"><i class="fas fa-eye-slash"></i> Unseen</div>
+	</div>
+	<div class="chg-stat-divider"></div>
+	<div class="chg-stat">
+		<div class="chg-stat-val chg-stat-val--teal" id="Count">—</div>
+		<div class="chg-stat-lbl"><i class="fas fa-file-lines"></i> On This Page</div>
+	</div>
+	<div class="chg-bulk-actions">
+		<span class="chg-link" onclick="selectAll()"><i class="fas fa-check-double"></i> Select All</span>
+		<span class="chg-sep">|</span>
+		<span class="chg-link" onclick="unselectAll()"><i class="fas fa-square"></i> Unselect All</span>
+		<span class="chg-sep">|</span>
+		<span class="chg-link chg-link--archive" onclick="archiveSelected()"><i class="fas fa-box-archive"></i> Archive Selected</span>
+	</div>
+</div>
+
+<!-- Change Feed -->
+<div class="chg-card">
+	<div id="Loading" class="chg-loading" style="display:none;">
+		<i class="fas fa-spinner fa-spin"></i> Loading changes&hellip;
+	</div>
+	<ol id="Changes" class="chg-feed"></ol>
+</div>
+
+<div style="height:48px;"></div>
+
 <script type="text/javascript">
 	const pagination = {};
 	pagination.pageNumber = 0;
 	pagination.pageSize = 50;
 
 	$(document).ready(() => {
-		bind()
+		bind();
 		$(document).on('click', '.Archive', e => { archive(e.target); });
-		$("#NavMembersChanges").addClass("Selected")
-	})
+		$(document).on('click', '.Member', function() { openMember($(this)); });
+		$("#NavMembersChanges").addClass("Selected");
+	});
 
 	const bind = () => {
 		$('#Loading').show();
-		$(`#Changes`).empty();
-		//const url = `/api/Membership/MemberChange/${pagination.pageSize}/${pagination.pageNumber}`;
+		$('#Changes').empty();
 		const url = `/api/Membership/MemberChanges/${pagination.pageSize}/${pagination.pageNumber}`;
 		axiosHelper
 			.get(url)
@@ -34,24 +82,31 @@
 				const changeList = result.data.MemberChanges;
 				if (changeList.length > 0) {
 					changeList.forEach(change => {
-						if (change.FieldName == 'Picture')
-							return;
-						var li = `<li id="${change.Soid}">`;
-						li += '<input type="checkbox" />';
-						li += `<div class="Archive">x</div>`;
-						li += `<div class="Timestamp">${moment(change.CreatedOn).format('MM/DD/YYYY HH:mm')}</div>`;
-						li += `<div class="Link Member" soid="${change.MemberSoid}">${change.MemberName}</div>`;
-						li += `changed field`;
-						li += `<div class="FieldName">${change.FieldName}</div>`;
-						li += `from`;
-						li += `<div class="OldValue">${change.OldValue}</div>`;
-						li += `to`;
-						li += `<div class="NewValue">${change.NewValue}</div>`;
+						if (change.FieldName == 'Picture') return;
+						var li = `<li id="${change.Soid}" class="chg-item">`;
+						li += `<label class="chg-checkbox"><input type="checkbox" /><span class="chg-chk-box"></span></label>`;
+						li += `<div class="chg-meta">`;
+						li += `  <span class="chg-timestamp"><i class="fas fa-clock"></i> ${moment(change.CreatedOn).format('MMM D, YYYY HH:mm')}</span>`;
+						li += `  <span class="chg-member Member" soid="${change.MemberSoid}"><i class="fas fa-user"></i> ${change.MemberName}</span>`;
+						li += `</div>`;
+						li += `<div class="chg-diff">`;
+						li += `  <span class="chg-field"><i class="fas fa-tag"></i> ${change.FieldName}</span>`;
+						li += `  <span class="chg-arrow"><i class="fas fa-arrow-right-long"></i></span>`;
+						li += `  <span class="chg-old" title="Old value">${change.OldValue || '<em>empty</em>'}</span>`;
+						li += `  <span class="chg-to">to</span>`;
+						li += `  <span class="chg-new" title="New value">${change.NewValue || '<em>empty</em>'}</span>`;
+						li += `</div>`;
+						li += `<button class="chg-archive-btn Archive" title="Archive this change"><i class="fas fa-box-archive"></i></button>`;
 						li += `</li>`;
 						$('#Changes').append(li);
-					})
+					});
 				} else {
-					$("#Changes").append('<li>No data</li>');
+					$('#Changes').append(`
+						<li class="chg-empty">
+							<i class="fas fa-inbox"></i>
+							<div>No changes recorded</div>
+							<div class="chg-empty-sub">Member field modifications will appear here</div>
+						</li>`);
 				}
 			})
 			.catch(error => {
@@ -59,16 +114,11 @@
 			})
 			.finally(() => {
 				$('#Loading').hide();
-			})
+			});
 	}
 
-	const selectAll = () => {
-		$('#Changes input').prop('checked', true);
-	}
-
-	const unselectAll = () => {
-		$('#Changes input').prop('checked', false);
-	}
+	const selectAll = () => { $('#Changes input[type="checkbox"]').prop('checked', true); }
+	const unselectAll = () => { $('#Changes input[type="checkbox"]').prop('checked', false); }
 
 	const openMember = (e) => {
 		const memberSoid = $(e).attr('soid');
@@ -81,16 +131,12 @@
 		Array.from($('#Changes input:checked')).forEach($chk => {
 			const li = $chk.closest('li');
 			changeSoidList.push($(li).prop('id'));
-		})
+		});
 		const url = `/api/Membership/MemberChanges/Archive`;
 		axiosHelper
 			.post(url, changeSoidList)
-			.then(() => {
-				bind();
-			})
-			.catch(error => {
-				console.log(error);
-			})
+			.then(() => { bind(); })
+			.catch(error => { console.log(error); });
 	}
 
 	const archive = (e) => {
@@ -99,29 +145,166 @@
 		const url = `/api/Membership/MemberChanges/${changeSoid}/Archive`;
 		axiosHelper
 			.post(url)
-			.then(() => {
-				bind();
-			})
-			.catch(error => {
-				console.log(error);
-			});
+			.then(() => { bind(); })
+			.catch(error => { console.log(error); });
 	}
 
 	const clearAll = () => {
+		if (!confirm('Delete all member changes permanently?')) return;
 		const url = 'api/Membership/MemberChanges/All?code=9494';
 		axiosHelper
 			.delete(url)
-			.then(() => {
-				bind();
-			})
+			.then(() => { bind(); });
 	}
 </script>
-<style type="text/css">
-	#Changes li div { display: inline-block; margin: 0 3px; padding: 0 3px; border-radius: 4px; color: #fff; line-height: 16px; }
-	#Changes li div.Member { background-color: ivory; color: blue; text-decoration: underline; cursor: pointer; }
-	#Changes li div.FieldName { background-color: #888888; }
-	#Changes li div.OldValue { background-color: #0000ff; }
-	#Changes li div.NewValue { background-color: #3ED507; }
-	#Changes li div.Timestamp { font-family: monospace; font-size: 8pt; background-color: dodgerblue; }
-	#Changes li div.Archive { width: 20px; height: 16px; text-align: center; background-color: red; color: #fff; margin: 0 5px; display: inline-block; cursor: pointer; vertical-align: middle; line-height: 13px; border-radius: 4px; }
+
+<style>
+/* ── Page Header ── */
+.chg-page-header {
+	display: flex; align-items: center; justify-content: space-between;
+	margin-bottom: 20px; padding-bottom: 16px;
+	border-bottom: 1px solid #e2e8f0;
+}
+.chg-header-left { display: flex; align-items: center; gap: 14px; }
+.chg-header-icon {
+	width: 48px; height: 48px; border-radius: 12px;
+	background: linear-gradient(135deg, #6366f1, #4f46e5);
+	display: flex; align-items: center; justify-content: center;
+	color: #fff; font-size: 20px; flex-shrink: 0;
+}
+.chg-page-title { font-size: 22px; font-weight: 700; color: #0f172a; }
+.chg-page-sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+.chg-header-actions { display: flex; gap: 10px; }
+.chg-btn {
+	display: inline-flex; align-items: center; gap: 7px;
+	padding: 9px 18px; border: none; border-radius: 8px;
+	font-size: 13px; font-weight: 600; cursor: pointer;
+	transition: background .15s;
+}
+.chg-btn--refresh { background: #6366f1; color: #fff; }
+.chg-btn--refresh:hover { background: #4f46e5; }
+.chg-btn--danger { background: #fff1f2; color: #dc2626; border: 1px solid #fecaca; }
+.chg-btn--danger:hover { background: #fee2e2; }
+
+/* ── Stat Bar ── */
+.chg-stat-bar {
+	display: flex; align-items: center; gap: 0;
+	background: #fff; border: 1px solid #e2e8f0;
+	border-radius: 12px; padding: 16px 24px;
+	margin-bottom: 16px; flex-wrap: wrap; gap: 16px;
+	box-shadow: 0 1px 4px rgba(0,0,0,.04);
+}
+.chg-stat { text-align: center; min-width: 90px; }
+.chg-stat-val { font-size: 26px; font-weight: 800; color: #1e293b; line-height: 1; }
+.chg-stat-val--amber { color: #d97706; }
+.chg-stat-val--teal { color: #0d9488; }
+.chg-stat-lbl { font-size: 11px; color: #64748b; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.chg-stat-divider { width: 1px; height: 36px; background: #e2e8f0; }
+.chg-bulk-actions {
+	margin-left: auto; display: flex; align-items: center; gap: 8px;
+	font-size: 13px;
+}
+.chg-link {
+	color: #6366f1; cursor: pointer; font-weight: 500;
+	display: inline-flex; align-items: center; gap: 5px;
+	transition: color .15s;
+}
+.chg-link:hover { color: #4f46e5; }
+.chg-link--archive { color: #d97706; }
+.chg-link--archive:hover { color: #b45309; }
+.chg-sep { color: #cbd5e1; }
+
+/* ── Change Feed Card ── */
+.chg-card {
+	background: #fff; border: 1px solid #e2e8f0;
+	border-radius: 12px; overflow: hidden;
+	box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.chg-loading {
+	padding: 28px; text-align: center;
+	color: #94a3b8; font-size: 14px;
+}
+.chg-feed { list-style: none; margin: 0; padding: 0; }
+
+/* ── Change Item ── */
+.chg-item {
+	display: flex; align-items: center; gap: 12px;
+	padding: 12px 18px; border-bottom: 1px solid #f1f5f9;
+	transition: background .12s; flex-wrap: wrap;
+}
+.chg-item:last-child { border-bottom: none; }
+.chg-item:hover { background: #f8fafc; }
+
+/* Custom checkbox */
+.chg-checkbox { position: relative; flex-shrink: 0; cursor: pointer; }
+.chg-checkbox input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.chg-chk-box {
+	display: block; width: 16px; height: 16px;
+	border: 2px solid #cbd5e1; border-radius: 4px;
+	background: #fff; transition: all .15s;
+}
+.chg-checkbox input:checked + .chg-chk-box {
+	background: #6366f1; border-color: #6366f1;
+	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 12 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 5l3 3 7-7' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+	background-size: 10px 8px; background-repeat: no-repeat; background-position: center;
+}
+
+/* Meta: timestamp + member name */
+.chg-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.chg-timestamp {
+	font-size: 11px; font-family: monospace;
+	background: #eff6ff; color: #3b82f6; border: 1px solid #dbeafe;
+	padding: 2px 8px; border-radius: 5px;
+	display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.chg-member {
+	font-size: 12px; font-weight: 600;
+	background: #f0fdf9; color: #0d9488; border: 1px solid #ccfbf1;
+	padding: 2px 9px; border-radius: 5px; cursor: pointer;
+	display: inline-flex; align-items: center; gap: 5px;
+	text-decoration: none; transition: background .12s;
+}
+.chg-member:hover { background: #ccfbf1; }
+
+/* Diff block */
+.chg-diff {
+	display: flex; align-items: center; gap: 8px;
+	flex: 1; flex-wrap: wrap; min-width: 0;
+}
+.chg-field {
+	font-size: 12px; font-weight: 600;
+	background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;
+	padding: 2px 9px; border-radius: 5px;
+	display: inline-flex; align-items: center; gap: 5px;
+}
+.chg-arrow { color: #94a3b8; font-size: 11px; }
+.chg-old {
+	font-size: 12px; padding: 2px 9px; border-radius: 5px;
+	background: #fff0f0; color: #dc2626; border: 1px solid #fecaca;
+	max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.chg-to { font-size: 11px; color: #94a3b8; font-weight: 500; }
+.chg-new {
+	font-size: 12px; padding: 2px 9px; border-radius: 5px;
+	background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;
+	max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Archive button */
+.chg-archive-btn {
+	flex-shrink: 0; margin-left: auto;
+	width: 30px; height: 30px; border: none; border-radius: 6px;
+	background: #f8fafc; color: #94a3b8; cursor: pointer; font-size: 12px;
+	display: flex; align-items: center; justify-content: center;
+	transition: all .15s;
+}
+.chg-archive-btn:hover { background: #fef3c7; color: #d97706; }
+
+/* Empty state */
+.chg-empty {
+	list-style: none; padding: 60px 20px; text-align: center;
+	color: #94a3b8; font-size: 14px; line-height: 1.9;
+}
+.chg-empty i { font-size: 36px; margin-bottom: 10px; display: block; color: #cbd5e1; }
+.chg-empty-sub { font-size: 12px; color: #cbd5e1; }
 </style>

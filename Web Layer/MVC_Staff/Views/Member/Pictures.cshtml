@@ -1,42 +1,84 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Pictures";
 }
-<style type="text/css">
-	.FieldName { color: #0000ff; }
-	.OldValue { color: #888888; }
-	.NewValue { color: #3ED507; }
-	.Archive { color: #ff0000; margin-right: 5px; cursor: pointer; }
-	.Thumb { width: 48px; margin: 1px; border: 1px solid #000; border-radius: 6px; }
-</style>
-<h2>Pictures</h2>
-<ul id="Pictures">
-</ul>
+
+<!-- Page Header -->
+<div class="pic-page-header">
+	<div class="pic-header-left">
+		<div class="pic-header-icon"><i class="fas fa-images"></i></div>
+		<div>
+			<div class="pic-page-title">Member Pictures</div>
+			<div class="pic-page-sub">Review and manage newly uploaded member profile photos</div>
+		</div>
+	</div>
+	<div class="pic-header-meta">
+		<span class="pic-count-badge" id="PicCount">0</span>
+		<span class="pic-count-label">pending photos</span>
+	</div>
+</div>
+
+<!-- Photo Feed Card -->
+<div class="pic-card">
+	<div class="pic-card-header">
+		<i class="fas fa-camera"></i> New Uploads
+	</div>
+	<div id="Loading" class="pic-loading" style="display:none;">
+		<i class="fas fa-spinner fa-spin"></i> Loading pictures&hellip;
+	</div>
+	<ul id="Pictures" class="pic-feed"></ul>
+	<div id="EmptyState" class="pic-empty" style="display:none;">
+		<i class="fas fa-image"></i>
+		<div>No new pictures</div>
+		<div class="pic-empty-sub">When members upload profile photos they will appear here for review</div>
+	</div>
+</div>
+
+<div style="height:48px;"></div>
+
 <script type="text/javascript">
-	var user = JSON.parse(sessionStorage.User)
+	var user = JSON.parse(sessionStorage.User);
+
 	$(document).ready(() => {
 		bind();
-		$("#NavMembersPictures").addClass("Selected")
-		$(document).on('click', '.Archive', () => { archive($(this)); });
-	})
+		$("#NavMembersPictures").addClass("Selected");
+		$(document).on('click', '.Archive', function() { archive($(this)); });
+	});
 
 	const bind = () => {
-		$("#Changes").empty();
+		$("#Pictures").empty();
+		$('#Loading').show();
+		$('#EmptyState').hide();
 		const url = "api/Membership/MemberChanges/ListPictures";
 		axiosHelper
 			.get(url)
-			.then(() => {
+			.then(result => {
+				$('#Loading').hide();
+				if (!result.data || result.data.length === 0) {
+					$('#PicCount').text('0');
+					$('#EmptyState').show();
+					return;
+				}
+				$('#PicCount').text(result.data.length);
 				$.each(result.data, (index, change) => {
-					var li = `<li id="${change.Soid}">`;
-					li += `	<span class="Archive">x</span>`;
-					li += `	<img class="Thumb" src="/Content/Pictures/${change.NewValue}.jpg" />`;
-					li += `	<a href="/Member/Member/${change.MemberSoid}" target="_blank">${change.MemberName}</a>`;
-					li += `	added a new picture`;
+					var li = `<li id="${change.Soid}" class="pic-item">`;
+					li += `  <div class="pic-thumb-wrap">`;
+					li += `    <img class="pic-thumb" src="/Content/Pictures/${change.NewValue}.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />`;
+					li += `    <div class="pic-thumb-fallback" style="display:none;"><i class="fas fa-user"></i></div>`;
+					li += `  </div>`;
+					li += `  <div class="pic-info">`;
+					li += `    <a class="pic-member-link" href="/Member/Member/${change.MemberSoid}" target="_blank"><i class="fas fa-user"></i> ${change.MemberName}</a>`;
+					li += `    <span class="pic-badge"><i class="fas fa-circle-plus"></i> New photo uploaded</span>`;
+					li += `  </div>`;
+					li += `  <div class="pic-actions">`;
+					li += `    <button class="pic-archive-btn Archive" title="Archive / dismiss"><i class="fas fa-box-archive"></i> Dismiss</button>`;
+					li += `  </div>`;
 					li += `</li>`;
 					$("#Pictures").append(li);
-				})
+				});
 			})
 			.catch(error => {
+				$('#Loading').hide();
 				console.log(error);
 			});
 	}
@@ -48,13 +90,115 @@
 		axiosHelper
 			.post(url)
 			.then(() => {
-				li.remove();
+				li.slideUp(200, () => {
+					li.remove();
+					const remaining = $('#Pictures li').length;
+					$('#PicCount').text(remaining);
+					if (remaining === 0) $('#EmptyState').show();
+				});
 			})
-			.catch(error => {
-				console.log(error);
-			});
 			.catch(error => {
 				console.log(error);
 			});
 	}
 </script>
+
+<style>
+/* ── Page Header ── */
+.pic-page-header {
+	display: flex; align-items: center; justify-content: space-between;
+	margin-bottom: 20px; padding-bottom: 16px;
+	border-bottom: 1px solid #e2e8f0;
+}
+.pic-header-left { display: flex; align-items: center; gap: 14px; }
+.pic-header-icon {
+	width: 48px; height: 48px; border-radius: 12px;
+	background: linear-gradient(135deg, #ec4899, #db2777);
+	display: flex; align-items: center; justify-content: center;
+	color: #fff; font-size: 20px; flex-shrink: 0;
+}
+.pic-page-title { font-size: 22px; font-weight: 700; color: #0f172a; }
+.pic-page-sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+.pic-header-meta { display: flex; align-items: baseline; gap: 6px; }
+.pic-count-badge { font-size: 28px; font-weight: 800; color: #ec4899; line-height: 1; }
+.pic-count-label { font-size: 13px; color: #64748b; }
+
+/* ── Card ── */
+.pic-card {
+	background: #fff; border-radius: 12px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 1px 4px rgba(0,0,0,.05);
+	overflow: hidden;
+}
+.pic-card-header {
+	display: flex; align-items: center; gap: 8px;
+	padding: 14px 20px; font-weight: 600; font-size: 14px;
+	color: #0f172a; background: #f8fafc;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+/* ── Loading ── */
+.pic-loading {
+	padding: 40px; text-align: center;
+	color: #94a3b8; font-size: 14px;
+}
+
+/* ── Feed ── */
+.pic-feed { list-style: none; margin: 0; padding: 0; }
+
+/* ── Picture Item ── */
+.pic-item {
+	display: flex; align-items: center; gap: 16px;
+	padding: 14px 20px; border-bottom: 1px solid #f1f5f9;
+	transition: background .12s;
+}
+.pic-item:last-child { border-bottom: none; }
+.pic-item:hover { background: #fdf2f8; }
+
+/* Thumbnail */
+.pic-thumb-wrap {
+	flex-shrink: 0; width: 56px; height: 56px;
+	border-radius: 10px; overflow: hidden;
+	border: 2px solid #f9a8d4; background: #fdf2f8;
+}
+.pic-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic-thumb-fallback {
+	width: 100%; height: 100%;
+	display: flex; align-items: center; justify-content: center;
+	color: #f9a8d4; font-size: 22px;
+}
+
+/* Info */
+.pic-info { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.pic-member-link {
+	font-size: 14px; font-weight: 600; color: #0d9488;
+	text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+	transition: color .12s;
+}
+.pic-member-link:hover { color: #0f766e; text-decoration: underline; }
+.pic-badge {
+	display: inline-flex; align-items: center; gap: 5px;
+	font-size: 11px; font-weight: 600; color: #ec4899;
+	background: #fdf2f8; border: 1px solid #fbcfe8;
+	padding: 2px 9px; border-radius: 20px; width: fit-content;
+}
+
+/* Actions */
+.pic-actions { flex-shrink: 0; }
+.pic-archive-btn {
+	display: inline-flex; align-items: center; gap: 7px;
+	padding: 7px 14px; border: none; border-radius: 7px;
+	background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0;
+	font-size: 12px; font-weight: 600; cursor: pointer;
+	transition: all .15s;
+}
+.pic-archive-btn:hover { background: #fef3c7; color: #d97706; border-color: #fde68a; }
+
+/* ── Empty State ── */
+.pic-empty {
+	padding: 60px 20px; text-align: center;
+	color: #94a3b8; font-size: 14px; line-height: 1.9;
+}
+.pic-empty i { font-size: 40px; margin-bottom: 12px; display: block; color: #fda4af; }
+.pic-empty-sub { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+</style>

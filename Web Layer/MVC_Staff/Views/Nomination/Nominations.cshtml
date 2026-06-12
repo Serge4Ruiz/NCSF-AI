@@ -1,97 +1,119 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Nominations";
 }
-<h2>Nominations</h2>
-<div class="Legend">
-	<div style="margin-bottom: 3px;">
-		<ul class="Buckets">
-			<li>
-				<b>Summary</b>
-			</li>
-			<li class="Bucket">
-				<div class="InlineValue" id="CountNominations">...</div>
-				<div>Nominations</div>
-			</li>
-			<li class="Bucket">
-				<div class="InlineValue" id="CountCompleted">...</div>
-				<div>Completed</div>
-			</li>
-			<li class="Bucket">
-				<div class="InlineValue" id="CountSubmitted">...</div>
-				<div>Submitted (incomplete)</div>
-			</li>
-			<li class="Bucket">
-				<div class="InlineValue" id="CountInProcess">...</div>
-				<div>In Process (not submitted)</div>
-			</li>
-		</ul>
+
+<!-- Page Header -->
+<div class="nom-page-header">
+	<div class="nom-header-left">
+		<div class="nom-header-icon"><i class="fas fa-graduation-cap"></i></div>
+		<div>
+			<div class="nom-page-title">Nominations</div>
+			<div class="nom-page-sub">Current cycle nominee applications and status</div>
+		</div>
 	</div>
-	<div style="margin-bottom: 3px;">
-		<ul class="Flags">
-			<li>
-				<b>Flags</b>
-			</li>
-			<li class="Flag">
-				<i class="fas fa-flag" style="color: #fff;"></i>
-				<div>Assign</div>
-			</li>
-			<li class="Flag">
-				<i class="fas fa-flag" style="color: #4bacc6;"></i>
-				<div>Completed</div>
-			</li>
-		</ul>
-	</div>
-	<div>
-		<button type="button" class="Active" onclick="createMasonicNomination()"><i class="fa-solid fa-gears"></i> Create Nomination</button>
-		<button type="button" id="BtnApplications" class="Active" onclick="createApplications()"><i class="fa-solid fa-gears"></i> Create Applications</button>
+	<div class="nom-header-actions">
+		<button type="button" class="nom-btn nom-btn--primary" onclick="createMasonicNomination()">
+			<i class="fa-solid fa-circle-plus"></i> Create Nomination
+		</button>
+		<button type="button" id="BtnApplications" class="nom-btn nom-btn--secondary" onclick="createApplications()">
+			<i class="fa-solid fa-gears"></i> Create Applications
+			<span id="CreateApplicationsWait"></span>
+		</button>
 	</div>
 </div>
-<div class="Data">
-	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight" id="List">
+
+<!-- Stat Cards -->
+<div class="nom-stats">
+	<div class="nom-stat nom-stat--blue">
+		<div class="nom-stat-icon"><i class="fas fa-users"></i></div>
+		<div class="nom-stat-body">
+			<div class="nom-stat-val" id="CountNominations">—</div>
+			<div class="nom-stat-lbl">Total Nominations</div>
+		</div>
+	</div>
+	<div class="nom-stat nom-stat--green">
+		<div class="nom-stat-icon"><i class="fas fa-circle-check"></i></div>
+		<div class="nom-stat-body">
+			<div class="nom-stat-val" id="CountCompleted">—</div>
+			<div class="nom-stat-lbl">Completed</div>
+		</div>
+	</div>
+	<div class="nom-stat nom-stat--amber">
+		<div class="nom-stat-icon"><i class="fas fa-paper-plane"></i></div>
+		<div class="nom-stat-body">
+			<div class="nom-stat-val" id="CountSubmitted">—</div>
+			<div class="nom-stat-lbl">Submitted (incomplete)</div>
+		</div>
+	</div>
+	<div class="nom-stat nom-stat--slate">
+		<div class="nom-stat-icon"><i class="fas fa-spinner"></i></div>
+		<div class="nom-stat-body">
+			<div class="nom-stat-val" id="CountInProcess">—</div>
+			<div class="nom-stat-lbl">In Process (not submitted)</div>
+		</div>
+	</div>
+</div>
+
+<!-- Flag Legend -->
+<div class="nom-legend">
+	<span class="nom-legend-label">Flags:</span>
+	<span class="nom-flag-pill nom-flag-pill--white"><i class="fas fa-flag"></i> Assign</span>
+	<span class="nom-flag-pill nom-flag-pill--blue"><i class="fas fa-flag"></i> Completed</span>
+</div>
+
+<!-- Nominations Table -->
+<div class="nom-card">
+	<table border="0" cellpadding="0" cellspacing="0" class="nom-table Data Highlight" id="List">
 		<thead>
 			<tr>
 				<th>Name</th>
 				<th>School</th>
 				<th>Zip Code</th>
 				<th>Phone Number</th>
-				<th>GPA (nw)</th>
-				<th>GPA (w)</th>
+				<th>GPA (NW)</th>
+				<th>GPA (W)</th>
 				<th>Submitted On</th>
 				<th>Completed On</th>
-				@*<th>Docs Sent On</th>*@
 				<th>Flags</th>
+				<th></th>
 			</tr>
 		</thead>
 		<tbody></tbody>
 		<tfoot>
-			<tr>
-				<td colspan="10">Loading...</td>
+			<tr class="nom-tfoot-load">
+				<td colspan="10">
+					<div class="nom-loading"><i class="fas fa-spinner fa-spin"></i> Loading&hellip;</div>
+				</td>
 			</tr>
 		</tfoot>
 	</table>
 </div>
-<div style="height: 40px;"></div>
+
+<div style="height:48px;"></div>
+
+<!-- Masonic Nomination Popup (unchanged) -->
 <div id="MasonicNominationForm" class="Popup" style="top: 200px; left: 200px; width: 600px; height: 700px;">
 	@Html.Partial("/Views/Nomination/Controls/NominationMasonic.cshtml")
 </div>
+
 <script type="text/javascript">
 	var year = moment(new Date()).add(2, 'M').format("YYYY");
 	var nominations;
 
 	$(document).ready(() => {
 		bind();
-		$(document).on("click", ".View", e => { viewNomination(e.target) })
-		$(document).on("click", ".Close", e => { closeNomination(e.target) })
-		$(document).on("click", ".Delete", e => { deleteNomination(e.target) })
-		$(document).on("click", ".Flag", e => { toggleFlag(e.target) })
+		$(document).on("click", ".View", e => { viewNomination(e.target); });
+		$(document).on("click", ".Close", e => { closeNomination(e.target); });
+		$(document).on("click", ".Delete", e => { deleteNomination(e.target); });
+		$(document).on("click", ".Flag", e => { toggleFlag(e.target); });
 		$("#MasonicNominationForm").draggable();
 		$("#NavNominationNominations").addClass("Selected");
 	});
 
 	const bind = () => {
 		$("#List tbody").empty();
-		$("#List tfoot").html('<tr><td colspan="10">loading ...</td></tr>');
+		$("#List tfoot").html('<tr class="nom-tfoot-load"><td colspan="10"><div class="nom-loading"><i class="fas fa-spinner fa-spin"></i> Loading&hellip;</div></td></tr>');
 		const url = '/api/Nomination/NominationProcesses/CurrentNominees';
 		axiosHelper
 			.get(url)
@@ -101,52 +123,47 @@
 				var countCompleted = 0;
 				if (nominations.length > 0) {
 					nominations.forEach(nomination => {
-						var tr = ''
+						var nameStr = `${displayValue(nomination.NameFirst)} ${displayValue(nomination.NameMidle)}${displayValue(nomination.NameLast)}`;
+						var tr = '';
 						tr += `<tr soid="${nomination.Soid}" schoolSoid="${nomination.SchoolSoid}">`;
-						tr += `<td><a href="/Nomination/Nomination/${nomination.Soid}">${displayValue(nomination.NameFirst)} ${displayValue(nomination.NameMidle)}${displayValue(nomination.NameLast)}</a></td>`;
+						tr += `<td class="nom-td-name"><a class="nom-name-link" href="/Nomination/Nomination/${nomination.Soid}">${nameStr}</a></td>`;
 						if (nomination.MasonicSponsor) {
-							tr += `<td>${displayValue(nomination.MasonName)}</td>`;
+							tr += `<td class="nom-td-school"><span class="nom-masonic-badge"><i class="fas fa-star"></i></span>${displayValue(nomination.MasonName)}</td>`;
 						} else {
-							tr += `<td><a href="/Nomination/School/${nomination.SchoolSoid}">${displayValue(nomination.SchoolName)}</a></td>`;
+							tr += `<td class="nom-td-school"><a class="nom-school-link" href="/Nomination/School/${nomination.SchoolSoid}"><i class="fas fa-school"></i> ${displayValue(nomination.SchoolName)}</a></td>`;
 						}
-						tr += `<td>${displayValue(nomination.AddrZip)}</td>`;
+						tr += `<td class="nom-td-zip"><i class="fas fa-location-dot nom-dim"></i> ${displayValue(nomination.AddrZip)}</td>`;
 						tr += `<td>${displayValue(nomination.PhoneNumber)}</td>`;
-						tr += `<td align="right">${nomination.GPANonWeighted.formatDecimal(4)}</td>`;
-						tr += `<td align="right">${nomination.GPAWeighted.formatDecimal(4)}</td>`;
-						//tr += `<td align="right">${(nomination.SATTotalNoScore ? "No Score" : nomination.SATTotal.formatDecimal())} </td>`;
-						tr += `<td align="right">${(nomination.SubmittedOn != null ? moment(nomination.SubmittedOn).format("MM/DD/YYYY HH:mm") : "")}</td>`;
-						tr += `<td align="right">${(nomination.CompletedOn != null ? moment(nomination.CompletedOn).format("MM/DD/YYYY HH:mm") : "")}</td>`;
-						//tr += `<td align="right">${(nomination.DocsSentOn != null ? moment(nomination.DocsSentOn).format("MM/DD/YYYY") : "")}</td>`;
-						tr += `<td class="Flags">`;
-						tr += `<div>`;
-						tr += `<div class="Flag ${(nomination.CompletedOn != null ? " HasCompleted" : "")}" title="Completed" flag="Completed"></div>`;
-						tr += `</div>`;
-						tr += `</td >`;
-						tr += `<td class="RowAction View">view</td>`;
+						tr += `<td class="nom-td-num">${nomination.GPANonWeighted.formatDecimal(4)}</td>`;
+						tr += `<td class="nom-td-num">${nomination.GPAWeighted.formatDecimal(4)}</td>`;
+						tr += `<td class="nom-td-date">${(nomination.SubmittedOn != null ? moment(nomination.SubmittedOn).format("MM/DD/YY HH:mm") : '<span class="nom-dim">—</span>')}</td>`;
+						tr += `<td class="nom-td-date">${(nomination.CompletedOn != null ? moment(nomination.CompletedOn).format("MM/DD/YY HH:mm") : '<span class="nom-dim">—</span>')}</td>`;
+						tr += `<td class="Flags nom-td-flags">`;
+						tr += `<div class="Flag nom-flag-dot${(nomination.CompletedOn != null ? " HasCompleted" : "")}" title="Completed" flag="Completed"></div>`;
+						tr += `</td>`;
+						tr += `<td class="nom-td-actions">`;
+						tr += `<button class="nom-icon-btn nom-icon-btn--view View" title="View details"><i class="fas fa-eye"></i></button>`;
 						if (nomination.MasonicSponsor) {
-							tr += '<td align="center" style="border-style: none;">&there4;</td>';
+							tr += `<span class="nom-masonic-sym" title="Masonic sponsor">&there4;</span>`;
 						} else {
-							tr += `<td class="RowAction Edit" onclick="accessNomination('${nomination.SchoolSoid}')">access</td>`;
+							tr += `<button class="nom-icon-btn nom-icon-btn--access" onclick="accessNomination('${nomination.SchoolSoid}')" title="Access nomination"><i class="fas fa-arrow-up-right-from-square"></i></button>`;
 						}
-						tr += `<td class="RowAction Delete">delete</td>`;
-						tr += `</tr >`;
+						tr += `<button class="nom-icon-btn nom-icon-btn--del Delete" title="Delete"><i class="fas fa-trash"></i></button>`;
+						tr += `</td>`;
+						tr += `</tr>`;
 						$("#List tbody").append(tr);
 						if (nomination.SubmittedOn && !nomination.CompletedOn) countSubmitted++;
 						if (nomination.CompletedOn) countCompleted++;
 					});
 					$("#List tfoot").empty();
 				} else {
-					$("#List tfoot").html('<tr><td colspan="10">No Application found</td></tr>');
+					$("#List tfoot").html('<tr><td colspan="10"><div class="nom-empty"><i class="fas fa-inbox"></i><div>No applications found</div></div></td></tr>');
 				}
 				$("#CountNominations").text(nominations.length);
 				$("#CountInProcess").text(nominations.length - countCompleted - countSubmitted);
 				$("#CountSubmitted").text(countSubmitted);
 				$("#CountCompleted").text(countCompleted);
-				$("#List").tablesorter({
-					headers: {
-						2: { sorter: '' }
-					}
-				});
+				$("#List").tablesorter({ headers: { 2: { sorter: '' } } });
 			})
 			.catch(error => {
 				console.log(error);
@@ -157,91 +174,64 @@
 		var soid = $(e).closest('tr').attr('soid');
 		const schoolSoid = $(e).closest('tr').attr('schoolSoid');
 		if (schoolSoid) {
-			$(e).text('close');
-			$(e).removeClass('View').addClass('Close');
+			$(e).html('<i class="fas fa-eye-slash"></i>');
+			$(e).removeClass('View nom-icon-btn--view').addClass('Close nom-icon-btn--close');
 			const url = `api/Nomination/NominationProcesses/CurrentModelProcess/${schoolSoid}`;
 			axiosHelper
 				.get(url)
 				.then(result => {
 					var nomination = result.data;
-					var tr = `<tr id="trDetails-${soid}" class="Detail"><td id="tdDetails-${soid}" colspan="9">`;
-					tr += `<div class="Button BtnActive" style="float: right; padding: 0 4px;" onclick="accessNomination('${nomination.SchoolSoid}')" title="Access the school site as a School">access nomination</div>`;
-					tr += `<div class="ViewPanel">`;
-					tr += `<div class="Section HighlightedSection">`;
-					tr += `<div>`;
-					tr += `<div class="Caption">Created On</div>`;
-					tr += `<div class="Value">${(moment(nomination.CreatedOn).format("ddd MM/DD/YYYY"))}</div>`;
-					tr += `<div class="Caption">Submitted On</div>`;
-					tr += `<div class="Value">${(nomination.SubmittedOn != null ? moment(nomination.SubmittedOn).format("ddd MM/DD/YYYY") : "")}</div>`;
-					tr += `<div class="Caption">Completed On</div>`;
-					tr += `<div class="Value">${(nomination.CompletedOn != null ? moment(nomination.CompletedOn).format("ddd MM/DD/YYYY") : "")}</div>`;
-					tr += `<div class="Caption">Docs Sent On</div>`;
-					tr += `<div class="Value">${(nomination.DocsSentOn != null ? moment(nomination.DocsSentOn).format("ddd MM/DD/YYYY") : "")}</div>`;
+					var tr = `<tr id="trDetails-${soid}" class="Detail nom-detail-row"><td id="tdDetails-${soid}" colspan="10">`;
+					tr += `<div class="nom-detail-panel">`;
+					tr += `<button class="nom-detail-access-btn" onclick="accessNomination('${nomination.SchoolSoid}')"><i class="fas fa-arrow-up-right-from-square"></i> Access Nomination</button>`;
+					tr += `<div class="nom-detail-grid">`;
+
+					// Timeline section
+					tr += `<div class="nom-detail-section">`;
+					tr += `<div class="nom-detail-sec-title"><i class="fas fa-calendar-days"></i> Timeline</div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Created On</span><span class="nom-detail-v">${moment(nomination.CreatedOn).format("ddd MM/DD/YYYY")}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Submitted On</span><span class="nom-detail-v">${(nomination.SubmittedOn != null ? moment(nomination.SubmittedOn).format("ddd MM/DD/YYYY") : '<em class="nom-dim">not yet</em>')}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Completed On</span><span class="nom-detail-v">${(nomination.CompletedOn != null ? moment(nomination.CompletedOn).format("ddd MM/DD/YYYY") : '<em class="nom-dim">not yet</em>')}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Docs Sent On</span><span class="nom-detail-v">${(nomination.DocsSentOn != null ? moment(nomination.DocsSentOn).format("ddd MM/DD/YYYY") : '<em class="nom-dim">—</em>')}</span></div>`;
 					tr += `</div>`;
+
+					// Personal section
+					tr += `<div class="nom-detail-section">`;
+					tr += `<div class="nom-detail-sec-title"><i class="fas fa-user"></i> Personal Info</div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">First Name</span><span class="nom-detail-v">${displayValue(nomination.NameFirst)}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Middle Name</span><span class="nom-detail-v">${displayValue(nomination.NameMiddle)}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Last Name</span><span class="nom-detail-v">${displayValue(nomination.NameLast)}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Email</span><span class="nom-detail-v">${nomination.EmailAddress}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Phone</span><span class="nom-detail-v">${nomination.PhoneType} ${nomination.PhoneNumber}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Address</span><span class="nom-detail-v">${nomination.AddrStreet}, ${nomination.AddrCity}, ${nomination.AddrState} ${nomination.AddrZip}</span></div>`;
 					tr += `</div>`;
-					tr += `<div class="Section">`;
-					tr += `<div>`;
-					tr += `<div class="Caption">First Name</div>`;
-					tr += `<div class="Value">${displayValue(nomination.NameFirst)}</div>`;
-					tr += `<div class="Caption">Middle Name</div>`;
-					tr += `<div class="Value">${displayValue(nomination.NameMiddle)}</div>`;
-					tr += `<div class="Caption">Last Name</div>`;
-					tr += `<div class="Value">${displayValue(nomination.NameLast)}</div>`;
+
+					// Academic section
+					tr += `<div class="nom-detail-section">`;
+					tr += `<div class="nom-detail-sec-title"><i class="fas fa-book-open"></i> Academics</div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">GPA (non-weighted)</span><span class="nom-detail-v nom-gpa">${nomination.GPANonWeighted.formatDecimal()}</span></div>`;
+					tr += `<div class="nom-detail-kv"><span class="nom-detail-k">GPA (weighted)</span><span class="nom-detail-v nom-gpa">${nomination.GPAWeighted.formatDecimal()}</span></div>`;
 					tr += `</div>`;
-					tr += `<div>`;
-					tr += `<div class="Caption">Email Address</div>`;
-					tr += `<div class="Value">${nomination.EmailAddress}</div>`;
-					tr += `</div>`;
-					tr += `<div>`;
-					tr += `<div class="Caption">Phone Number</div>`;
-					tr += `<div class="Value">${nomination.PhoneType}</div>`;
-					tr += `<div class="Value">${nomination.PhoneNumber}</div>`;
-					tr += `</div>`;
-					tr += `<div>`;
-					tr += `<div class="Caption">Address</div>`;
-					tr += `<div class="Value">${nomination.AddrStreet} - ${nomination.AddrCity}, ${nomination.AddrState} ${nomination.AddrZip}</div>`;
-					tr += `</div>`;
-					tr += `</div>`;
-					tr += `<div class="Section">`;
-					tr += `<div>`;
-					tr += `<div class="Caption">GPA, non-weighted</div>`;
-					tr += `<div class="Value">${nomination.GPANonWeighted.formatDecimal()}</div>`;
-					tr += `<div class="Caption">GPA, weighted</div>`;
-					tr += `<div class="Value">${nomination.GPAWeighted.formatDecimal()}</div>`;
-					tr += `</div>`;
-					tr += `</div>`;
+
+					// Sponsor section
+					tr += `<div class="nom-detail-section">`;
 					if (nomination.MasonicSponsor) {
-						tr += `<div class="Section">`;
-						tr += '<div>';
-						tr += `<div class="Caption">Recommended By</div>`;
-						tr += `<div class="Value">${displayValue(nomination.MasonName)}</div>`;
-						tr += `<div class="Caption">Counselor' Phone Number</div>`;
-						tr += `<div class="Value">${displayValue(nomination.MasonPhoneNumber)}</div>`;
-						tr += `<div class="Caption">Lodge(s)</div>`;
-						tr += `<div class="Value">${displayValue(nomination.MasonicLodges)}</div>`;
-						tr += `<div class="Caption">Masonic Title(s)</div>`;
-						tr += `<div class="Value">${displayValue(nomination.MasonicTitles)}</div>`;
-						tr += `<div class="Caption">Relationship to the student</div>`;
-						tr += `<div class="Value">${displayValue(nomination.MasonicTie)}</div>`;
-						tr += `</div>`;
-						tr += `</div>`;
+						tr += `<div class="nom-detail-sec-title"><i class="fas fa-star"></i> Masonic Sponsor</div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Recommended By</span><span class="nom-detail-v">${displayValue(nomination.MasonName)}</span></div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Phone</span><span class="nom-detail-v">${displayValue(nomination.MasonPhoneNumber)}</span></div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Lodge(s)</span><span class="nom-detail-v">${displayValue(nomination.MasonicLodges)}</span></div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Title(s)</span><span class="nom-detail-v">${displayValue(nomination.MasonicTitles)}</span></div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Relationship</span><span class="nom-detail-v">${displayValue(nomination.MasonicTie)}</span></div>`;
 					} else {
-						tr += `<div class="Section">`;
-						tr += `<div>`;
-						tr += `<div class="Caption">Recommended By</div>`;
-						tr += `<div class="Value">${nomination.RecommendedBy}</div>`;
-						tr += `<div class="Caption">Title</div>`;
-						tr += `<div class="Value">${nomination.SchoolTitle}</div>`;
-						tr += `<div class="Caption">at</div>`;
-						tr += `<div class="Value">${displayValue(nomination.SchoolName)}</div>`;
-						tr += `<div class="Caption">Phone Number</div>`;
-						tr += `<div class="Value">${nomination.CounselorPhone}</div>`;
-						tr += `</div>`;
-						tr += `</div>`;
+						tr += `<div class="nom-detail-sec-title"><i class="fas fa-school"></i> School Sponsor</div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Recommended By</span><span class="nom-detail-v">${nomination.RecommendedBy}</span></div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Title</span><span class="nom-detail-v">${nomination.SchoolTitle}</span></div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">School</span><span class="nom-detail-v">${displayValue(nomination.SchoolName)}</span></div>`;
+						tr += `<div class="nom-detail-kv"><span class="nom-detail-k">Counselor Phone</span><span class="nom-detail-v">${nomination.CounselorPhone}</span></div>`;
 					}
 					tr += `</div>`;
-					tr += `</td>`;
-					tr += `</tr>`;
+
+					tr += `</div></div></td></tr>`;
 					$(e).closest('tr').after(tr);
 				})
 				.catch(error => {
@@ -254,8 +244,8 @@
 		var tr = $(e).closest('tr');
 		var soid = tr.attr('soid').replace('tr-', '');
 		$("#trDetails-" + soid).remove();
-		$(e).text('view');
-		$(e).removeClass('Close').addClass('View');
+		$(e).html('<i class="fas fa-eye"></i>');
+		$(e).removeClass('Close nom-icon-btn--close').addClass('View nom-icon-btn--view');
 	}
 
 	const deleteNomination = (e) => {
@@ -288,22 +278,12 @@
 				var completed = parseInt($("#CountCompleted").text());
 				if ($(e).hasClass(cssClass)) {
 					$(e).removeClass(cssClass);
-					if (flag == 'Submitted') {
-						$("#CountSubmitted").text(submitted - 1);
-					}
-					if (flag == 'Completed') {
-						$("#CountSubmitted").text(submitted + 1);
-						$("#CountCompleted").text(completed - 1);
-					}
+					if (flag == 'Submitted') $("#CountSubmitted").text(submitted - 1);
+					if (flag == 'Completed') { $("#CountSubmitted").text(submitted + 1); $("#CountCompleted").text(completed - 1); }
 				} else {
 					$(e).addClass(cssClass);
-					if (flag == 'Submitted') {
-						$("#CountSubmitted").text(submitted + 1);
-					}
-					if (flag == 'Completed') {
-						$("#CountSubmitted").text(submitted - 1);
-						$("#CountCompleted").text(completed + 1);
-					}
+					if (flag == 'Submitted') $("#CountSubmitted").text(submitted + 1);
+					if (flag == 'Completed') { $("#CountSubmitted").text(submitted - 1); $("#CountCompleted").text(completed + 1); }
 				}
 			})
 			.catch(error => {
@@ -316,8 +296,8 @@
 	}
 
 	const createApplications = () => {
-		$('#BtnApplications').addClass('Delete');
-		$("#CreateApplicationsWait").html("");
+		$('#BtnApplications').addClass('nom-btn--loading').prop('disabled', true);
+		$("#CreateApplicationsWait").html(' <i class="fas fa-spinner fa-spin"></i>');
 		const url = `/api/Nomination/Applications/CreateApplications`;
 		axiosHelper
 			.post(url)
@@ -329,8 +309,8 @@
 				console.log(error);
 			})
 			.finally(() => {
-				$('#BtnApplications').removeClass('Delete');
-			})
+				$('#BtnApplications').removeClass('nom-btn--loading').prop('disabled', false);
+			});
 	}
 
 	const accessNomination = (schoolSoid) => {
@@ -338,3 +318,161 @@
 		window.open(url, '_blank').focus();
 	}
 </script>
+
+<style>
+/* ── Page Header ── */
+.nom-page-header {
+	display: flex; align-items: center; justify-content: space-between;
+	margin-bottom: 20px; padding-bottom: 16px;
+	border-bottom: 1px solid #e2e8f0;
+}
+.nom-header-left { display: flex; align-items: center; gap: 14px; }
+.nom-header-icon {
+	width: 48px; height: 48px; border-radius: 12px;
+	background: linear-gradient(135deg, #0d9488, #0f766e);
+	display: flex; align-items: center; justify-content: center;
+	color: #fff; font-size: 20px; flex-shrink: 0;
+}
+.nom-page-title { font-size: 22px; font-weight: 700; color: #0f172a; }
+.nom-page-sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+.nom-header-actions { display: flex; gap: 10px; }
+.nom-btn {
+	display: inline-flex; align-items: center; gap: 7px;
+	padding: 9px 18px; border: none; border-radius: 8px;
+	font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s;
+}
+.nom-btn--primary { background: #0d9488; color: #fff; }
+.nom-btn--primary:hover { background: #0f766e; }
+.nom-btn--secondary { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+.nom-btn--secondary:hover { background: #e2e8f0; }
+
+/* ── Stat Cards ── */
+.nom-stats { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.nom-stat {
+	flex: 1; min-width: 160px; display: flex; align-items: center; gap: 14px;
+	background: #fff; border-radius: 12px; padding: 16px 18px;
+	border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(0,0,0,.04);
+}
+.nom-stat-icon {
+	width: 42px; height: 42px; border-radius: 10px;
+	display: flex; align-items: center; justify-content: center;
+	font-size: 18px; flex-shrink: 0;
+}
+.nom-stat--blue .nom-stat-icon { background: #eff6ff; color: #2563eb; }
+.nom-stat--green .nom-stat-icon { background: #f0fdf4; color: #16a34a; }
+.nom-stat--amber .nom-stat-icon { background: #fffbeb; color: #d97706; }
+.nom-stat--slate .nom-stat-icon { background: #f1f5f9; color: #64748b; }
+.nom-stat-val { font-size: 26px; font-weight: 800; color: #0f172a; line-height: 1; }
+.nom-stat-lbl { font-size: 11px; color: #64748b; margin-top: 3px; }
+
+/* ── Flag Legend ── */
+.nom-legend {
+	display: flex; align-items: center; gap: 10px;
+	font-size: 12px; color: #64748b;
+	margin-bottom: 14px;
+}
+.nom-legend-label { font-weight: 600; }
+.nom-flag-pill {
+	display: inline-flex; align-items: center; gap: 5px;
+	padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.nom-flag-pill--white { background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
+.nom-flag-pill--blue { background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; }
+
+/* ── Table Card ── */
+.nom-card {
+	background: #fff; border-radius: 12px; border: 1px solid #e2e8f0;
+	box-shadow: 0 1px 4px rgba(0,0,0,.05); overflow: hidden;
+}
+.nom-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.nom-table thead th {
+	padding: 10px 12px; text-align: left;
+	font-size: 11px; font-weight: 700; letter-spacing: .06em;
+	text-transform: uppercase; color: #64748b;
+	border-bottom: 2px solid #e2e8f0; background: #f8fafc;
+}
+.nom-table tbody tr { border-bottom: 1px solid #f1f5f9; }
+.nom-table tbody tr:hover td { background: #f8fafc !important; }
+
+.nom-td-name { padding: 11px 12px; }
+.nom-td-school { padding: 11px 12px; }
+.nom-td-zip { padding: 11px 12px; color: #475569; font-size: 12px; white-space: nowrap; }
+.nom-td-num { padding: 11px 12px; text-align: right; font-family: monospace; font-size: 13px; }
+.nom-td-date { padding: 11px 12px; text-align: right; font-size: 12px; white-space: nowrap; color: #475569; }
+.nom-td-flags { padding: 11px 12px; }
+.nom-td-actions { padding: 8px 12px; white-space: nowrap; }
+
+.nom-name-link { font-weight: 600; color: #0f172a; text-decoration: none; }
+.nom-name-link:hover { color: #0d9488; text-decoration: underline; }
+.nom-school-link { color: #0d9488; text-decoration: none; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+.nom-school-link:hover { text-decoration: underline; }
+.nom-masonic-badge {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 18px; height: 18px; background: #fef3c7; color: #d97706;
+	border-radius: 4px; font-size: 10px; margin-right: 5px;
+}
+.nom-masonic-sym { font-size: 18px; color: #94a3b8; padding: 0 4px; }
+.nom-dim { color: #cbd5e1; font-style: normal; }
+
+/* Flag dot */
+.nom-flag-dot {
+	width: 16px; height: 16px; border-radius: 4px; cursor: pointer;
+	background: #f1f5f9; border: 2px solid #e2e8f0; display: inline-block;
+	transition: all .15s;
+}
+.nom-flag-dot.HasCompleted { background: #4bacc6; border-color: #4bacc6; }
+.nom-flag-dot:hover { border-color: #0d9488; }
+
+/* Icon action buttons */
+.nom-icon-btn {
+	border: none; cursor: pointer; border-radius: 6px;
+	width: 28px; height: 28px; font-size: 11px;
+	display: inline-flex; align-items: center; justify-content: center;
+	margin: 0 2px; transition: all .15s;
+}
+.nom-icon-btn--view { background: #eff6ff; color: #2563eb; }
+.nom-icon-btn--view:hover { background: #dbeafe; }
+.nom-icon-btn--close { background: #f0fdf9; color: #0d9488; }
+.nom-icon-btn--close:hover { background: #ccfbf1; }
+.nom-icon-btn--access { background: #f8fafc; color: #64748b; }
+.nom-icon-btn--access:hover { background: #e2e8f0; }
+.nom-icon-btn--del { background: #fff1f2; color: #dc2626; }
+.nom-icon-btn--del:hover { background: #fee2e2; }
+
+/* Loading / empty */
+.nom-loading { padding: 28px; text-align: center; color: #94a3b8; font-size: 13px; }
+.nom-empty { padding: 40px; text-align: center; color: #94a3b8; font-size: 14px; }
+.nom-empty i { font-size: 30px; margin-bottom: 8px; display: block; }
+
+/* ── Inline Detail Row ── */
+.nom-detail-row td { padding: 0 !important; }
+.nom-detail-panel {
+	background: #f8fafc; border-top: 2px solid #0d9488;
+	padding: 18px 20px; position: relative;
+}
+.nom-detail-access-btn {
+	position: absolute; top: 14px; right: 16px;
+	display: inline-flex; align-items: center; gap: 6px;
+	padding: 7px 14px; border: none; border-radius: 7px;
+	background: #0d9488; color: #fff; font-size: 12px; font-weight: 600;
+	cursor: pointer; transition: background .15s;
+}
+.nom-detail-access-btn:hover { background: #0f766e; }
+.nom-detail-grid {
+	display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px;
+}
+.nom-detail-section {
+	min-width: 200px; flex: 1;
+	background: #fff; border: 1px solid #e2e8f0;
+	border-radius: 10px; padding: 14px;
+}
+.nom-detail-sec-title {
+	font-size: 11px; font-weight: 700; text-transform: uppercase;
+	letter-spacing: .06em; color: #64748b;
+	margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.nom-detail-kv { display: flex; gap: 8px; margin-bottom: 6px; align-items: baseline; }
+.nom-detail-k { font-size: 11px; color: #94a3b8; min-width: 120px; flex-shrink: 0; }
+.nom-detail-v { font-size: 13px; color: #1e293b; font-weight: 500; }
+.nom-gpa { font-family: monospace; font-weight: 700; color: #0d9488; }
+</style>

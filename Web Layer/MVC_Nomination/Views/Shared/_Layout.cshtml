@@ -5,54 +5,98 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>NCSF – @ViewBag.Title</title>
 	<link rel="icon" type="image/png" href="/Content/Icons/favicon.ico">
-	<link rel="stylesheet" type="text/css" href="/Content/SitePublic.css" />
-	<link rel="stylesheet" type="text/css" href="/Content/ncsf-design.css" />
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script>tailwind.config = { corePlugins: { preflight: false } }</script>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css"
+		  integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A=="
+		  crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="stylesheet" type="text/css" href="/Content/SitePublic.css?v=4" />
 	<script src="~/Scripts/jQuery/jquery-3.6.0.js"></script>
 	<script src="~/Scripts/jQuery-UI/jquery-ui.js"></script>
 	<script type="text/javascript">
 		$(document).ready(function () {
+			// Original click handler — preserved for JS compatibility
 			$(document).on('click', '.Nav li', function () { activateMenu($(this)); });
+
+			// Auto-highlight active tab
+			var path = window.location.pathname.toLowerCase();
+			$('.Nav li').each(function () {
+				var id = $(this).data('page');
+				if ((id === 'home'    && (path === '/' || path === '')) ||
+					(id === 'appproc' && path.indexOf('applicationprocess') >= 0) ||
+					(id === 'resp'    && path.indexOf('responsibilities') >= 0) ||
+					(id === 'req'     && path.indexOf('requirements') >= 0) ||
+					(id === 'faq'     && path.indexOf('faq') >= 0) ||
+					(id === 'hist'    && path.indexOf('history') >= 0) ||
+					(id === 'contact' && path.indexOf('contact') >= 0)) {
+					$(this).addClass('active');
+				}
+			});
 		});
+
 		const activateMenu = (e) => {
-			switch ($(e).text().trim()) {
-				case "Home":               window.location = '/'; break;
-				case "Application Process":window.location = '/Home/ApplicationProcess'; break;
-				case "Responsibilities":   window.location = '/Home/Responsibilities'; break;
-				case "Requirements":       window.location = '/Home/Requirements'; break;
-				case "FAQ":                window.location = '/Home/FAQ'; break;
-				case "Contact":            window.location = '/Home/Contact'; break;
-				case "History":            window.location = '/Home/History'; break;
+			switch ($(e).data('page')) {
+				case 'home':    window.location = '/'; break;
+				case 'appproc': window.location = '/Home/ApplicationProcess'; break;
+				case 'resp':    window.location = '/Home/Responsibilities'; break;
+				case 'req':     window.location = '/Home/Requirements'; break;
+				case 'faq':     window.location = '/Home/FAQ'; break;
+				case 'hist':    window.location = '/Home/History'; break;
+				case 'contact': window.location = '/Home/Contact'; break;
 			}
 		};
 	</script>
-	<style>
-		.Header a { color: #ccfbf1; text-decoration: none; }
-		.Header a:hover { text-decoration: underline; }
-	</style>
 </head>
 <body>
-	<div class="Page">
-		<div class="Header" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);color:#fff;padding:20px 32px;">
-			<div style="float:right;margin:4px 0;"><a href="/Credentials/Login"><i class="fas fa-sign-in-alt" style="margin-right:4px;"></i>login</a></div>
-			<h1 style="color:#fff;margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;">Northern California Scholarships Foundation</h1>
-			<div class="Subtitle" style="color:#94a3b8;font-size:0.85rem;margin-top:4px;">Progress Through Education</div>
+<div class="pub-shell">
+
+	<!-- ══ HEADER ══ -->
+	<header class="pub-header">
+		<div class="pub-header-inner">
+			<div class="pub-brand">
+				<div class="pub-brand-icon"><i class="fas fa-graduation-cap"></i></div>
+				<div>
+					<div class="pub-brand-name">Northern California Scholarships Foundation</div>
+					<div class="pub-brand-tag">Progress Through Education</div>
+				</div>
+			</div>
+			<a href="/Credentials/Login" class="pub-login-link">
+				<i class="fas fa-right-to-bracket"></i> Sign In
+			</a>
 		</div>
-		<div class="Nav">
-			<ul>
-				<li>Home</li>
-				<li>Application Process</li>
-				<li>Responsibilities</li>
-				<li>Requirements</li>
-				<li>FAQ</li>
-				<li>History</li>
-				<li>Contact</li>
+	</header>
+
+	<!-- ══ NAV ══ -->
+	<nav class="pub-nav">
+		<div class="pub-nav-inner">
+			<ul class="Nav">
+				<li data-page="home">    <i class="fas fa-house"></i> Home</li>
+				<li data-page="appproc"> <i class="fas fa-file-pen"></i> Application Process</li>
+				<li data-page="resp">    <i class="fas fa-handshake"></i> Responsibilities</li>
+				<li data-page="req">     <i class="fas fa-clipboard-list"></i> Requirements</li>
+				<li data-page="faq">     <i class="fas fa-circle-question"></i> FAQ</li>
+				<li data-page="hist">    <i class="fas fa-clock-rotate-left"></i> History</li>
+				<li data-page="contact"> <i class="fas fa-envelope"></i> Contact</li>
 			</ul>
 		</div>
-		<div class="Main" style="padding:24px 32px;">
-			@RenderBody()
+	</nav>
+
+	<!-- ══ CONTENT ══ -->
+	@RenderBody()
+
+	<!-- ══ FOOTER ══ -->
+	<footer class="pub-footer">
+		<div class="pub-footer-inner">
+			<div class="pub-footer-copy">
+				&copy; @DateTime.Now.Year Northern California Scholarships Foundation &nbsp;&middot;&nbsp; 440 Grand Avenue, Suite 402, Oakland, CA 94610
+			</div>
+			<div class="pub-footer-links">
+				<a href="mailto:ncsf@pacbell.net"><i class="fas fa-envelope" style="margin-right:5px;"></i>ncsf@pacbell.net</a>
+				<a href="tel:5103507071"><i class="fas fa-phone" style="margin-right:5px;"></i>(510) 350-7071</a>
+				<a href="http://www.ncsfalumni.org" target="_blank"><i class="fas fa-users" style="margin-right:5px;"></i>Alumni</a>
+			</div>
 		</div>
-	</div>
+	</footer>
+
+</div>
 </body>
 </html>

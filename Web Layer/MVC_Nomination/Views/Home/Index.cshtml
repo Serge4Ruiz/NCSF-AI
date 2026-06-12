@@ -1,145 +1,117 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutCredentials.cshtml";
-	ViewBag.Title = "Nomination";
+	ViewBag.Title = "Portal Access";
 }
 <div id="AccessPanel">
-	<h2><span id="CurrentActor"></span> Access</h2>
-	<div id="InfoSchool" style="display: none;">Welcome to the School Nomination site, which will guide you through the steps necessary for you to successfully submit your nomination to NCSF.</div>
-	<div id="InfoApplication" style="display: none;">Welcome to the Application site, which will guide you through the steps necessary for you to successfully submit your application to NCSF.</div>
-	<div class="Box">
-		<table id="Credentials" class="Form">
-			<tr>
-				<td class="Label">Username</td>
-				<td class="Input">
-					<input type="text" id="Username" style="width: 200px" value="" />
-				</td>
-			</tr>
-			<tr>
-				<td class="Label">Password</td>
-				<td class="Input">
-					<input type="password" id="Password" style="width: 200px" />
-				</td>
-				<td class="Label">
-					<i class="fas fa-eye Password"></i>
-				</td>
-			</tr>
-			<tr>
-				<td></td>
-				<td>
-					<button type="button" id="Active" class="Active" style="padding: 2px 10px;" onclick="login()">Login</button>
-					<a href="/Credentials/PasswordRecovery">Forgot password?</a>
-				</td>
-			</tr>
-			<tr>
-				<td></td>
-				<td>
-					<div id="Wait"></div>
-				</td>
-			</tr>
-			<tr>
-				<td></td>
-				<td>
-					<div id="ErrorMessage" class="Error"></div>
-					<pre id="ErrorObject" class="Error" style="display: none;"></pre>
-				</td>
-			</tr>
-		</table>
+	<div class="login-form-title" id="CurrentActor">Portal</div>
+	<div id="InfoSchool" class="access-info" style="display: none;">
+		Welcome to the School Nomination portal. Sign in to submit and manage student nominations for the NCSF scholarship.
 	</div>
+	<div id="InfoApplication" class="access-info" style="display: none;">
+		Welcome to the Applicant portal. Sign in to complete and submit your NCSF scholarship application.
+	</div>
+
+	<div class="lf-field">
+		<label class="lf-label" for="Username">Username</label>
+		<div class="lf-input-wrap">
+			<i class="fas fa-user lf-input-icon"></i>
+			<input type="text" id="Username" class="lf-input" placeholder="Enter your username" autocomplete="username" />
+		</div>
+	</div>
+
+	<div class="lf-field">
+		<label class="lf-label" for="Password">Password</label>
+		<div class="lf-input-wrap">
+			<i class="fas fa-lock lf-input-icon"></i>
+			<input type="password" id="Password" class="lf-input" placeholder="Enter your password" autocomplete="current-password" style="padding-right: 40px;" />
+			<button type="button" class="pwd-toggle" tabindex="-1" title="Show/hide password">
+				<i class="fas fa-eye"></i>
+			</button>
+		</div>
+	</div>
+
+	<button type="button" id="BtnLogin" class="lf-btn" onclick="login()">
+		<i class="fas fa-right-to-bracket"></i> Sign In
+	</button>
+
+	<a href="/Credentials/PasswordRecovery" class="lf-forgot">
+		<i class="fas fa-key"></i> Forgot your password?
+	</a>
+
+	<div id="Wait"></div>
+	<div id="ErrorMessage"></div>
+	<pre id="ErrorObject"></pre>
 </div>
+
 <script type="text/javascript">
 	let state = '';
 
 	$(document).ready(function () {
 		bind();
-		$("#Username").focus();
-		$("#Username").keyup(function (e) {
-			$("#ErrorMessage").text('');
-			//$("#Password").val('');
-		});
-		$("#Password").keyup(function (e) {
-			$("#ErrorMessage").text('');
-			if (e.keyCode == 13) {
-				login();
-			}
-		});
-		$("#BtnLogin").click(function () { login(); });
+		$('#Username').focus();
+		$('#Username').keyup(function() { $('#ErrorMessage').hide(); });
+		$('#Password').keyup(function(e) { $('#ErrorMessage').hide(); if (e.keyCode == 13) login(); });
+
 		if (location.search.indexOf('?k=') >= 0) {
-			$('#Username').val(atob(location.search.substr(3)).split('|')[0]);
-			$('#Password').val(atob(location.search.substr(3)).split('|')[1]);
+			var decoded = atob(location.search.substr(3));
+			$('#Username').val(decoded.split('|')[0]);
+			$('#Password').val(decoded.split('|')[1]);
 		}
 	});
 
 	const bind = () => {
-		const url = '/api/Nomination/NominationProcesses/CurrentState';
-		axiosHelper
-			.get(url)
+		axiosHelper.get('/api/Nomination/NominationProcesses/CurrentState')
 			.then(result => {
 				state = result.data;
-				$(document).attr('title', `${state} site`);
+				$(document).attr('title', state + ' Portal');
 				switch (state) {
 					case 'Nomination':
-						$('#CurrentActor').text('School');
+						$('#CurrentActor').text('School Sign In');
 						$('#InfoSchool').show();
 						break;
 					case 'Application':
-						$('#CurrentActor').text('Applicant');
+						$('#CurrentActor').text('Applicant Sign In');
 						$('#InfoApplication').show();
 						break;
 					default:
-						$('#AccessPanel').html('<h2>The access window is closed.</h2>');
+						$('#AccessPanel').html(
+							'<div class="access-closed">' +
+							'<i class="fas fa-clock"></i>' +
+							'<p>The access window is currently closed.</p>' +
+							'<p style="margin-top:6px;font-size:0.78rem;color:#94a3b8;">Please check back when the nomination or application period is open.</p>' +
+							'</div>'
+						);
 						break;
 				}
 			})
-			.catch(error => {
-				handleError(error);
-			})
-	}
+			.catch(error => { handleError(error); });
+	};
 
 	const login = () => {
-		if (state === '') {
-			alert('The login window is not active.');
-			return;
-		}
-		$("#ErrorMessage").text('').hide();
-		$("#ErrorObject").text('').hide();
-		$("#Wait").html(hourglass.replace('loading', 'retrieving your information'));
-		$("#BtnLogin").removeClass('BtnActive').prop('disabled', true);
-		const data = {};
-		data.Username = $("#Username").val();
-		data.Password = $("#Password").val();
-		data.Source = location.host;
-		const url = `/api/Credentials/Login`;
-		axiosHelper
-			.post(url, data)
+		if (state === '') { alert('The login window is not active.'); return; }
+		$('#ErrorMessage').text('').hide();
+		$('#ErrorObject').text('').hide();
+		$('#Wait').html(hourglass.replace('loading', 'signing you in'));
+		$('#BtnLogin').prop('disabled', true);
+		const data = { Username: $('#Username').val(), Password: $('#Password').val(), Source: location.host };
+		axiosHelper.post('/api/Credentials/Login', data)
 			.then(result => {
-				const memberInfo = result.data;
-				localStorage.Soid = memberInfo.Soid;
-				localStorage.ScreenName = memberInfo.ScreenName;
-				localStorage.Role = memberInfo.Role;
-				localStorage.Token = memberInfo.Token;
-				switch (memberInfo.Role) {
-					case 'School':
-						location.assign('/School');
-						break;
-					case 'Applicant':
-						location.assign('/Application');
-						break;
+				const m = result.data;
+				localStorage.Soid = m.Soid;
+				localStorage.ScreenName = m.ScreenName;
+				localStorage.Role = m.Role;
+				localStorage.Token = m.Token;
+				switch (m.Role) {
+					case 'School': location.assign('/School'); break;
+					case 'Applicant': location.assign('/Application'); break;
 				}
 			})
 			.catch(error => {
-				$("#ErrorMessage").text('Invalid Credentials').show();
-				$("#BtnLogin").addClass('BtnActive');
-				//if (error && error.resonse && error.response.data)
-				//	$("#ErrorMessage").text(error.response.data).show();
-				//else
-				//	$("#ErrorObject").text(JSON.stringify(error, null, 4)).show();
+				$('#ErrorMessage').text('Invalid Credentials. Please try again.').show();
 			})
 			.finally(() => {
-				$("#Wait").html('');
-				$("#BtnLogin").addClass('BtnActive').prop('disabled', false);
-			})
-	}
+				$('#Wait').html('');
+				$('#BtnLogin').prop('disabled', false);
+			});
+	};
 </script>
-<style>
-	header { background-color: #f8f8f8; }
-</style>

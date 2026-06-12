@@ -1,286 +1,664 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Checks";
 }
-<h1>Checks</h1>
-<div class="ButtonsPanel">
-	<div class="Button BtnActive" onclick="getCurrentStudents()">Get Students</div>
-	<div class="Button BtnActive" onclick="$('#NewCheck').show();">Add Check</div>
-	<div class="Button BtnActive" onclick="fixChecks()">Fix Checks</div>
-	<div class="Button BtnActive" onclick="refreshChecks()">Refresh Checks</div>
-	<div style="display: inline-block;"><div id="ResultSuccess" style="color: #009000; display: none; margin: 0 10px 0 4px;"></div></div>
-	<div style="display: inline-block;"><div id="ResultError" style="color: #cc0000; display: none; margin: 0 10px 0 4px;"></div></div>
-	<div style="display: inline-block;"><div id="Wait" style="display: none;"><img src="/Content/Icons/ajax-loader.gif" /></div></div>
-</div>
-<div id="NewCheck" style="display: none;">
-	<div style="background: #f0f0f0; border: 1px solid #c0c0c0; border-radius: 5px; display: inline-block; margin: 10px 0; padding: 4px 10px 10px 10px;">
-		<div style="float: right; cursor: pointer;" onclick="$('#NewCheck').hide()">x</div>
-		<h4>New Check</h4>
-		<div class="Form">
-			<table border="0" cellpadding="0" cellspacing="0" class="Form">
-				<tr>
-					<td class="Label">Student</td>
-					<td class="Value">
-						<select id="StudentSoid">
-							<option value="">-- select --</option>
-						</select>
-					</td>
-					<td class="Label">Date</td>
-					<td class="Value">
-						<input type="text" id="CheckDate" class="Date" />
-					</td>
-					<td class="Label">Amount</td>
-					<td class="Value">
-						<input type="text" id="CheckAmount" class="Num" />
-					</td>
-					<td class="Label">Number</td>
-					<td class="Value">
-						<input type="text" id="CheckNumber" />
-					</td>
-					<td>
-						<div class="Button BtnActive" onclick="createCheck()">Create</div>
-					</td>
-				</tr>
-			</table>
-		</div>
 
+<style>
+/* ── Page header ─────────────────────────────────────────────── */
+.chk-topbar {
+	display:flex; align-items:flex-start; justify-content:space-between;
+	margin-bottom:24px; gap:12px; flex-wrap:wrap;
+}
+.chk-topbar h1 {
+	font-size:1.4rem; font-weight:800; color:#0f172a;
+	letter-spacing:-.025em; margin:0 0 4px;
+}
+.chk-topbar p { font-size:.8rem; color:#94a3b8; margin:0; }
+.chk-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+.chk-btn {
+	display:inline-flex; align-items:center; gap:6px;
+	padding:8px 16px; border-radius:9px; font-size:.82rem;
+	font-weight:600; cursor:pointer; border:none; transition:all .15s;
+	font-family:'Inter',sans-serif;
+}
+.chk-btn.primary   { background:#0d9488; color:#fff; box-shadow:0 1px 4px rgba(13,148,136,.3); }
+.chk-btn.primary:hover   { background:#0f766e; }
+.chk-btn.secondary { background:#fff; color:#475569; border:1px solid #e2e8f0; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.chk-btn.secondary:hover { background:#f8fafc; border-color:#cbd5e1; }
+.chk-btn.ghost     { background:transparent; color:#64748b; border:1px solid #e2e8f0; }
+.chk-btn.ghost:hover { background:#f8fafc; }
+
+#StatusBar {
+	display:flex; gap:10px; align-items:center; font-size:.8rem;
+}
+#ResultSuccess { color:#15803d; font-weight:500; display:none; }
+#ResultError   { color:#dc2626; font-weight:500; display:none; }
+#Wait { display:none; color:#64748b; align-items:center; gap:5px; }
+
+/* ── Add Check slide panel ───────────────────────────────────── */
+#NewCheck {
+	display:none; background:#fff; border-radius:14px;
+	border:1px solid #e2e8f0;
+	box-shadow:0 4px 20px rgba(0,0,0,.08);
+	margin-bottom:20px; overflow:hidden;
+}
+.nc-head {
+	display:flex; align-items:center; justify-content:space-between;
+	padding:14px 20px; border-bottom:1px solid #f1f5f9;
+	background:#f8fafc;
+}
+.nc-head h3 {
+	font-size:.88rem; font-weight:700; color:#0f172a; margin:0;
+	display:flex; align-items:center; gap:8px;
+}
+.nc-head h3 i { color:#0d9488; }
+.nc-close {
+	width:28px; height:28px; border-radius:6px; border:none;
+	background:#f1f5f9; color:#64748b; cursor:pointer; display:flex;
+	align-items:center; justify-content:center; font-size:.8rem;
+	transition:all .15s;
+}
+.nc-close:hover { background:#e2e8f0; color:#ef4444; }
+.nc-body { padding:18px 22px; }
+.nc-grid {
+	display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto;
+	gap:12px; align-items:end;
+}
+.nc-field { display:flex; flex-direction:column; gap:5px; }
+.nc-field label {
+	font-size:.7rem; font-weight:700; text-transform:uppercase;
+	letter-spacing:.07em; color:#64748b;
+}
+.nc-field select,
+.nc-field input[type="text"] {
+	height:36px !important; border:1px solid #e2e8f0 !important;
+	border-radius:8px !important; padding:6px 10px !important;
+	font-size:.82rem !important; background:#f8fafc !important;
+	color:#0f172a !important; width:100%; transition:all .15s;
+}
+.nc-field select:focus,
+.nc-field input:focus {
+	border-color:#0d9488 !important; background:#fff !important;
+	box-shadow:0 0 0 3px rgba(13,148,136,.12) !important;
+}
+
+/* ── Stats strip ─────────────────────────────────────────────── */
+.chk-stats {
+	display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+	margin-bottom:20px;
+}
+.chk-stat {
+	background:#fff; border-radius:12px; padding:16px 20px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	display:flex; align-items:center; gap:14px;
+}
+.chk-stat-icon {
+	width:42px; height:42px; border-radius:10px; flex-shrink:0;
+	display:flex; align-items:center; justify-content:center; font-size:1rem;
+}
+.chk-stat-val { font-size:1.7rem; font-weight:800; color:#0f172a; line-height:1; letter-spacing:-.03em; }
+.chk-stat-label { font-size:.7rem; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:.07em; margin-top:3px; }
+
+/* ── Split panel layout ──────────────────────────────────────── */
+.chk-panels {
+	display:grid; grid-template-columns:340px 1fr; gap:16px; align-items:start;
+}
+.chk-panels.no-detail { grid-template-columns:1fr; }
+
+/* ── Batch dates card ────────────────────────────────────────── */
+.batch-card {
+	background:#fff; border-radius:14px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	overflow:hidden;
+}
+.batch-card-head {
+	display:flex; align-items:center; justify-content:space-between;
+	padding:14px 18px; border-bottom:1px solid #f1f5f9;
+}
+.batch-card-head h2 {
+	font-size:.82rem; font-weight:700; color:#0f172a;
+	margin:0; border:none !important; padding:0;
+	display:flex; align-items:center; gap:7px;
+}
+.date-badge {
+	display:inline-flex; align-items:center; justify-content:center;
+	min-width:24px; height:19px; padding:0 6px;
+	background:#0d9488; color:#fff; border-radius:20px;
+	font-size:.68rem; font-weight:700;
+}
+#BatchDatesTable { width:100%; border-collapse:collapse; font-size:.82rem; }
+#BatchDatesTable thead tr { border-bottom:2px solid #f1f5f9; }
+#BatchDatesTable th {
+	padding:9px 14px; text-align:left; font-size:.68rem; font-weight:700;
+	text-transform:uppercase; letter-spacing:.06em; color:#94a3b8;
+	background:#fafbfc; border:none; white-space:nowrap;
+}
+#BatchDatesTable th:not(:first-child) { text-align:right; }
+#BatchDatesTable td {
+	padding:10px 14px; border:none; border-bottom:1px solid #f8fafc;
+	vertical-align:middle; cursor:pointer;
+}
+#BatchDatesTable td:not(:first-child) { text-align:right; }
+#BatchDatesTable tbody tr:hover > td { background:#f0fdfa; }
+#BatchDatesTable tbody tr.active > td {
+	background:#f0fdfa !important;
+	color:#0d9488 !important; font-weight:600;
+}
+
+.batch-date-cell { display:flex; align-items:center; gap:8px; }
+.batch-cal-icon {
+	width:28px; height:28px; border-radius:6px; background:#f0fdfa;
+	display:flex; align-items:center; justify-content:center;
+	font-size:.72rem; color:#0d9488; flex-shrink:0;
+}
+.batch-amount { font-weight:700; color:#15803d; }
+.batch-count-pill {
+	display:inline-block; padding:1px 7px; border-radius:20px;
+	background:#f1f5f9; color:#64748b; font-size:.7rem; font-weight:600;
+}
+
+/* ── Detail card ─────────────────────────────────────────────── */
+#Batch { display:none; }
+.detail-card {
+	background:#fff; border-radius:14px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	overflow:hidden;
+}
+.detail-card-head {
+	display:flex; align-items:center; justify-content:space-between;
+	padding:14px 18px; border-bottom:1px solid #f1f5f9; flex-wrap:wrap; gap:8px;
+}
+.detail-card-head h2 {
+	font-size:.82rem; font-weight:700; color:#0f172a;
+	margin:0; border:none !important; padding:0;
+	display:flex; align-items:center; gap:7px;
+}
+.detail-close-btn {
+	display:inline-flex; align-items:center; gap:5px;
+	padding:5px 12px; border-radius:7px; font-size:.76rem; font-weight:600;
+	background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;
+	cursor:pointer; transition:all .15s;
+}
+.detail-close-btn:hover { background:#e2e8f0; color:#475569; }
+
+.detail-summary {
+	display:flex; gap:14px; padding:12px 18px; border-bottom:1px solid #f8fafc;
+	flex-wrap:wrap;
+}
+.detail-stat {
+	display:flex; align-items:center; gap:6px; font-size:.78rem;
+}
+.detail-stat i { color:#0d9488; font-size:.75rem; }
+.detail-stat strong { font-weight:700; color:#0f172a; }
+
+#BacthChecksTable { width:100%; border-collapse:collapse; font-size:.82rem; }
+#BacthChecksTable thead tr { border-bottom:2px solid #f1f5f9; }
+#BacthChecksTable th {
+	padding:9px 14px; text-align:left; font-size:.68rem; font-weight:700;
+	text-transform:uppercase; letter-spacing:.06em; color:#94a3b8;
+	background:#fafbfc; border:none;
+}
+#BacthChecksTable th.right { text-align:right; }
+#BacthChecksTable td {
+	padding:10px 14px; border:none; border-bottom:1px solid #f8fafc;
+	vertical-align:middle;
+}
+#BacthChecksTable td.right { text-align:right; }
+#BacthChecksTable tbody tr:hover > td { background:#f8fafc; }
+
+.chk-number-badge {
+	display:inline-block; padding:2px 9px; border-radius:6px;
+	background:#f1f5f9; color:#475569; font-size:.76rem; font-weight:600;
+	font-family:'Courier New',monospace;
+}
+.chk-amount { font-weight:700; color:#15803d; }
+
+.row-icon-btn {
+	display:inline-flex; align-items:center; justify-content:center;
+	width:28px; height:28px; border-radius:6px; border:none;
+	cursor:pointer; background:transparent; font-size:.8rem;
+	transition:all .15s; font-family:inherit;
+}
+.row-icon-btn.edit-btn   { color:#3b82f6; }
+.row-icon-btn.edit-btn:hover  { background:#eff6ff; }
+.row-icon-btn.close-btn  { color:#94a3b8; }
+.row-icon-btn.close-btn:hover { background:#f1f5f9; }
+.row-icon-btn.del-btn    { color:#ef4444; }
+.row-icon-btn.del-btn:hover   { background:#fef2f2; }
+td.RowAction { width:36px; padding:0 4px !important; }
+
+/* edit inline form */
+tr.CheckDetails td { background:#f8fafc !important; border-bottom:2px solid #e2e8f0 !important; }
+.edit-form-grid {
+	display:flex; gap:12px; align-items:flex-end; padding:14px 4px;
+}
+.edit-form-field { display:flex; flex-direction:column; gap:4px; }
+.edit-form-field label {
+	font-size:.68rem; font-weight:700; text-transform:uppercase;
+	letter-spacing:.07em; color:#64748b;
+}
+.edit-form-field input[type="text"] {
+	height:32px !important; border:1px solid #e2e8f0 !important;
+	border-radius:7px !important; padding:4px 9px !important;
+	font-size:.8rem !important; background:#fff !important; width:130px;
+}
+
+/* loading state */
+.panel-loading {
+	padding:40px; text-align:center; color:#94a3b8; font-size:.83rem;
+}
+.panel-loading i { font-size:1.5rem; display:block; margin-bottom:8px; color:#0d9488; }
+
+.empty-batch {
+	padding:50px 20px; text-align:center; color:#94a3b8;
+}
+.empty-batch i { font-size:2rem; display:block; margin-bottom:10px; color:#e2e8f0; }
+
+@@media (max-width:900px) {
+	.chk-panels { grid-template-columns:1fr; }
+	.nc-grid { grid-template-columns:1fr 1fr; }
+	.chk-stats { grid-template-columns:1fr 1fr 1fr; }
+}
+@@media (max-width:560px) {
+	.chk-stats { grid-template-columns:1fr; }
+	.nc-grid { grid-template-columns:1fr; }
+}
+</style>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="chk-topbar">
+	<div>
+		<h1><i class="fas fa-money-check-dollar" style="color:#15803d;font-size:1.05rem;margin-right:8px;"></i>Scholarship Checks</h1>
+		<p>Manage check batches, amounts, and recipient records</p>
+	</div>
+	<div class="chk-actions">
+		<div id="StatusBar">
+			<span id="ResultSuccess"><i class="fas fa-check-circle"></i> <span id="SuccessMsg"></span></span>
+			<span id="ResultError"><i class="fas fa-circle-xmark"></i> <span id="ErrorMsg"></span></span>
+			<span id="Wait"><i class="fas fa-spinner fa-spin"></i> Working…</span>
+		</div>
+		<button class="chk-btn ghost" onclick="fixChecks()" title="Fix check data integrity">
+			<i class="fas fa-wrench"></i> Fix Checks
+		</button>
+		<button class="chk-btn secondary" onclick="refreshChecks()">
+			<i class="fas fa-rotate-right"></i> Refresh
+		</button>
+		<button class="chk-btn secondary" onclick="getCurrentStudents()">
+			<i class="fas fa-users"></i> Get Students
+		</button>
+		<button class="chk-btn primary" onclick="toggleNewCheck()">
+			<i class="fas fa-plus"></i> Add Check
+		</button>
 	</div>
 </div>
-<table>
-	<tr valign="top">
-		<td>
-			<div id="Batches">
-				<h4 id="BatchDate"></h4>
-				<div id="BatchChecks">
-					<div><span id="DateCount"></span> dates found</div>
-					<div class="Data">
-						<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="BatchDatesTable">
-							<thead>
-								<tr>
-									<th>Date</th>
-									<th>Count</th>
-									<th>Total</th>
-								</tr>
-							</thead>
-							<tbody></tbody>
-						</table>
-					</div>
-				</div>
+
+<!-- ── Add Check Panel ────────────────────────────────────────── -->
+<div id="NewCheck">
+	<div class="nc-head">
+		<h3><i class="fas fa-plus-circle"></i> New Check</h3>
+		<button class="nc-close" onclick="$('#NewCheck').slideUp(180)" title="Close">
+			<i class="fas fa-xmark"></i>
+		</button>
+	</div>
+	<div class="nc-body">
+		<div class="nc-grid">
+			<div class="nc-field">
+				<label>Student</label>
+				<select id="StudentSoid">
+					<option value="">— select student —</option>
+				</select>
 			</div>
-		</td>
-		<td style="padding-left: 10px; display: none;" id="Batch"></td>
-	</tr>
-</table>
-<div style="height: 40px;"></div>
-@*<script type="text/javascript" src="/Scripts/ncsf.memberChecks.js"></script>*@
+			<div class="nc-field">
+				<label>Check Date</label>
+				<input type="text" id="CheckDate" placeholder="MM/DD/YYYY" />
+			</div>
+			<div class="nc-field">
+				<label>Amount ($)</label>
+				<input type="text" id="CheckAmount" placeholder="0.00" />
+			</div>
+			<div class="nc-field">
+				<label>Check Number</label>
+				<input type="text" id="CheckNumber" placeholder="e.g. 10042" />
+			</div>
+			<button class="chk-btn primary" onclick="createCheck()" style="white-space:nowrap;">
+				<i class="fas fa-check"></i> Create
+			</button>
+		</div>
+	</div>
+</div>
+
+<!-- ── Stats Strip ────────────────────────────────────────────── -->
+<div class="chk-stats">
+	<div class="chk-stat">
+		<div class="chk-stat-icon" style="background:#dcfce7;">
+			<i class="fas fa-calendar-days" style="color:#15803d;"></i>
+		</div>
+		<div>
+			<div class="chk-stat-val" id="StatDates">—</div>
+			<div class="chk-stat-label">Check Batches</div>
+		</div>
+	</div>
+	<div class="chk-stat">
+		<div class="chk-stat-icon" style="background:#dbeafe;">
+			<i class="fas fa-receipt" style="color:#1d4ed8;"></i>
+		</div>
+		<div>
+			<div class="chk-stat-val" id="StatTotal">—</div>
+			<div class="chk-stat-label">Total Checks</div>
+		</div>
+	</div>
+	<div class="chk-stat">
+		<div class="chk-stat-icon" style="background:#f0fdf4;">
+			<i class="fas fa-dollar-sign" style="color:#15803d;"></i>
+		</div>
+		<div>
+			<div class="chk-stat-val" id="StatAmount">—</div>
+			<div class="chk-stat-label">Total Disbursed</div>
+		</div>
+	</div>
+</div>
+
+<!-- ── Split Panels ───────────────────────────────────────────── -->
+<div class="chk-panels" id="ChkPanels">
+	<!-- Left: batch dates -->
+	<div class="batch-card">
+		<div class="batch-card-head">
+			<h2>
+				<i class="fas fa-layer-group" style="color:#0d9488;"></i>
+				Check Batches
+				<span class="date-badge" id="DateCount">…</span>
+			</h2>
+		</div>
+		<div id="BatchChecks">
+			<table id="BatchDatesTable">
+				<thead>
+					<tr>
+						<th>Date</th>
+						<th style="text-align:right;">Checks</th>
+						<th style="text-align:right;">Total</th>
+					</tr>
+				</thead>
+				<tbody></tbody>
+			</table>
+		</div>
+	</div>
+
+	<!-- Right: check detail for selected date -->
+	<div id="Batch"></div>
+</div>
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
 	var dates;
+	var selectedDate = null;
+
 	$(document).ready(() => {
 		showBatches();
 		bindStudents();
-		$(document).on('click', '#Batches .Link', () => { showChecks($(this)); });
-		$(document).on('click', '#Batch .Link', () => { showCheck($(this)); });
-		$(document).on('click', '#Batches .Delete', () => { deleteBatch($(this)); });
-		$(document).on('click', '#Batch .Delete', () => { deleteCheck($(this)); });
-		$(document).on('click', '#Batch .Edit', () => { editCheck($(this)); });
-		$(document).on('click', '#Batch .Close', () => { closeCheck($(this)); });
-		$(document).on('click', '#Batch .SaveCheck', () => { saveCheck($(this)); });
-		$(document).on('click', '.ChecksFile .FileName', () => { sampleCheckFile($(this)); });
-		$(document).on('click', '.ChecksFile .Delete', () => { deleteCheckFile($(this)); });
-		$("#NavMembersChecks").addClass("Selected")
-	})
 
+		$(document).on('click', '#BatchDatesTable tbody tr', function () {
+			$('#BatchDatesTable tbody tr').removeClass('active');
+			$(this).addClass('active');
+			const dateText = $(this).data('date');
+			showChecks(dateText);
+		});
+		$(document).on('click', '#Batch .Edit',     function () { editCheck($(this)); });
+		$(document).on('click', '#Batch .Close',    function () { closeCheck($(this)); });
+		$(document).on('click', '#Batch .Delete',   function () { deleteCheck($(this)); });
+		$(document).on('click', '#Batch .SaveCheck',function () { saveCheck($(this)); });
+
+		$("#NavMembersChecks").addClass("Selected");
+	});
+
+	const toggleNewCheck = () => {
+		$('#NewCheck').slideToggle(180);
+	};
+
+	/* ── Batch dates list ─────────────────────────────────────── */
 	const showBatches = () => {
-		$("#BatchDatesTable tbody").empty();
-		const url = `/api/Membership/Checks/CheckDates`;
-		axiosHelper
-			.get(url)
-			.then(result => {
-			dates = result.data;
-				$("#DateCount").text(dates.length)
-				$.each(dates, (index, checkDate) => {
-					if (checkDate.PrintedOn != null) {
-						var tr = `<tr>`;
-						tr += `	<td align="right" class="Link">${displayValue(checkDate.PrintedOn)}</td>`;
-						tr += `	<td align="right">${displayValue(checkDate.CheckNumber)}</td>`;
-						tr += `	<td align="right">${checkDate.Amount.formatDecimal()}</td>`;
-						tr += `</tr>`;
-						$("#BatchDatesTable tbody").append(tr);
-					}
-				})
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+		$('#BatchDatesTable tbody').empty();
+		$('#DateCount').text('…');
 
-	const showChecks = (e) => {
-		var date = $(e).text().replaceAll('/', '-');
-		$("#Batch").html('<img src="/Content/Icons/ajax-loader.gif" /> loading...');
-		$("#Batch").show();
-		const url = `api/Membership/Check/${date}/GetChecksForDate`;
-		axiosHelper
-			.get(url)
+		axiosHelper.get('/api/Membership/Checks/CheckDates')
 			.then(result => {
-				var div = `<div>${result.data.length} checks found</div>`;
-				div += `<div class="Data">`;
-				div += `	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="BacthChecksTable">`;
-				div += `		<thead>`;
-				div += `			<tr>`;
-				div += `				<th>Number</th>`;
-				div += `				<th>Amount</th>`;
-				div += `				<th>Recipient</th>`;
-				div += `				<th>Year</th>`;
-				div += `			</tr>`;
-				div += `		</thead>`;
-				div += `		<tbody>`;
-				$.each(result.data, (index, check) => {
-					div += `			<tr id="${check.Soid}">`;
-					div += `				<td align="right">${check.CheckNumber}</td>`;
-					div += `				<td align="right">${check.Amount.formatDecimal()}</td>`;
-					div += `				<td><a href="/Member/Member/${check.StudentSoid}" target="Student">${check.StudentName}</a></td>`;
-					div += `				<td>${displayValue(check.YearInCollege)}</td>`;
-					div += `				<td class="Edit">edit</td>`;
-					div += `				<td class="Delete">delete</td>`;
-					div += `			</tr>`;
-				})
-				div += `		</tbody>`;
-				div += `	</table>`;
-				div += `</div >`;
-				$("#Batch").html(div);
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+				dates = result.data;
+				let totalChecks = 0, totalAmount = 0;
+				let validDates = dates.filter(d => d.PrintedOn != null);
 
+				$('#StatDates').text(validDates.length);
+				$('#DateCount').text(validDates.length);
+
+				validDates.forEach(checkDate => {
+					totalChecks += (checkDate.CheckNumber || 0);
+					totalAmount += (checkDate.Amount || 0);
+
+					const dateLabel = displayValue(checkDate.PrintedOn);
+					const tr = `<tr data-date="${dateLabel.replaceAll('/','  -')}">
+						<td>
+							<div class="batch-date-cell">
+								<div class="batch-cal-icon"><i class="fas fa-calendar"></i></div>
+								<span style="font-weight:500;color:#0f172a;">${dateLabel}</span>
+							</div>
+						</td>
+						<td style="text-align:right;">
+							<span class="batch-count-pill">${displayValue(checkDate.CheckNumber)}</span>
+						</td>
+						<td style="text-align:right;">
+							<span class="batch-amount">$${(checkDate.Amount || 0).formatDecimal()}</span>
+						</td>
+					</tr>`;
+					$('#BatchDatesTable tbody').append(tr);
+				});
+
+				$('#StatTotal').text(totalChecks);
+				$('#StatAmount').text('$' + totalAmount.formatDecimal(0));
+			})
+			.catch(err => console.log(err));
+	};
+
+	/* ── Check detail for selected date ──────────────────────── */
+	const showChecks = (dateText) => {
+		selectedDate = dateText;
+		const dateForUrl = dateText.trim().replace(/\s*-\s*/g, '-').replaceAll('/', '-');
+
+		$('#Batch').show();
+		$('#ChkPanels').removeClass('no-detail');
+		$('#Batch').html(`<div class="detail-card">
+			<div class="detail-card-head">
+				<h2><i class="fas fa-money-check" style="color:#0d9488;"></i> ${dateText}</h2>
+				<button class="detail-close-btn" onclick="closeBatch()">
+					<i class="fas fa-xmark"></i> Close
+				</button>
+			</div>
+			<div class="panel-loading">
+				<i class="fas fa-spinner fa-spin"></i> Loading checks…
+			</div>
+		</div>`);
+
+		axiosHelper.get(`api/Membership/Check/${dateForUrl}/GetChecksForDate`)
+			.then(result => {
+				const checks = result.data;
+				const batchTotal = checks.reduce((s, c) => s + (c.Amount || 0), 0);
+
+				let rows = '';
+				checks.forEach(check => {
+					rows += `<tr id="${check.Soid}">
+						<td><span class="chk-number-badge">#${check.CheckNumber}</span></td>
+						<td class="right"><span class="chk-amount">$${check.Amount.formatDecimal()}</span></td>
+						<td><a href="/Member/Member/${check.StudentSoid}" target="Student"
+							style="font-weight:600;color:#0f172a;text-decoration:none;"
+							onmouseover="this.style.color='#0d9488'" onmouseout="this.style.color='#0f172a'">
+							${check.StudentName}
+						</a></td>
+						<td style="color:#64748b;">${displayValue(check.YearInCollege)}</td>
+						<td class="RowAction">
+							<button class="row-icon-btn edit-btn Edit" title="Edit check">
+								<i class="fas fa-pen-to-square"></i>
+							</button>
+						</td>
+						<td class="RowAction">
+							<button class="row-icon-btn del-btn Delete" title="Delete check">
+								<i class="fas fa-trash-can"></i>
+							</button>
+						</td>
+					</tr>`;
+				});
+
+				if (!rows) {
+					rows = `<tr><td colspan="6" class="empty-batch">
+						<i class="fas fa-receipt"></i> No checks for this date
+					</td></tr>`;
+				}
+
+				$('#Batch').html(`<div class="detail-card">
+					<div class="detail-card-head">
+						<h2>
+							<i class="fas fa-money-check" style="color:#0d9488;"></i>
+							${dateText}
+							<span class="date-badge">${checks.length}</span>
+						</h2>
+						<button class="detail-close-btn" onclick="closeBatch()">
+							<i class="fas fa-xmark"></i> Close
+						</button>
+					</div>
+					<div class="detail-summary">
+						<div class="detail-stat">
+							<i class="fas fa-receipt"></i>
+							<span><strong>${checks.length}</strong> checks</span>
+						</div>
+						<div class="detail-stat">
+							<i class="fas fa-dollar-sign"></i>
+							<span>Total: <strong>$${batchTotal.formatDecimal()}</strong></span>
+						</div>
+					</div>
+					<table id="BacthChecksTable">
+						<thead>
+							<tr>
+								<th>Number</th>
+								<th class="right">Amount</th>
+								<th>Recipient</th>
+								<th>Year</th>
+								<th></th><th></th>
+							</tr>
+						</thead>
+						<tbody>${rows}</tbody>
+					</table>
+				</div>`);
+			})
+			.catch(err => console.log(err));
+	};
+
+	const closeBatch = () => {
+		$('#Batch').hide().empty();
+		$('#BatchDatesTable tbody tr').removeClass('active');
+		selectedDate = null;
+	};
+
+	/* ── Edit / Save / Delete check ─────────────────────────── */
 	const editCheck = (e) => {
-		$(e).removeClass("Edit").addClass("Close").text("close");
-		var soid = $(e).closest('tr').prop('id');
-		const url = `api/Membership/Check/${soid}`;
-		axiosHelper
-			.get(url)
+		$(e).closest('button').removeClass('edit-btn Edit').addClass('close-btn Close')
+			.attr('title','Close').html('<i class="fas fa-xmark"></i>');
+		const soid = $(e).closest('tr').prop('id');
+
+		axiosHelper.get(`api/Membership/Check/${soid}`)
 			.then(result => {
-				var check = result.data;
-				var div = `<tr class="CheckDetails" soid="${soid}" id="trDetails-${soid}">`;
-				div += `	<td colspan=4>`;
-				div += `	<div class="Form">`;
-				div += `	<table border="0" cellpadding="0" cellspacing="0" class="Form" soid="${check.Soid}">`;
-				div += `		<tr>`;
-				div += `			<td class="Label">Date</td>`;
-				div += `			<td class="Value">`;
-				div += `				<input type="text" class="CheckDate" value="${(check.PrintedOn != null ? moment(check.PrintedOn).format("MM/DD/YYYY") : "")}" class="Date" />`;
-				div += `			</td>`;
-				div += `		</tr>`;
-				div += `		<tr>`;
-				div += `			<td class="Label">Amount</td>`;
-				div += `			<td class="Value">`;
-				div += `				<input type="text" class="CheckAmount" value="${check.Amount.formatDecimal()}" class="Num" />`;
-				div += `			</td>`;
-				div += `		</tr>`;
-				div += `		<tr>`;
-				div += `			<td class="Label">Number</td>`;
-				div += `			<td class="Value">`;
-				div += `				<input type="text" class="CheckNumber" value="${check.CheckNumber}" />`;
-				div += `			</td>`;
-				div += `		</tr>`;
-				div += `		<tr>`;
-				div += `			<td></td>`;
-				div += `			<td>`;
-				div += `				<div class="Button BtnActive SaveCheck">Save</div>`;
-				div += `			</td>`;
-				div += `		</tr>`;
-				div += `	</table>`;
-				div += `</div>`;
-				div += `</td>`;
-				div += `</tr>`;
-				$("#" + soid).after(div);
-				$("#Check").show();
+				const check = result.data;
+				const div = `<tr class="CheckDetails" soid="${soid}" id="trDetails-${soid}">
+					<td colspan="6">
+						<div class="edit-form-grid">
+							<div class="edit-form-field">
+								<label>Date</label>
+								<input type="text" class="CheckDate" value="${check.PrintedOn ? moment(check.PrintedOn).format('MM/DD/YYYY') : ''}" placeholder="MM/DD/YYYY" />
+							</div>
+							<div class="edit-form-field">
+								<label>Amount</label>
+								<input type="text" class="CheckAmount" value="${check.Amount.formatDecimal()}" />
+							</div>
+							<div class="edit-form-field">
+								<label>Number</label>
+								<input type="text" class="CheckNumber" value="${check.CheckNumber}" />
+							</div>
+							<button class="chk-btn primary SaveCheck" style="padding:6px 16px;font-size:.78rem;align-self:flex-end;">
+								<i class="fas fa-check"></i> Save
+							</button>
+						</div>
+					</td>
+				</tr>`;
+				$(`#${soid}`).after(div);
 			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+			.catch(err => console.log(err));
+	};
 
 	const closeCheck = (e) => {
-		$(e).addClass("Edit").removeClass("Close").text("edit");
-		var soid = $(e).closest('tr').prop('id');
+		$(e).closest('button').removeClass('close-btn Close').addClass('edit-btn Edit')
+			.attr('title','Edit check').html('<i class="fas fa-pen-to-square"></i>');
+		const soid = $(e).closest('tr').prop('id');
 		$(`#trDetails-${soid}`).remove();
-	}
+	};
 
 	const saveCheck = (e) => {
-		var tr = $(e).closest("tr.CheckDetails");
-		var data = {}
-		data.PrintedOnDate = $(tr).find(".CheckDate").val();
-		data.Amount = parseFloat($(tr).find(".CheckAmount").val().replaceAll(",", ""));
-		data.CheckNumber = $(tr).find(".CheckNumber").val();
-		data.Soid = tr.attr("soid");
-		const url = `/api/Membership/Checks/SaveCheck`;
-		axiosHelper
-			.post(url, data)
-			.then(result => {
-				showBatches();
-				$("#Batch").hide()
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+		const tr   = $(e).closest('tr.CheckDetails');
+		const data = {
+			Soid:          tr.attr('soid'),
+			PrintedOnDate: tr.find('.CheckDate').val(),
+			Amount:        parseFloat(tr.find('.CheckAmount').val().replaceAll(',', '')),
+			CheckNumber:   tr.find('.CheckNumber').val()
+		};
+		axiosHelper.post('/api/Membership/Checks/SaveCheck', data)
+			.then(() => { showBatches(); closeBatch(); })
+			.catch(err => console.log(err));
+	};
 
 	const deleteCheck = (e) => {
-		var checkSoid = $(e).closest("tr").attr("id");
-		const url = `/api/Membership/Check/${checkSoid}/RemoveCheck`;
-		axiosHelper
-			.delete(url)
-			.then(result => {
-				$(e).closest("tr").remove();
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+		if (!confirm('Delete this check? This cannot be undone.')) return;
+		const soid = $(e).closest('tr').attr('id');
+		axiosHelper.delete(`/api/Membership/Check/${soid}/RemoveCheck`)
+			.then(() => { $(e).closest('tr').remove(); showBatches(); })
+			.catch(err => console.log(err));
+	};
 
+	/* ── Student dropdown & helpers ──────────────────────────── */
 	const bindStudents = () => {
-		var filter = {};
-		filter.IsStudent = true;
-		const url = "/api/Membership/Members/SearchSummary";
-		axiosHelper
-			.post(url, filter)
+		axiosHelper.post('/api/Membership/Members/SearchSummary', { IsStudent: true })
 			.then(result => {
-				var members = result.data.sort((a, b) => a.NameFull.localeCompare(b.NameFull))
-				$.each(members, (index, member) => {
-					var option = `<option value="${member.Soid}">${member.NameFull}</option>`;
-					$("#StudentSoid").append(option)
-				})
+				const members = result.data.sort((a, b) => a.NameFull.localeCompare(b.NameFull));
+				members.forEach(m => {
+					$('#StudentSoid').append(`<option value="${m.Soid}">${m.NameFull}</option>`);
+				});
 			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+			.catch(err => console.log(err));
+	};
+
+	const getCurrentStudents = () => {
+		$('#StudentSoid').empty().append('<option value="">— select student —</option>');
+		bindStudents();
+	};
 
 	const createCheck = () => {
-		var data = {};
-		data.StudentSoid = $("#StudentSoid").val();
-		data.PrintedOnDate = $("#CheckDate").val();
-		data.Amount = parseFloat($("#CheckAmount").val().replaceAll(",", ""));
-		data.CheckNumber = $("#CheckNumber").val();
-		const url = `/api/Membership/Checks/CreateCheck`;
-		axiosHelper
-			.post(url, data)
-			.then(result => {
+		const data = {
+			StudentSoid:   $('#StudentSoid').val(),
+			PrintedOnDate: $('#CheckDate').val(),
+			Amount:        parseFloat($('#CheckAmount').val().replaceAll(',', '')),
+			CheckNumber:   $('#CheckNumber').val()
+		};
+		axiosHelper.post('/api/Membership/Checks/CreateCheck', data)
+			.then(() => {
 				showBatches();
-				$("#Batch").hide();
-				$('#NewCheck').hide();
-				$('#NewCheck input').val("");
-				$('#StudentSoid').val("");
+				$('#Batch').hide().empty();
+				$('#NewCheck').slideUp(180);
+				$('#NewCheck input').val('');
+				$('#StudentSoid').val('');
 			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+			.catch(err => console.log(err));
+	};
 
-	const refreshChecks = () => {
-		$("#Batch").hide();
-		showBatches();
-	}
+	const refreshChecks = () => { closeBatch(); showBatches(); };
+
+	const fixChecks = () => {
+		$('#Wait').css('display', 'inline-flex');
+		/* placeholder — wire to actual endpoint if available */
+		setTimeout(() => $('#Wait').hide(), 1500);
+	};
 </script>

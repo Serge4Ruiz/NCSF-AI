@@ -1,117 +1,436 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Universities";
 }
-<h2>Universities</h2>
-<div>
-	<span id="TotalUniversities">...</span> records found
+
+<style>
+/* ── Page header ─────────────────────────────────────────────── */
+.uni-topbar {
+	display:flex; align-items:flex-start; justify-content:space-between;
+	margin-bottom:24px; gap:12px; flex-wrap:wrap;
+}
+.uni-topbar h1 {
+	font-size:1.4rem; font-weight:800; color:#0f172a;
+	letter-spacing:-.025em; margin:0 0 4px;
+}
+.uni-topbar p { font-size:.8rem; color:#94a3b8; margin:0; }
+.uni-actions { display:flex; gap:8px; align-items:center; }
+
+.uni-btn {
+	display:inline-flex; align-items:center; gap:6px;
+	padding:8px 16px; border-radius:9px; font-size:.82rem;
+	font-weight:600; cursor:pointer; border:none; transition:all .15s;
+	font-family:'Inter',sans-serif;
+}
+.uni-btn.primary   { background:#0d9488; color:#fff; box-shadow:0 1px 4px rgba(13,148,136,.3); }
+.uni-btn.primary:hover   { background:#0f766e; }
+.uni-btn.secondary { background:#fff; color:#475569; border:1px solid #e2e8f0; }
+.uni-btn.secondary:hover { background:#f8fafc; }
+
+/* ── Stat cards ──────────────────────────────────────────────── */
+.uni-stats {
+	display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+	margin-bottom:22px;
+}
+.uni-stat {
+	background:#fff; border-radius:12px; padding:16px 20px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	display:flex; align-items:center; gap:14px;
+	transition:box-shadow .15s, transform .15s;
+}
+.uni-stat:hover { box-shadow:0 4px 12px rgba(0,0,0,.09); transform:translateY(-1px); }
+.uni-stat-icon {
+	width:42px; height:42px; border-radius:10px; flex-shrink:0;
+	display:flex; align-items:center; justify-content:center; font-size:1rem;
+}
+.uni-stat-val { font-size:1.8rem; font-weight:800; color:#0f172a; line-height:1; letter-spacing:-.03em; }
+.uni-stat-label { font-size:.7rem; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:.07em; margin-top:3px; }
+
+/* ── Search bar ──────────────────────────────────────────────── */
+.uni-search-wrap { position:relative; margin-bottom:18px; }
+.uni-search-wrap i {
+	position:absolute; left:13px; top:50%; transform:translateY(-50%);
+	color:#94a3b8; font-size:.85rem; pointer-events:none;
+}
+#UniSearch {
+	width:100%; max-width:380px; height:38px;
+	padding:0 14px 0 36px !important;
+	border:1px solid #e2e8f0 !important; border-radius:9px !important;
+	background:#fff !important; font-size:.83rem !important;
+	color:#0f172a !important; transition:all .15s;
+}
+#UniSearch:focus {
+	border-color:#0d9488 !important;
+	box-shadow:0 0 0 3px rgba(13,148,136,.12) !important; max-width:440px;
+}
+#UniSearch::placeholder { color:#cbd5e1; }
+
+/* ── Results card ────────────────────────────────────────────── */
+.uni-card {
+	background:#fff; border-radius:14px;
+	box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+	overflow:hidden;
+}
+.uni-card-head {
+	display:flex; align-items:center; justify-content:space-between;
+	padding:14px 20px; border-bottom:1px solid #f1f5f9;
+}
+.uni-card-head h2 {
+	font-size:.85rem; font-weight:700; color:#0f172a;
+	margin:0; border:none !important; padding:0;
+	display:flex; align-items:center; gap:8px;
+}
+.count-badge {
+	display:inline-flex; align-items:center; justify-content:center;
+	min-width:26px; height:20px; padding:0 7px;
+	background:#0d9488; color:#fff; border-radius:20px;
+	font-size:.7rem; font-weight:700;
+}
+
+/* ── Table ───────────────────────────────────────────────────── */
+#UniversityList { width:100%; border-collapse:collapse; font-size:.82rem; }
+#UniversityList thead tr { border-bottom:2px solid #f1f5f9; }
+#UniversityList th {
+	padding:10px 16px; text-align:left; font-size:.7rem; font-weight:700;
+	text-transform:uppercase; letter-spacing:.06em; color:#94a3b8;
+	background:#fafbfc; border:none; white-space:nowrap;
+}
+#UniversityList th.right { text-align:right; }
+#UniversityList td {
+	padding:12px 16px; border:none;
+	border-bottom:1px solid #f8fafc; vertical-align:middle;
+}
+#UniversityList td.right { text-align:right; }
+#UniversityList tbody tr:hover > td { background:#f8fafc; }
+
+/* university identity cell */
+.uni-identity { display:flex; align-items:center; gap:12px; }
+.uni-avatar {
+	width:36px; height:36px; border-radius:9px; flex-shrink:0;
+	display:flex; align-items:center; justify-content:center;
+	font-size:.78rem; font-weight:700; color:#fff;
+	background:linear-gradient(135deg,#3b82f6,#1d4ed8);
+	letter-spacing:-.01em;
+}
+.uni-name-text { font-weight:600; color:#0f172a; font-size:.84rem; }
+
+/* location cell */
+.uni-location { display:flex; align-items:center; gap:5px; font-size:.8rem; color:#475569; }
+.uni-location i { font-size:.72rem; color:#94a3b8; }
+
+/* count badges */
+.student-badge {
+	display:inline-flex; align-items:center; gap:5px;
+	padding:3px 10px; border-radius:20px;
+	font-size:.72rem; font-weight:600;
+	background:#dbeafe; color:#1d4ed8;
+}
+.advisor-badge {
+	display:inline-flex; align-items:center; gap:5px;
+	padding:3px 10px; border-radius:20px;
+	font-size:.72rem; font-weight:600;
+	background:#ccfbf1; color:#0f766e;
+}
+.zero-badge {
+	background:#f1f5f9; color:#94a3b8;
+}
+
+/* null-soid warning — row stays same colour; badge in name cell communicates the issue */
+.null-warning {
+	display:inline-flex; align-items:center; gap:4px;
+	padding:2px 8px; border-radius:6px; font-size:.68rem; font-weight:700;
+	background:#fef2f2; color:#dc2626; border:1px solid #fecaca;
+	text-transform:uppercase; letter-spacing:.04em;
+}
+
+/* inline edit */
+.uni-name-input {
+	width:100%; height:30px !important; border:1px solid #0d9488 !important;
+	border-radius:7px !important; padding:4px 10px !important;
+	font-size:.82rem !important; font-weight:600 !important; color:#0f172a !important;
+	background:#f0fdfa !important; box-shadow:0 0 0 3px rgba(13,148,136,.12) !important;
+}
+
+/* row action icon buttons */
+.row-icon-btn {
+	display:inline-flex; align-items:center; justify-content:center;
+	width:30px; height:30px; border-radius:7px; border:none;
+	cursor:pointer; background:transparent; font-size:.8rem;
+	transition:all .15s; font-family:inherit;
+}
+.row-icon-btn.edit-btn  { color:#3b82f6; }
+.row-icon-btn.edit-btn:hover  { background:#eff6ff; }
+.row-icon-btn.done-btn  { color:#0d9488; }
+.row-icon-btn.done-btn:hover  { background:#f0fdfa; }
+.row-icon-btn.del-btn   { color:#ef4444; }
+.row-icon-btn.del-btn:hover   { background:#fef2f2; }
+td.RowAction { width:38px; padding:0 4px !important; }
+
+/* loading / empty */
+.tfoot-state { padding:40px; text-align:center; color:#94a3b8; }
+.tfoot-state i { font-size:1.8rem; display:block; margin-bottom:8px; color:#e2e8f0; }
+
+.no-results {
+	padding:40px; text-align:center; color:#94a3b8; font-size:.85rem; display:none;
+}
+.no-results i { font-size:1.8rem; display:block; margin-bottom:8px; color:#e2e8f0; }
+
+tr.hidden-row { display:none !important; }
+
+@@media (max-width:900px) { .uni-stats { grid-template-columns:repeat(2,1fr); } }
+@@media (max-width:560px) { .uni-stats { grid-template-columns:1fr 1fr; } }
+</style>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="uni-topbar">
+	<div>
+		<h1><i class="fas fa-university" style="color:#3b82f6;font-size:1.05rem;margin-right:8px;"></i>Universities</h1>
+		<p>View and manage universities affiliated with foundation members</p>
+	</div>
+	<div class="uni-actions">
+		<button class="uni-btn secondary" onclick="bind()">
+			<i class="fas fa-rotate-right"></i> Refresh
+		</button>
+	</div>
 </div>
-<div class="Data">
-	<table border="0" cellpadding="0" cellspacing="0" class="Data TableSorter Higlight" id="UniversityList">
+
+<!-- ── Stat Cards ─────────────────────────────────────────────── -->
+<div class="uni-stats">
+	<div class="uni-stat">
+		<div class="uni-stat-icon" style="background:#dbeafe;">
+			<i class="fas fa-university" style="color:#1d4ed8;"></i>
+		</div>
+		<div>
+			<div class="uni-stat-val" id="StatTotal">—</div>
+			<div class="uni-stat-label">Total Universities</div>
+		</div>
+	</div>
+	<div class="uni-stat">
+		<div class="uni-stat-icon" style="background:#dcfce7;">
+			<i class="fas fa-user-graduate" style="color:#15803d;"></i>
+		</div>
+		<div>
+			<div class="uni-stat-val" id="StatStudents">—</div>
+			<div class="uni-stat-label">Total Students</div>
+		</div>
+	</div>
+	<div class="uni-stat">
+		<div class="uni-stat-icon" style="background:#ccfbf1;">
+			<i class="fas fa-chalkboard-user" style="color:#0f766e;"></i>
+		</div>
+		<div>
+			<div class="uni-stat-val" id="StatAdvisors">—</div>
+			<div class="uni-stat-label">Total Advisors</div>
+		</div>
+	</div>
+	<div class="uni-stat">
+		<div class="uni-stat-icon" style="background:#fee2e2;">
+			<i class="fas fa-triangle-exclamation" style="color:#dc2626;"></i>
+		</div>
+		<div>
+			<div class="uni-stat-val" id="StatNull">—</div>
+			<div class="uni-stat-label">Missing Data</div>
+		</div>
+	</div>
+</div>
+
+<!-- ── Search bar ─────────────────────────────────────────────── -->
+<div class="uni-search-wrap">
+	<i class="fas fa-magnifying-glass"></i>
+	<input type="text" id="UniSearch" placeholder="Filter by name, city, or state…" />
+</div>
+
+<!-- ── Results Card ──────────────────────────────────────────── -->
+<div class="uni-card">
+	<div class="uni-card-head">
+		<h2>
+			<i class="fas fa-list" style="color:#3b82f6;"></i>
+			University List
+			<span class="count-badge" style="background:#3b82f6;" id="TotalUniversities">…</span>
+		</h2>
+	</div>
+	<table id="UniversityList">
 		<thead>
 			<tr>
-				<th>Name</th>
-				<th>City</th>
-				<th>State</th>
-				<th>Zip</th>
-				<th>Students</th>
-				<th>Advisors</th>
+				<th>University</th>
+				<th>Location</th>
+				<th class="right">Students</th>
+				<th class="right">Advisors</th>
+				<th></th>
+				<th></th>
 			</tr>
 		</thead>
 		<tbody></tbody>
 		<tfoot>
-			<tr>
-				<td colspan="6">Loading...</td>
+			<tr id="LoadingRow">
+				<td colspan="6" class="tfoot-state">
+					<i class="fas fa-spinner fa-spin" style="color:#3b82f6;"></i>
+					Loading universities…
+				</td>
 			</tr>
 		</tfoot>
 	</table>
+	<div class="no-results" id="NoResults">
+		<i class="fas fa-magnifying-glass"></i>
+		No universities match your search
+	</div>
 </div>
-<div style="height: 40px;"></div>
-@*<script type="text/javascript" src="/Scripts/ncsf.memberUniversity.js"></script>*@
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
+	function uniInitials(name) {
+		if (!name) return '?';
+		const words = name.trim().split(/\s+/).filter(w => w.length > 2);
+		if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+		return (name.substring(0, 2)).toUpperCase();
+	}
+
+	/* consistent avatar colour per name */
+	const avatarGradients = [
+		['#3b82f6','#1d4ed8'], ['#8b5cf6','#6d28d9'], ['#0d9488','#0f766e'],
+		['#f59e0b','#d97706'], ['#ec4899','#be185d'], ['#06b6d4','#0e7490'],
+		['#84cc16','#4d7c0f'], ['#f97316','#c2410c'],
+	];
+	function hashGrad(str) {
+		let h = 0;
+		for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) & 0xffffffff;
+		return avatarGradients[Math.abs(h) % avatarGradients.length];
+	}
+
 	$(document).ready(() => {
 		bind();
-		$(document).on("click", ".Delete", () => { deleteUniversity($(this)) })
-		$(document).on("click", ".View", () => { editUniversity($(this)) })
-		$(document).on("click", ".Edit", () => { validateChange($(this)) })
-		$("#NavMembersUniversities").addClass("Selected")
-	})
+		$("#NavMembersUniversities").addClass("Selected");
+
+		$(document).on('click', '.Delete', function () { deleteUniversity($(this)); });
+		$(document).on('click', '.View',   function () { editUniversity($(this)); });
+		$(document).on('click', '.Edit',   function () { validateChange($(this)); });
+
+		$('#UniSearch').on('input', function () {
+			const q = $(this).val().toLowerCase().trim();
+			let visible = 0;
+			$('#UniversityList tbody tr').each(function () {
+				const text = $(this).text().toLowerCase();
+				const show = !q || text.includes(q);
+				$(this).toggleClass('hidden-row', !show);
+				if (show) visible++;
+			});
+			$('#NoResults').toggle(visible === 0 && q.length > 0);
+			$('#TotalUniversities').text(q ? visible : $('#UniversityList tbody tr').length);
+		});
+	});
 
 	const bind = () => {
-		$("#UniversityList tbody").empty();
-		const url = "/api/Membership/Universities/FullList";
-		axiosHelper
-			.get(url)
+		$('#UniversityList tbody').empty();
+		$('#LoadingRow').show();
+		$('#NoResults').hide();
+		$('#TotalUniversities').text('…');
+
+		axiosHelper.get('/api/Membership/Universities/FullList')
 			.then(result => {
-				var universities = result.data;
-				var tr;
-				$.each(universities, (index, university) => {
-					tr += `<tr class="${(university.Soid == null ? "Null" : "")}" id="${university.Soid}">`;
-					tr += `	<td class="Name"> ${displayValue(university.Name)}</td>`;
-					tr += `	<td> ${displayValue(university.AddrCity)}</td>`;
-					tr += `	<td> ${displayValue(university.AddrState)}</td>`;
-					tr += `	<td> ${displayValue(university.AddrZipCode)}</td>`;
-					tr += `	<td align="right">${university.Students}</td>`;
-					tr += `	<td align="right"> ${university.Advisors}</td>`;
-					tr += `	<td class="View">edit</td>`;
-					tr += `	<td class="Delete">delete</td>`;
-					tr += `</tr>`;
-				})
-				$("#UniversityList tbody").append(tr);
-				$("#TotalUniversities").text(universities.length);
-				$("#UniversityList").tablesorter();
+				const universities = result.data;
+				let totalStudents = 0, totalAdvisors = 0, nullCount = 0;
+
+				universities.forEach(u => {
+					totalStudents += (u.Students || 0);
+					totalAdvisors += (u.Advisors || 0);
+					if (u.Soid == null) nullCount++;
+
+					const isNull = u.Soid == null;
+					const name   = u.Name || '';
+					const grad   = hashGrad(name);
+					const ini    = uniInitials(name);
+
+					const location = [u.AddrCity, u.AddrState, u.AddrZipCode]
+						.filter(Boolean).join(', ');
+
+					const studentBadge = u.Students > 0
+						? `<span class="student-badge"><i class="fas fa-user-graduate" style="font-size:.65rem;"></i> ${u.Students}</span>`
+						: `<span class="student-badge zero-badge">0</span>`;
+
+					const advisorBadge = u.Advisors > 0
+						? `<span class="advisor-badge"><i class="fas fa-chalkboard-user" style="font-size:.65rem;"></i> ${u.Advisors}</span>`
+						: `<span class="advisor-badge zero-badge">0</span>`;
+
+					const nullFlag = isNull
+						? `<span class="null-warning"><i class="fas fa-triangle-exclamation" style="font-size:.65rem;"></i> No ID</span>`
+						: '';
+
+					const tr = `<tr class="${isNull ? 'Null' : ''}" id="${u.Soid}">
+						<td>
+							<div class="uni-identity">
+								<div class="uni-avatar" style="background:linear-gradient(135deg,${grad[0]},${grad[1]});">${ini}</div>
+								<div>
+									<div class="uni-name-text Name">${name}</div>
+									${nullFlag}
+								</div>
+							</div>
+						</td>
+						<td>
+							${location
+								? `<div class="uni-location"><i class="fas fa-location-dot"></i> ${location}</div>`
+								: `<span style="color:#e2e8f0;">—</span>`}
+						</td>
+						<td class="right">${studentBadge}</td>
+						<td class="right">${advisorBadge}</td>
+						<td class="RowAction">
+							<button class="row-icon-btn edit-btn View" title="Edit name">
+								<i class="fas fa-pen-to-square"></i>
+							</button>
+						</td>
+						<td class="RowAction">
+							<button class="row-icon-btn del-btn Delete" title="Delete university">
+								<i class="fas fa-trash-can"></i>
+							</button>
+						</td>
+					</tr>`;
+					$('#UniversityList tbody').append(tr);
+				});
+
+				$('#StatTotal').text(universities.length);
+				$('#StatStudents').text(totalStudents);
+				$('#StatAdvisors').text(totalAdvisors);
+				$('#StatNull').text(nullCount);
+				$('#TotalUniversities').text(universities.length);
+				$('#UniversityList').tablesorter();
 			})
-			.catch(error => {
-				console.log(error);
-			})
-			.finally(() => {
-				$("#List tfoot").hide();
-			})
-	}
+			.catch(err => console.log(err))
+			.finally(() => $('#LoadingRow').hide());
+	};
 
 	const deleteUniversity = (e) => {
-		if (confirm("You are deleting an University.Continue ?")) {
-			var soid = $(e).closest("tr").attr("id");
-			const url = `api/Membership/University/${soid}`;
-			axiosHelper
-				.delete(url)
-				.then(() => {
-					$(e).closest("tr").remove();
-				})
-				.catch(error => {
-					console.log(error);
-				});
-		}
-	}
+		if (!confirm('Delete this university? This cannot be undone.')) return;
+		const soid = $(e).closest('tr').attr('id');
+		axiosHelper.delete(`api/Membership/University/${soid}`)
+			.then(() => {
+				$(e).closest('tr').remove();
+				$('#TotalUniversities').text(parseInt($('#TotalUniversities').text()) - 1);
+				$('#StatTotal').text(parseInt($('#StatTotal').text()) - 1);
+			})
+			.catch(err => console.log(err));
+	};
 
 	const editUniversity = (e) => {
-		$(e).text("done").removeClass("View").addClass("Edit");
-		var val = $(e).closest("tr").find(".Name").text();
-		$(e).closest("tr").find(".Name").html(`<input style="width: 100%;" type="text" value="${val}" />`);
-	}
+		$(e).closest('button')
+			.removeClass('edit-btn View').addClass('done-btn Edit')
+			.attr('title', 'Save').html('<i class="fas fa-check"></i>');
+		const nameEl = $(e).closest('tr').find('.Name');
+		const val    = nameEl.text().trim();
+		nameEl.html(`<input class="uni-name-input" type="text" value="${val}" />`);
+		nameEl.find('input').focus().select();
+	};
 
 	const validateChange = (e) => {
-		$(e).text("edit").removeClass("Edit").addClass("View");
-		var soid = $(e).closest("tr").attr("id");
-		var val = $(e).closest("tr").find("input").val();
-		$(e).closest("tr").find(".Name").html(val);
-		var data = {};
-		data.FieldName = "Name";
-		data.Data = val;
-		data.ObjectSoid = soid;
-		const url = `api/Membership/Universities/${soid}/Update`;
-		axiosHelper
-			.patch(url, data)
-			.then(() => {
-				$(e).closest("tr").find(".Name").text(val);
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+		$(e).closest('button')
+			.removeClass('done-btn Edit').addClass('edit-btn View')
+			.attr('title', 'Edit name').html('<i class="fas fa-pen-to-square"></i>');
+		const soid   = $(e).closest('tr').attr('id');
+		const nameEl = $(e).closest('tr').find('.Name');
+		const val    = nameEl.find('input').val();
+		nameEl.text(val);
+
+		axiosHelper.patch(`api/Membership/Universities/${soid}/Update`, {
+			FieldName: 'Name', Data: val, ObjectSoid: soid
+		}).catch(err => console.log(err));
+	};
 </script>
-<style>
-	tr.Null td {
-		background-color: lightcoral;
-	}
-</style>
