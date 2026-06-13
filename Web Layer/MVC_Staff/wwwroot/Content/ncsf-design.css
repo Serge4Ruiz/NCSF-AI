@@ -185,7 +185,7 @@ header #MessageContainer {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .nav-user-role {
-  font-size: 0.67rem; color: #475569; margin-top: 1px;
+  font-size: 0.67rem; color: #7891a8; margin-top: 1px;
 }
 
 /* ── Sidebar Nav Items ───────────────────────────────────── */
@@ -200,7 +200,7 @@ nav ul.Nav > li {
   border: none !important;
   border-radius: 8px !important;
   padding: 8px 12px !important;
-  color: #64748b !important;
+  color: #a8bdd0 !important;
   font-size: 0.79rem !important;
   font-weight: 500 !important;
   cursor: pointer !important;
@@ -218,7 +218,7 @@ nav ul.Nav > li {
   width: 28px;
   display: flex; align-items: center; justify-content: center;
   font-size: 0.82rem;
-  color: #475569;
+  color: #7891a8;
   flex-shrink: 0;
   transition: color 0.15s;
 }
@@ -228,13 +228,13 @@ nav ul.Nav > li {
 }
 .nav-chevron {
   font-size: 0.55rem;
-  color: #334155;
+  color: #5e7a92;
   transition: transform 0.2s;
 }
 
 nav ul.Nav > li:hover {
-  background-color: rgba(255,255,255,0.06) !important;
-  color: #cbd5e1 !important;
+  background-color: rgba(255,255,255,0.08) !important;
+  color: #e2e8f0 !important;
 }
 nav ul.Nav > li:hover .nav-item-icon { color: #0d9488; }
 nav ul.Nav > li:hover .nav-chevron { transform: rotate(90deg); }
@@ -269,7 +269,7 @@ nav ul.SubNav > li {
   border: none !important;
   border-radius: 7px !important;
   padding: 6px 10px 6px 12px !important;
-  color: #475569 !important;
+  color: #8ba5bc !important;
   font-size: 0.74rem !important;
   font-weight: 400 !important;
   cursor: pointer !important;
@@ -285,14 +285,14 @@ nav ul.SubNav > li {
   font-size: 0.68rem;
   width: 14px;
   text-align: center;
-  color: #334155;
+  color: #5e7a92;
   flex-shrink: 0;
   transition: color 0.15s;
 }
 
 nav ul.SubNav > li:hover {
-  background-color: rgba(255,255,255,0.05) !important;
-  color: #94a3b8 !important;
+  background-color: rgba(255,255,255,0.07) !important;
+  color: #cbd5e1 !important;
   padding-left: 16px !important;
 }
 nav ul.SubNav > li:hover .nav-sub-icon { color: #0d9488; }
@@ -315,7 +315,7 @@ nav ul.SubNav > li.Selected .nav-sub-icon { color: #2dd4bf; }
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #1e293b;
+  color: rgba(255,255,255,0.28);
   padding: 16px 14px 4px;
   pointer-events: none;
   user-select: none;
@@ -324,7 +324,7 @@ nav ul.SubNav > li.Selected .nav-sub-icon { color: #2dd4bf; }
   content: '';
   flex: 1;
   height: 1px;
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.08);
 }
 
 /* Sidebar footer */
@@ -336,7 +336,7 @@ nav ul.SubNav > li.Selected .nav-sub-icon { color: #2dd4bf; }
 .nav-footer-btn {
   display: flex; align-items: center; gap: 10px;
   padding: 8px 12px; border-radius: 8px;
-  color: #475569; font-size: 0.78rem; font-weight: 500;
+  color: #7891a8; font-size: 0.78rem; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
 .nav-footer-btn:hover {

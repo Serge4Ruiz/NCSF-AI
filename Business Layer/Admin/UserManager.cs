@@ -30,7 +30,7 @@ namespace NCSF.Portal.BusinessLayer.Admin
 				case "staging.ncsfscholarships.org":
 					credentials.Source = "Member";
 					return mgrUsers.Login(credentials);
-				case "localhost:27015":
+				case "localhost:27025":
 				case "nomination.ncsfscholarships.org":
 				case "nomination-staging.ncsfscholarships.org":
 					var user = mgrSchools.Login(credentials);
@@ -40,7 +40,7 @@ namespace NCSF.Portal.BusinessLayer.Admin
 					if (user != null)
 						return user;
 					break;
-				case "localhost:27025":
+				case "localhost:27015":
 				case "staff.ncsfscholarships.org":
 				case "staff-staging.ncsfscholarships.org":
 					credentials.Source = "Staff";

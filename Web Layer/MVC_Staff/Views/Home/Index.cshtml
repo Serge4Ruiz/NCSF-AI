@@ -1,15 +1,145 @@
-﻿@{
-	ViewBag.Title = "Northern California Scholarships Foundation";
+@{
+    ViewBag.Title = "Northern California Scholarships Foundation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<h2>Our Organization</h2>
-<img src="/Content/Images/NCSF_LOGO.jpg" height="224" width="231" style="padding: 5px; float: left; margin-bottom: 20px;" />
-<div class="Paragraph" style="margin-bottom: 0px;">“Only by work does man progress mentally. Only by suffering does man progress morally. Only by intelligent love does man serve humanity.”</div>
-<div class="Paragraph" style="text-align: right;">-Dr. Walter B. Scaife, Founder of the Scaife Scholarship Foundation</div>
-<div class="Paragraph">The Northern California Scholarship Foundations (NCSF) were begun in 1927 with a gift from Dr. Walter Bell Scaife. Dr. Scaife intended to aid able, worthy and ambitious public high school graduating seniors in their quest to secure a higher education. Since then, additional gifts have been received by the Trustees for distribution. NCSF is a not-for-profit organization and accepts private gifts from individuals who desire to contribute to the educational opportunities of deserving scholars.</div>
-<div class="Paragraph">Eligible students from public high schools in Northern California are nominated by their school, selected for an interview and selected by the Trustees to receive the scholarship. “Northern California” is defined, for the purpose of eligibility for an NCSF scholarship, as from the southern boundaries of Kern, San Luis Obispo and Inyo Counties north to the Oregon border. Invitations to nominate are mailed to these public high schools in mid-December each year. Each school may nominate a single graduating senior based on academic achievement, community engagement and financial need. A portion of both the nomination and application processes are completed online with supporting documents being submitted in hard copy. No nomination or application will be considered complete until both the online information and supporting documentation are received.</div>
-<div class="Paragraph">No unsolicited nominations or applications are accepted.</div>
-<h2>Our History</h2>
-<div class="Paragraph">Dr. William B. Scaife was born in Pittsburg in 1858. He was a 32o Knight Commander Court of Honor Scottish Rite Mason, a scholar, a professor and lecturer, a businessman, and a patron of the arts and sciences. He traveled throughout the world and at one point during WWI he served as an unpaid volunteer interpreter to various European institutions.</div>
-<div class="Paragraph">One of Dr. Scaife’s most outstanding and generous contributions was the formation of this scholarship foundation. He desired to assist worthy high school graduates whose parents were unable to provide the necessary funds for a college education, and from 1927 to 1936, he financed the scholarships personally, paying $25 a month to each scholarship recipient for a total of $250 a year. After his death in 1936, his entire estate was set up as a capital fund for the Foundation.</div>
-<div class="Paragraph">The Foundation is very proud of its history. To understand the growth of the foundation Dr. Scaife started with one student receiving $250.00 per year, the various Foundations overseen by the Trustees now support more than 230 scholars who attend universities all over the world. Each scholar receives disbursements in the amount of $8,000 per year for the traditional four year undergraduate course of study making the value of each student’s scholarship $32,000. The Foundation has assisted well over 2,000 students over its 80+ years of continuous operation.</div>
-<div class="Paragraph">Dr. Scaife once wrote that the value of the foundations’ endowments “is not to be measured in dollars, but in the manner of life led, conduct in the family and usefulness in the community.” He expected scholarship recipients to earn some portion of their educational expenses, and once outside of school, to become prosperous leading members of society.</div>
+
+<!-- ══ HERO ══ -->
+<div class="pub-hero">
+    <div class="pub-hero-inner">
+        <div class="pub-hero-badge"><i class="fas fa-star"></i> Staff Portal</div>
+        <h1 class="pub-hero-h1">Northern California<br><em>Scholarships Foundation</em></h1>
+        <p class="pub-hero-sub">Empowering students through education since 1927. Explore our scholarship programs, history, and how to apply.</p>
+    </div>
+</div>
+
+<main class="pub-main">
+
+    <!-- ══ STATS ══ -->
+    <div class="pub-stats">
+        <div class="pub-stat">
+            <span class="pub-stat-n">1927</span>
+            <div class="pub-stat-l">Year Founded</div>
+        </div>
+        <div class="pub-stat">
+            <span class="pub-stat-n">230+</span>
+            <div class="pub-stat-l">Scholars Supported</div>
+        </div>
+        <div class="pub-stat">
+            <span class="pub-stat-n">2,000+</span>
+            <div class="pub-stat-l">Students Assisted</div>
+        </div>
+        <div class="pub-stat">
+            <span class="pub-stat-n">$32K</span>
+            <div class="pub-stat-l">Per Scholarship</div>
+        </div>
+    </div>
+
+    <!-- ══ OUR ORGANIZATION ══ -->
+    <div class="pub-card">
+        <div class="pub-card-hd">
+            <span class="hd-icon"><i class="fas fa-building-columns"></i></span>
+            Our Organization
+        </div>
+        <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">
+            <div style="flex:0 0 auto;">
+                <img src="/Content/Images/NCSF_LOGO.jpg" alt="NCSF Logo" style="width:115px;border-radius:12px;box-shadow:0 4px 16px rgba(13,148,136,0.13);border:1.5px solid #99f6e4;" />
+            </div>
+            <div style="flex:1;min-width:220px;">
+                <div class="pub-quote">
+                    "Only by work does man progress mentally. Only by suffering does man progress morally. Only by intelligent love does man serve humanity."
+                    <div class="pub-quote-by">— Dr. Walter B. Scaife, Founder of the Scaife Scholarship Foundation</div>
+                </div>
+                <p class="pub-p">
+                    The Northern California Scholarship Foundations (NCSF) were begun in 1927 with a gift from Dr. Walter Bell Scaife.
+                    Dr. Scaife intended to aid able, worthy and ambitious public high school graduating seniors in their quest to secure
+                    a higher education. Since then, additional gifts have been received by the Trustees for distribution. NCSF is a
+                    not-for-profit organization and accepts private gifts from individuals who desire to contribute to the educational
+                    opportunities of deserving scholars.
+                </p>
+                <p class="pub-p">
+                    Eligible students from public high schools in Northern California are nominated by their school, selected for an
+                    interview and selected by the Trustees to receive the scholarship. "Northern California" is defined, for the purpose
+                    of eligibility for an NCSF scholarship, as from the southern boundaries of Kern, San Luis Obispo and Inyo Counties
+                    north to the Oregon border. Invitations to nominate are mailed to these public high schools in mid-December each year.
+                    Each school may nominate a single graduating senior based on academic achievement, community engagement and financial need.
+                    A portion of both the nomination and application processes are completed online with supporting documents being submitted
+                    in hard copy. No nomination or application will be considered complete until both the online information and supporting
+                    documentation are received.
+                </p>
+                <p class="pub-p">No unsolicited nominations or applications are accepted.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ OUR HISTORY ══ -->
+    <div class="pub-card">
+        <div class="pub-card-hd">
+            <span class="hd-icon"><i class="fas fa-clock-rotate-left"></i></span>
+            Our History
+        </div>
+        <div class="pub-timeline">
+            <div class="pub-tl-item">
+                <div class="pub-tl-left">
+                    <div class="pub-tl-dot"></div>
+                    <div class="pub-tl-line"></div>
+                </div>
+                <div class="pub-tl-content">
+                    <div class="pub-tl-text">
+                        <strong style="color:#0d9488;font-weight:800;display:block;margin-bottom:4px;">Dr. William B. Scaife</strong>
+                        Dr. William B. Scaife was born in Pittsburg in 1858. He was a 32º Knight Commander Court of Honor Scottish Rite Mason,
+                        a scholar, a professor and lecturer, a businessman, and a patron of the arts and sciences. He traveled throughout the
+                        world and at one point during WWI he served as an unpaid volunteer interpreter to various European institutions.
+                    </div>
+                </div>
+            </div>
+            <div class="pub-tl-item">
+                <div class="pub-tl-left">
+                    <div class="pub-tl-dot"></div>
+                    <div class="pub-tl-line"></div>
+                </div>
+                <div class="pub-tl-content">
+                    <div class="pub-tl-text">
+                        <strong style="color:#0d9488;font-weight:800;display:block;margin-bottom:4px;">Foundation Established – 1927</strong>
+                        One of Dr. Scaife's most outstanding and generous contributions was the formation of this scholarship foundation.
+                        He desired to assist worthy high school graduates whose parents were unable to provide the necessary funds for a
+                        college education, and from 1927 to 1936, he financed the scholarships personally, paying $25 a month to each
+                        scholarship recipient for a total of $250 a year. After his death in 1936, his entire estate was set up as a
+                        capital fund for the Foundation.
+                    </div>
+                </div>
+            </div>
+            <div class="pub-tl-item">
+                <div class="pub-tl-left">
+                    <div class="pub-tl-dot"></div>
+                    <div class="pub-tl-line"></div>
+                </div>
+                <div class="pub-tl-content">
+                    <div class="pub-tl-text">
+                        <strong style="color:#0d9488;font-weight:800;display:block;margin-bottom:4px;">80+ Years of Continuous Operation</strong>
+                        The Foundation is very proud of its history. To understand the growth of the foundation — Dr. Scaife started with
+                        one student receiving $250.00 per year; the various Foundations overseen by the Trustees now support more than
+                        230 scholars who attend universities all over the world. Each scholar receives disbursements in the amount of
+                        $8,000 per year for the traditional four year undergraduate course of study making the value of each student's
+                        scholarship $32,000. The Foundation has assisted well over 2,000 students over its 80+ years of continuous operation.
+                    </div>
+                </div>
+            </div>
+            <div class="pub-tl-item">
+                <div class="pub-tl-left">
+                    <div class="pub-tl-dot"></div>
+                    <div class="pub-tl-line"></div>
+                </div>
+                <div class="pub-tl-content">
+                    <div class="pub-tl-text">
+                        <strong style="color:#0d9488;font-weight:800;display:block;margin-bottom:4px;">The Scaife Legacy</strong>
+                        Dr. Scaife once wrote that the value of the foundations' endowments "is not to be measured in dollars, but in the
+                        manner of life led, conduct in the family and usefulness in the community." He expected scholarship recipients to
+                        earn some portion of their educational expenses, and once outside of school, to become prosperous leading members
+                        of society.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>

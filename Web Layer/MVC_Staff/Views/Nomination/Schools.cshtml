@@ -1,44 +1,130 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Schools";
 }
-<div class="ButtonsPanel">
-	<button type="button" id="BtnActiveArchiveToggle" class="Menu">Archived</button>
-	<button type="button" class="Active" onclick="addSchool()">Add School</button>
-	<button type="button" class="Active" onclick="resetSchools()" title="Creates new Access Code and Password for all Schools">Reset School</button>
-	<button type="button" class="Active" onclick="download()">Download</button>
-	<button type="button" id="BtnRebuild" class="Active" onclick="rebuild()">Rebuild</button>
-	<div id="Wait"></div>
+
+<!-- ── Page Header ── -->
+<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px;">
+	<div style="display:flex;align-items:center;gap:12px;">
+		<div style="width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#0d9488,#0f766e);
+		            display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;
+		            flex-shrink:0;box-shadow:0 4px 12px rgba(13,148,136,0.35);">
+			<i class="fas fa-school"></i>
+		</div>
+		<div>
+			<h1 style="font-size:1.2rem;font-weight:800;color:#0f172a;margin:0;letter-spacing:-0.02em;line-height:1.2;">
+				Schools
+			</h1>
+			<div style="font-size:0.73rem;color:#64748b;margin-top:3px;">
+				<i class="fas fa-list" style="margin-right:4px;color:#0d9488;"></i>
+				<span id="Count" style="font-weight:700;color:#0f172a;"></span>
+				<span id="CountLabel"> schools found</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- Toolbar -->
+	<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+		<button type="button" id="BtnActiveArchiveToggle"
+		        style="display:inline-flex;align-items:center;gap:7px;background:#fff;color:#64748b;
+		               border:1px solid #e2e8f0;border-radius:8px;padding:7px 14px;font-size:0.78rem;
+		               font-weight:600;cursor:pointer;transition:all 0.15s;"
+		        onmouseover="this.style.borderColor='#94a3b8';" onmouseout="this.style.borderColor='#e2e8f0';">
+			<i class="fas fa-box-archive"></i> Archived
+		</button>
+		<button type="button" onclick="addSchool();"
+		        style="display:inline-flex;align-items:center;gap:7px;background:#fff;color:#0d9488;
+		               border:1px solid #99f6e4;border-radius:8px;padding:7px 14px;font-size:0.78rem;
+		               font-weight:600;cursor:pointer;transition:all 0.15s;"
+		        onmouseover="this.style.background='#f0fdfa';" onmouseout="this.style.background='#fff';">
+			<i class="fas fa-plus"></i> Add School
+		</button>
+		<button type="button" onclick="resetSchools();"
+		        title="Creates new Access Code and Password for all Schools"
+		        style="display:inline-flex;align-items:center;gap:7px;background:#fff;color:#f59e0b;
+		               border:1px solid #fde68a;border-radius:8px;padding:7px 14px;font-size:0.78rem;
+		               font-weight:600;cursor:pointer;transition:all 0.15s;"
+		        onmouseover="this.style.background='#fffbeb';" onmouseout="this.style.background='#fff';">
+			<i class="fas fa-key"></i> Reset School
+		</button>
+		<button type="button" onclick="download();"
+		        style="display:inline-flex;align-items:center;gap:7px;background:#fff;color:#3b82f6;
+		               border:1px solid #bfdbfe;border-radius:8px;padding:7px 14px;font-size:0.78rem;
+		               font-weight:600;cursor:pointer;transition:all 0.15s;"
+		        onmouseover="this.style.background='#eff6ff';" onmouseout="this.style.background='#fff';">
+			<i class="fas fa-download"></i> Download
+		</button>
+		<button type="button" id="BtnRebuild" onclick="rebuild();"
+		        style="display:inline-flex;align-items:center;gap:7px;background:#fff;color:#8b5cf6;
+		               border:1px solid #ddd6fe;border-radius:8px;padding:7px 14px;font-size:0.78rem;
+		               font-weight:600;cursor:pointer;transition:all 0.15s;"
+		        onmouseover="this.style.background='#f5f3ff';" onmouseout="this.style.background='#fff';">
+			<i class="fas fa-wrench"></i> Rebuild
+		</button>
+		<div id="Wait" style="font-size:0.75rem;color:#0d9488;"></div>
+	</div>
 </div>
-<div>Found: <span id="Count"></span></div>
-<div class="Data">
-	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="List">
-		<colgroup>
-			<col />
-			<col />
-			<col style="white-space: nowrap;" />
-		</colgroup>
-		<thead>
-			<tr>
-				<th>Name</th>
-				<th>Contact</th>
-				<th>Students</th>
-				<th>Phone Number</th>
-				<th>City</th>
-				<th>Zip Code</th>
-				<th>Verified</th>
-				<th>User Name</th>
-				<th>Password</th>
-			</tr>
-		</thead>
-		<tbody></tbody>
-	</table>
+
+<!-- ── Schools Table Card ── -->
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;
+            box-shadow:0 2px 14px rgba(0,0,0,0.06);overflow:hidden;margin-bottom:16px;">
+	<div style="padding:13px 18px;border-bottom:1px solid #f1f5f9;background:#fafbfc;
+	            font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;
+	            display:flex;align-items:center;gap:7px;">
+		<i class="fas fa-table" style="color:#0d9488;"></i> School Directory
+	</div>
+	<div style="overflow-x:auto;">
+		<table border="0" cellpadding="0" cellspacing="0"
+		       class="Data Highlight TableSorter" id="List" style="width:100%;white-space:nowrap;">
+			<colgroup>
+				<col />
+				<col />
+				<col style="white-space:nowrap;" />
+			</colgroup>
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Contact</th>
+					<th style="text-align:right;">Students</th>
+					<th>Phone Number</th>
+					<th>City</th>
+					<th>Zip Code</th>
+					<th style="text-align:center;">Verified</th>
+					<th>User Name</th>
+					<th>Password</th>
+					<th colspan="3"></th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+		</table>
+	</div>
 </div>
-<div id="ReportPanel" style="display: none; margin-top: 10px; padding: 10px; border: 1px solid #999;">
-	<div class="Link" onclick="clearReport()">clear</div>
-	<pre id="RebuildReport"></pre>
+
+<!-- ── Rebuild Report Panel ── -->
+<div id="ReportPanel" style="display:none;margin-bottom:16px;">
+	<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.05);overflow:hidden;">
+		<div style="padding:11px 16px;border-bottom:1px solid #f1f5f9;background:#fafbfc;
+		            display:flex;align-items:center;justify-content:space-between;">
+			<div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#64748b;
+			            display:flex;align-items:center;gap:6px;">
+				<i class="fas fa-terminal" style="color:#8b5cf6;"></i> Rebuild Log
+			</div>
+			<div class="Link" onclick="clearReport();"
+			     style="font-size:0.72rem;color:#ef4444;cursor:pointer;font-weight:600;
+			            display:flex;align-items:center;gap:5px;"
+			     onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
+				<i class="fas fa-xmark"></i> Clear
+			</div>
+		</div>
+		<pre id="RebuildReport"
+		     style="margin:0;padding:14px 18px;font-size:0.75rem;color:#334155;
+		            background:#f8fafc;white-space:pre-wrap;max-height:260px;overflow-y:auto;
+		            font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6;"></pre>
+	</div>
 </div>
-<div style="height: 40px;"></div>
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
 	$(document).ready(() => {
 		bindSchools();
@@ -62,26 +148,26 @@
 				$(`#Count`).text(schools.length);
 				schools.forEach(school => {
 					var tr = `<tr id="tr-${school.Soid}" class="${(school.Active ? "Active" : "Archived")}" soid="${school.Soid}" name="${school.Name}" username="${school.UserName}" password="${school.Password}">`;
-					tr += `<td class="Edit" title="Edit School">${displayValue(school.Name)}</td>`
+					tr += `<td class="Edit" title="Edit School" style="font-weight:600;color:#0d9488;cursor:pointer;">${displayValue(school.Name)}</td>`
 					if (school.EmailAddress != null) {
-						tr += `<td><a href="mailto:${school.EmailAddress}" target="_blank">${displayValue(school.Contact)}</a></td>`
+						tr += `<td><a href="mailto:${school.EmailAddress}" target="_blank" style="color:#3b82f6;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${displayValue(school.Contact)}</a></td>`
 					} else {
-						tr += `<td>${school.Contact ?? ''}</td>`;
+						tr += `<td style="color:#475569;">${school.Contact ?? ''}</td>`;
 					}
-					tr += `<td align="right">${school.StudentsCount}</td>`;
-					tr += `<td>${school.PhoneNumber ?? ''}</td>`;
-					tr += `<td>${school.City ?? ''}</td>`;
-					tr += `<td>${school.ZipCode ?? ''}</td>`;
-					tr += `<td align="center"><i class="far fa-${(school.Verified ? 'square-check' : 'square')}"></i></td>`;
-					tr += `<td class="Access Mono" title="Jump to School login">${displayValue(school.UserName)}</td>`
-					tr += `<td style="font-family: monospace; font-size: 9pt;">${displayValue(school.Password)}</td>`
-					tr += `<td class="RowAction View">view</td>`
+					tr += `<td align="right" style="font-weight:600;color:#0f172a;">${school.StudentsCount}</td>`;
+					tr += `<td style="color:#475569;">${school.PhoneNumber ?? ''}</td>`;
+					tr += `<td style="color:#475569;">${school.City ?? ''}</td>`;
+					tr += `<td style="color:#64748b;">${school.ZipCode ?? ''}</td>`;
+					tr += `<td align="center"><i class="far fa-${(school.Verified ? 'square-check' : 'square')}" style="color:${school.Verified ? '#0d9488' : '#cbd5e1'};font-size:1rem;"></i></td>`;
+					tr += `<td class="Access Mono" title="Jump to School login" style="font-family:ui-monospace,monospace;font-size:0.75rem;color:#2563eb;cursor:pointer;">${displayValue(school.UserName)}</td>`
+					tr += `<td style="font-family:ui-monospace,monospace;font-size:0.75rem;color:#64748b;">${displayValue(school.Password)}</td>`
+					tr += `<td class="RowAction View" style="color:#0d9488;">view</td>`
 					if (school.Active) {
-						tr += `<td class="RowAction Action">archive</td>`;
+						tr += `<td class="RowAction Action" style="color:#f59e0b;">archive</td>`;
 					} else {
-						tr += `<td class="RowAction Action">restore</td>`;
+						tr += `<td class="RowAction Action" style="color:#3b82f6;">restore</td>`;
 					}
-					tr += `<td class="RowAction Delete">delete</td>`;
+					tr += `<td class="RowAction Delete" style="color:#ef4444;">delete</td>`;
 					tr += `</tr>`;
 					$("#List tbody").append(tr);
 				})
@@ -92,13 +178,20 @@
 	}
 
 	const toggleActive = (e) => {
-		var current = $(e).text();
+		var current = $(e).text().trim().replace('  Archived', 'Archived').replace('  Active', 'Active');
+		// normalize: read just the text portion
+		current = $(e).text().includes('Archived') ? 'Archived' : 'Active';
 		var dest = "Archived";
 		if (current == dest)
 			dest = "Active"
 		$(`.${dest}`).hide();
 		$(`.${current}`).show();
-		$(e).text(dest);
+		// update button label
+		if (dest === 'Archived') {
+			$(e).html('<i class="fas fa-box-archive"></i> Archived');
+		} else {
+			$(e).html('<i class="fas fa-eye"></i> Active');
+		}
 	}
 
 	const toggleSchool = (e) => {
@@ -110,10 +203,13 @@
 			axiosHelper
 				.patch(url)
 				.then(() => {
-					if (active)
+					if (active) {
 						$(e).text('restore');
-					else
+						$(e).css('color', '#3b82f6');
+					} else {
 						$(e).text('archive');
+						$(e).css('color', '#f59e0b');
+					}
 					$(e).closest('tr').hide();
 					$(e).closest('tr').toggleClass('Active Archived')
 				})
@@ -141,7 +237,7 @@
 
 	const closeSchool = (e) => {
 		var id = $(e).closest("tr").attr("id").replace("tr-", "");
-		$(e).text("view").toggleClass("View Close");
+		$(e).text("view").css('color', '#0d9488').toggleClass("View Close");
 		$(`#trD-${id}`).remove();
 	}
 
@@ -175,7 +271,7 @@
 	}
 
 	const viewSchool = (e) => {
-		$(e).text("close").toggleClass("View Close");
+		$(e).text("close").css('color', '#94a3b8').toggleClass("View Close");
 		const id = $(e).closest("tr").attr("id").replace("tr-", "");
 		const url = `/api/Nomination/School/${id}`;
 		axiosHelper
@@ -183,83 +279,72 @@
 			.then(result => {
 				var school = result.data;
 				var tr = `<tr id="trD-${id}" class="Details">`;
-				tr += `<td class="Details" colspan="8">`;
-				tr += `<div class="ViewPanel">`;
-				tr += `<div class="Section">`;
-				tr += `<div style="display: flex;">`;
-				tr += `<div class="Caption">District</div>`;
-				tr += `<div class="Value">${displayValue(school.District)}</div>`;
-				tr += `<div class="Caption">User Name</div>`;
-				tr += `<div class="Value">${school.UserName}</div>`;
-				tr += `<div class="Caption">Password</div>`;
-				tr += `<div class="Value">${school.Password}</div>`;
+				tr += `<td class="Details" colspan="12" style="padding:0;border-top:none;">`;
+				tr += `<div class="ViewPanel" style="background:#f8fafc;border-top:2px solid #e2e8f0;padding:18px 22px;">`;
+
+				// Meta row
+				tr += `<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;">`;
+				tr += `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;">District</span><span style="font-size:0.82rem;font-weight:600;color:#1e293b;">${displayValue(school.District)}</span></div>`;
+				tr += `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;">Username</span><span style="font-size:0.78rem;font-family:ui-monospace,monospace;color:#2563eb;">${school.UserName}</span></div>`;
+				tr += `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;">Password</span><span style="font-size:0.78rem;font-family:ui-monospace,monospace;color:#64748b;">${school.Password}</span></div>`;
 				tr += `</div>`;
-				tr += `</div>`;
-				tr += `<div class="Section">`;
-				tr += `<table border="0" cellpadding="0" cellspacing="0" class="NoBorder">`;
-				tr += `<tr valign="top">`;
-				tr += `<td>`;
-				tr += `<div class="Caption">Addresses</div>`;
-				tr += `</td>`;
-				tr += `<td>`;
+
+				// Detail grid
+				tr += `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;flex-wrap:wrap;">`;
+
+				// Addresses
+				tr += `<div>`;
+				tr += `<div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:6px;"><i class="fas fa-location-dot" style="color:#0d9488;margin-right:4px;"></i>Addresses</div>`;
 				school.Addresses.forEach(address => {
 					var cssClass = address.Active ? 'Active' : 'Inactive';
-					let primary = address.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
-					tr += `<div class="${cssClass}"><span class="Monotype"></span> ${primary}[${address.Type}] ${address.Street} - ${address.City}, ${address.State} ${address.Zip}</div>`;
-				})
-				tr += `</td>`;
-				tr += `</tr>`;
-				tr += `<tr valign="top">`;
-				tr += `<td>`;
-				tr += `<div class="Caption">Phone Numbers</div>`;
-				tr += `</td>`;
-				tr += `<td>`;
+					let primary = address.Primary ? `<i class="fas fa-1 Main" title="Primary" style="color:#0d9488;margin-right:3px;font-size:0.7rem;"></i>` : '<span class="NotMain" style="display:inline-block;width:14px;"></span>';
+					tr += `<div class="${cssClass}" style="font-size:0.76rem;color:#475569;padding:3px 0;display:flex;align-items:flex-start;gap:4px;"><span style="opacity:0.4;font-size:0.65rem;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;flex-shrink:0;">${address.Type}</span>${primary}${address.Street} — ${address.City}, ${address.State} ${address.Zip}</div>`;
+				});
+				tr += `</div>`;
+
+				// Phone Numbers
+				tr += `<div>`;
+				tr += `<div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:6px;"><i class="fas fa-phone" style="color:#0d9488;margin-right:4px;"></i>Phone Numbers</div>`;
 				school.PhoneNumbers.forEach(phoneNumber => {
 					var cssClass = phoneNumber.Active ? 'Active' : 'Inactive';
-					let primary = phoneNumber.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
-					var name = isNullOrEmpty(phoneNumber.Name) ? '' : `<span class="Name">${phoneNumber.Name}</span>`;
-					tr += `<div class="${cssClass}">${primary}${name}[${phoneNumber.Type}] ${phoneNumber.Number}</div>`;
-				})
-				tr += `</td>`;
-				tr += `</tr>`;
-				tr += `<tr valign="top">`;
-				tr += `<td>`;
-				tr += `<div class="Caption">Email Addresses</div>`;
-				tr += `</td>`;
-				tr += `<td>`;
+					let primary = phoneNumber.Primary ? `<i class="fas fa-1 Main" title="Primary" style="color:#0d9488;margin-right:3px;font-size:0.7rem;"></i>` : '<span class="NotMain" style="display:inline-block;width:14px;"></span>';
+					var name = isNullOrEmpty(phoneNumber.Name) ? '' : `<span class="Name" style="font-weight:600;margin-right:4px;">${phoneNumber.Name}</span>`;
+					tr += `<div class="${cssClass}" style="font-size:0.76rem;color:#475569;padding:3px 0;display:flex;align-items:center;gap:4px;"><span style="opacity:0.4;font-size:0.65rem;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;flex-shrink:0;">${phoneNumber.Type}</span>${primary}${name}${phoneNumber.Number}</div>`;
+				});
+				tr += `</div>`;
+
+				// Email Addresses
+				tr += `<div>`;
+				tr += `<div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:6px;"><i class="fas fa-envelope" style="color:#0d9488;margin-right:4px;"></i>Email Addresses</div>`;
 				school.EmailAddresses.forEach(emailAddress => {
 					var cssClass = emailAddress.Active ? 'Active' : 'Inactive';
-					let primary = emailAddress.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
-					var name = isNullOrEmpty(emailAddress.Name) ? '' : `<span class="Name">${emailAddress.Name}</span>`;
-					tr += `<div class="${cssClass}">${primary}${name}[${emailAddress.Type}] ${emailAddress.Address}</div>`;
-				})
-				tr += `</td>`;
-				tr += `</tr>`;
-				tr += `<tr valign="top">`;
-				tr += `<td>`;
-				tr += `<div class="Caption">Students</div>`;
-				tr += `</td>`;
-				tr += `<td>`;
-				tr += '<table>';
-				tr += '<tbody>';
-				school.Students.sort((a, b) => b.YearInNCSF - a.YearInNCSF).forEach(student => {
-					tr += '<tr>';
-					tr += `<td class="Mono">${student.Soid}</td>`;
-					tr += `<td class="Mono">${student.NominationSoid}</td>`;
-					tr += `<td>${student.YearInNCSF}</td>`;
-					tr += `<td><a href='/Nomination/Nomination/${student.NominationSoid}'>${displayValue(student.FullName)}</a></td>`;
-					tr += `<td>${student.Status}</td>`;
-					tr += '</tr>';
-				})
-				tr += '</tbody>';
-				tr += '</table>';
-				tr += `</td>`;
-				tr += `</tr>`;
-				tr += `</table>`;
+					let primary = emailAddress.Primary ? `<i class="fas fa-1 Main" title="Primary" style="color:#0d9488;margin-right:3px;font-size:0.7rem;"></i>` : '<span class="NotMain" style="display:inline-block;width:14px;"></span>';
+					var name = isNullOrEmpty(emailAddress.Name) ? '' : `<span class="Name" style="font-weight:600;margin-right:4px;">${emailAddress.Name}</span>`;
+					tr += `<div class="${cssClass}" style="font-size:0.76rem;padding:3px 0;display:flex;align-items:center;gap:4px;"><span style="opacity:0.4;font-size:0.65rem;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;flex-shrink:0;">${emailAddress.Type}</span>${primary}${name}<a href="mailto:${emailAddress.Address}" style="color:#3b82f6;text-decoration:none;">${emailAddress.Address}</a></div>`;
+				});
 				tr += `</div>`;
-				tr += `</div>`;
-				tr += `</td>`;
-				tr += `</tr>`;
+
+				tr += `</div>`; // end grid
+
+				// Students
+				if (school.Students && school.Students.length > 0) {
+					tr += `<div style="margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0;">`;
+					tr += `<div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:8px;"><i class="fas fa-user-graduate" style="color:#0d9488;margin-right:4px;"></i>Students</div>`;
+					tr += `<table border="0" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">`;
+					tr += `<tbody>`;
+					school.Students.sort((a, b) => b.YearInNCSF - a.YearInNCSF).forEach(student => {
+						tr += `<tr style="border-bottom:1px solid #f1f5f9;">`;
+						tr += `<td class="Mono" style="font-size:0.68rem;color:#94a3b8;font-family:ui-monospace,monospace;padding:4px 8px 4px 0;">${student.Soid}</td>`;
+						tr += `<td class="Mono" style="font-size:0.68rem;color:#94a3b8;font-family:ui-monospace,monospace;padding:4px 8px;">${student.NominationSoid}</td>`;
+						tr += `<td style="font-size:0.75rem;color:#64748b;padding:4px 8px;">${student.YearInNCSF}</td>`;
+						tr += `<td style="padding:4px 8px;"><a href='/Nomination/Nomination/${student.NominationSoid}' style="font-size:0.78rem;color:#3b82f6;text-decoration:none;font-weight:500;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${displayValue(student.FullName)}</a></td>`;
+						tr += `<td style="padding:4px 8px;"><span style="font-size:0.7rem;font-weight:600;padding:2px 8px;border-radius:20px;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;">${student.Status}</span></td>`;
+						tr += `</tr>`;
+					});
+					tr += `</tbody></table></div>`;
+				}
+
+				tr += `</div></td></tr>`;
 				$(`#tr-${id}`).after(tr);
 			})
 			.catch(error => {
@@ -322,9 +407,39 @@
 	}
 </script>
 <style>
-	.Access { cursor: pointer; color: blue; }
-	.Access.Mono { font-family: monospace; font-size: 9pt; }
-	#ActiveArchiveToggle { cursor: pointer; color: Blue }
+	/* Username — clickable teal */
+	.Access { cursor: pointer; }
+	.Access.Mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; color: #2563eb; }
+
+	/* Archived rows hidden by default */
 	.Archived { display: none; }
-	div.Link { color: blue; text-decoration: underline; cursor: pointer; }
+
+	/* Row action cells */
+	.RowAction {
+		font-size: 0.72rem;
+		font-weight: 600;
+		cursor: pointer;
+		padding: 3px 8px !important;
+		white-space: nowrap;
+		user-select: none;
+		border-radius: 4px;
+		transition: background 0.12s;
+	}
+	.RowAction:hover { background: #f1f5f9; }
+	.RowAction.View  { color: #0d9488; }
+	.RowAction.Close { color: #94a3b8; }
+	.RowAction.Delete { color: #ef4444; }
+
+	/* Detail expand row */
+	tr.Details td { background: #f8fafc !important; }
+
+	/* Rebuild button disabled state */
+	#BtnRebuild.BtnDelete { opacity: 0.5; cursor: not-allowed; }
+
+	/* Table row hover */
+	#List tbody tr.Active:hover td { background: #f0fdfa !important; }
+	#List tbody tr.Archived:hover td { background: #fafbfc !important; }
+
+	/* Link style in report */
+	div.Link { color: #ef4444; text-decoration: none; cursor: pointer; font-weight: 600; }
 </style>

@@ -6,7 +6,7 @@
 			"environmentVariables": {
 				"ASPNETCORE_ENVIRONMENT": "Development"
 			},
-			"applicationUrl": "https://localhost:27015;http://localhost:27014"
+			"applicationUrl": "https://localhost:27025;http://localhost:27024"
 		},
 		"IIS Express": {
 			"commandName": "IISExpress",
@@ -20,8 +20,8 @@
 		"windowsAuthentication": false,
 		"anonymousAuthentication": true,
 		"iisExpress": {
-			"applicationUrl": "http://localhost:27014/",
-			"sslPort": 27015
+			"applicationUrl": "http://localhost:27024/",
+			"sslPort": 27025
 		}
 	}
 }

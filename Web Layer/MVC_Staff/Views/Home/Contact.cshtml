@@ -1,9 +1,51 @@
-﻿@{
-	ViewBag.Title = "Contact";
+@{
+    ViewBag.Title = "Contact";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<h2>Contact</h2>
-<p>Northern California Scholarship Foundations</p>
-<div>440 Grand Avenue, Suite 402</div>
-<div>Oakland, CA 94610</div>
-<div><a href="mailto:ncsf@pacbell.net">ncsf@pacbell.net</a></div>
-<p>To contact the Alumni Association, please visit <a href="http://www.ncsfalumni.org" target="_blank">www.ncsfalumni.org</a></p>
+
+<!-- ══ HERO ══ -->
+<div class="pub-hero">
+    <div class="pub-hero-inner">
+        <div class="pub-hero-badge"><i class="fas fa-envelope"></i> Contact</div>
+        <h1 class="pub-hero-h1">Get in <em>Touch</em></h1>
+        <p class="pub-hero-sub">Reach out to the Foundation or the Alumni Association with any questions about scholarships or membership.</p>
+    </div>
+</div>
+
+<main class="pub-main">
+
+    <div class="pub-card">
+        <div class="pub-card-hd">
+            <span class="hd-icon"><i class="fas fa-address-book"></i></span>
+            Contact Information
+        </div>
+        <div class="pub-contact-grid">
+            <div class="pub-contact-block">
+                <div class="pub-contact-block-hd">
+                    <i class="fas fa-building"></i>
+                    Foundation Office
+                </div>
+                <div class="pub-contact-line">
+                    <strong style="display:block;margin-bottom:10px;color:#0f172a;font-size:0.93rem;">Northern California Scholarship Foundations</strong>
+                    440 Grand Avenue, Suite 402<br>
+                    Oakland, CA 94610<br><br>
+                    <i class="fas fa-envelope" style="color:#0d9488;width:18px;"></i>
+                    <a href="mailto:ncsf@pacbell.net">ncsf@pacbell.net</a>
+                </div>
+            </div>
+            <div class="pub-contact-block">
+                <div class="pub-contact-block-hd">
+                    <i class="fas fa-users"></i>
+                    Alumni Association
+                </div>
+                <div class="pub-contact-line">
+                    <strong style="display:block;margin-bottom:10px;color:#0f172a;font-size:0.93rem;">NCSF Alumni Association</strong>
+                    To contact the Alumni Association, please visit:<br><br>
+                    <i class="fas fa-globe" style="color:#0d9488;width:18px;"></i>
+                    <a href="http://www.ncsfalumni.org" target="_blank">www.ncsfalumni.org</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>

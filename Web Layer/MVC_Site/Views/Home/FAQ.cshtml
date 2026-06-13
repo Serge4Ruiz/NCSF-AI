@@ -1,24 +1,107 @@
-﻿@{
-	ViewBag.Title = "FAQ";
+@{
+    ViewBag.Title = "FAQ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<style>
-	div.Q { font-weight: bold; }
-	div.A { margin-bottom: 10px; }
-</style>
-<h2>Frequently Asked Questions</h2>
-<p>The following applies to undergraduates, 5th year scholars and alumni scholars. If you are an alumni scholar without an advisor, please contact the foundation office as soon as possible, and we will pair you with an advisor:</p>
-<div class="Q">Q: When are scholarship checks distributed?</div>
-<div class="A">A: Scholarship checks are sent to students on October 1st, December 1st, February 1st, and April 1st. These payment dates are the same every year.</div>
-<div class="Q">Q: What is the payment amount for each scholarship check?</div>
-<div class="A">A: In the year 2008 and near future, students receive four scholarship checks of $2,000 throughout the academic school year. This makes a total of $8,000 per year with a $32,000 total over four years. If you are a 5th year or alumni scholar, this amount may be different depending on your award amount decided by the Alumni Association.</div>
-<div class="Q">Q: When are official and unofficial transcripts due?</div>
-<div class="A">A: Official transcripts are due at the end of the academic school year and to be mailed to the foundation office. If you are a student on probation, an official transcript is due at the end of each quarter/semester, along with a complete transcript at the end of the academic year. The January transcript must include your official grades from the fall term.</div>
-<div class="Q">Q: What is the required gpa?</div>
-<div class="A">A: Students are required to maintain a 3.0 accumulative gpa. If you do not maintain this gpa, you may be placed on probation and your scholarship may be terminated if it is not restored to a 3.0 after a set amount of time.</div>
-<div class="Q">Q: What is the unit/course requirement?</div>
-<div class="A">A: Students are required to take a minimum of 12 units.</div>
-<div class="Q">Q: What is the communication requirement?</div>
-<div class="A">A: Students are required to communicate with their advisor once every two months. If you are a student on probation, you are required to communicate with your advisor ONCE A MONTH. You are also required to forward your communications to the foundation office. If we do not see that you are communicating with your advisor, you may be dropped from the foundation.</div>
-<div class="Q">Other Information:</div>
-<p>Scholarship students are encouraged to communicate with the office themselves. We believe this is a time for students to take responsibility in their lives and practice professional skills. If you are a student with a question for the office, please email or call us personally. We require communication with the student directly and discourage parents and/or guardians updating information for their scholars.</p>
-<p>Your time with the scholarship foundation is an excellent opportunity to develop your professional communication skills. In the age of text messaging and informal emails, we tend to forget the line between our professional and personal lives.</p>
+
+<!-- ══ HERO ══ -->
+<div class="pub-hero">
+    <div class="pub-hero-inner">
+        <div class="pub-hero-badge"><i class="fas fa-circle-question"></i> FAQ</div>
+        <h1 class="pub-hero-h1">Frequently Asked <em>Questions</em></h1>
+        <p class="pub-hero-sub">The following applies to undergraduates, 5th year scholars and alumni scholars. If you are an alumni scholar without an advisor, please contact the foundation office as soon as possible, and we will pair you with an advisor.</p>
+    </div>
+</div>
+
+<main class="pub-main">
+
+    <div class="pub-card">
+        <div class="pub-card-hd">
+            <span class="hd-icon"><i class="fas fa-comments"></i></span>
+            Common Questions
+        </div>
+        <div class="pub-faq">
+            <div class="pub-faq-item">
+                <div class="pub-faq-q">
+                    <span class="pub-faq-q-badge">Q</span>
+                    When are scholarship checks distributed?
+                </div>
+                <div class="pub-faq-a">
+                    Scholarship checks are sent to students on October 1st, December 1st, February 1st, and April 1st.
+                    These payment dates are the same every year.
+                </div>
+            </div>
+            <div class="pub-faq-item">
+                <div class="pub-faq-q">
+                    <span class="pub-faq-q-badge">Q</span>
+                    What is the payment amount for each scholarship check?
+                </div>
+                <div class="pub-faq-a">
+                    In the year 2008 and near future, students receive four scholarship checks of $2,000 throughout the academic
+                    school year. This makes a total of $8,000 per year with a $32,000 total over four years. If you are a 5th year
+                    or alumni scholar, this amount may be different depending on your award amount decided by the Alumni Association.
+                </div>
+            </div>
+            <div class="pub-faq-item">
+                <div class="pub-faq-q">
+                    <span class="pub-faq-q-badge">Q</span>
+                    When are official and unofficial transcripts due?
+                </div>
+                <div class="pub-faq-a">
+                    Official transcripts are due at the end of the academic school year and to be mailed to the foundation office.
+                    If you are a student on probation, an official transcript is due at the end of each quarter/semester, along with
+                    a complete transcript at the end of the academic year. The January transcript must include your official grades
+                    from the fall term.
+                </div>
+            </div>
+            <div class="pub-faq-item">
+                <div class="pub-faq-q">
+                    <span class="pub-faq-q-badge">Q</span>
+                    What is the required GPA?
+                </div>
+                <div class="pub-faq-a">
+                    Students are required to maintain a 3.0 accumulative GPA. If you do not maintain this GPA, you may be placed
+                    on probation and your scholarship may be terminated if it is not restored to a 3.0 after a set amount of time.
+                </div>
+            </div>
+            <div class="pub-faq-item">
+                <div class="pub-faq-q">
+                    <span class="pub-faq-q-badge">Q</span>
+                    What is the unit/course requirement?
+                </div>
+                <div class="pub-faq-a">
+                    Students are required to take a minimum of 12 units.
+                </div>
+            </div>
+            <div class="pub-faq-item">
+                <div class="pub-faq-q">
+                    <span class="pub-faq-q-badge">Q</span>
+                    What is the communication requirement?
+                </div>
+                <div class="pub-faq-a">
+                    Students are required to communicate with their advisor once every two months. If you are a student on probation,
+                    you are required to communicate with your advisor ONCE A MONTH. You are also required to forward your
+                    communications to the foundation office. If we do not see that you are communicating with your advisor,
+                    you may be dropped from the foundation.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pub-card">
+        <div class="pub-card-hd">
+            <span class="hd-icon"><i class="fas fa-info-circle"></i></span>
+            Other Information
+        </div>
+        <p class="pub-p">
+            Scholarship students are encouraged to communicate with the office themselves. We believe this is a time for students
+            to take responsibility in their lives and practice professional skills. If you are a student with a question for the
+            office, please email or call us personally. We require communication with the student directly and discourage parents
+            and/or guardians updating information for their scholars.
+        </p>
+        <p class="pub-p">
+            Your time with the scholarship foundation is an excellent opportunity to develop your professional communication skills.
+            In the age of text messaging and informal emails, we tend to forget the line between our professional and personal lives.
+        </p>
+    </div>
+
+</main>

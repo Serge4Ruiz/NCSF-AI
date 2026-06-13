@@ -1,51 +1,145 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Interview Schedule";
 }
-<h2>Interview Schedule</h2>
-<div class="Legend">
-	<div>
-		<div class="Slot">Slot</div>
-		<div class="GPA">GPA</div>
-		<div class="Rank">Rank</div>
-		<div class="Distance">Distance</div>
-		<div class="Button BtnActive" style="margin-left: 20px;" onclick="resynch()"><span class="glyphicon glyphicon-refresh"></span> Refresh</div>
+
+<!-- ── Page Header ── -->
+<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px;">
+	<div style="display:flex;align-items:center;gap:12px;">
+		<div style="width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#0d9488,#0f766e);
+		            display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;
+		            flex-shrink:0;box-shadow:0 4px 12px rgba(13,148,136,0.35);">
+			<i class="fas fa-calendar-days"></i>
+		</div>
+		<div>
+			<h1 style="font-size:1.2rem;font-weight:800;color:#0f172a;margin:0;letter-spacing:-0.02em;line-height:1.2;">
+				Interview Schedule
+			</h1>
+			<div style="font-size:0.73rem;color:#64748b;margin-top:3px;">
+				<i class="fas fa-clock" style="margin-right:4px;color:#0d9488;"></i>
+				Hover a calendar slot to highlight the candidate · use Switch to swap slots
+			</div>
+		</div>
+	</div>
+
+	<!-- Legend + Refresh -->
+	<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+		<span style="display:inline-flex;align-items:center;gap:5px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:20px;padding:4px 10px;font-size:0.72rem;font-weight:600;">
+			<span style="width:8px;height:8px;border-radius:50%;background:#3b82f6;display:inline-block;"></span> Slot
+		</span>
+		<span style="display:inline-flex;align-items:center;gap:5px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:20px;padding:4px 10px;font-size:0.72rem;font-weight:600;">
+			<span style="width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;"></span> GPA
+		</span>
+		<span style="display:inline-flex;align-items:center;gap:5px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:20px;padding:4px 10px;font-size:0.72rem;font-weight:600;">
+			<span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;"></span> Rank
+		</span>
+		<span style="display:inline-flex;align-items:center;gap:5px;background:#faf5ff;color:#7e22ce;border:1px solid #e9d5ff;border-radius:20px;padding:4px 10px;font-size:0.72rem;font-weight:600;">
+			<span style="width:8px;height:8px;border-radius:50%;background:#9333ea;display:inline-block;"></span> Distance
+		</span>
+		<button onclick="resynch();"
+		        style="display:inline-flex;align-items:center;gap:7px;background:#fff;color:#0f172a;
+		               border:1px solid #e2e8f0;border-radius:8px;padding:7px 14px;font-size:0.78rem;
+		               font-weight:600;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.15s;"
+		        onmouseover="this.style.borderColor='#0d9488';this.style.color='#0d9488';"
+		        onmouseout="this.style.borderColor='#e2e8f0';this.style.color='#0f172a';">
+			<i class="fas fa-rotate"></i> Refresh
+		</button>
 	</div>
 </div>
-<table class="Data" id="Teams">
-	<thead></thead>
-	<tbody></tbody>
-</table>
-<div class="Legend">
-	<div style="align-items: center;">
-		<div>Slot 1: </div>
-		<input type="text" class="Num" style="width: 30px;" id="Slot1" />
-		<div>Slot 2:</div>
-		<input type="text" class="Num" style="width: 30px;" id="Slot2" />
-		<div class="Button BtnActive" onclick="switchSlots()"><span class="glyphicon glyphicon-resize-horizontal"></span> Switch</div>
-		<div id="ErrorMessage"></div>
+
+<!-- ── Calendar Grid Card ── -->
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;
+            box-shadow:0 2px 14px rgba(0,0,0,0.06);overflow:hidden;margin-bottom:16px;">
+	<div style="padding:13px 18px;border-bottom:1px solid #f1f5f9;background:#fafbfc;
+	            font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;
+	            display:flex;align-items:center;gap:7px;">
+		<i class="fas fa-table-cells" style="color:#0d9488;"></i> Schedule Calendar
+	</div>
+	<div style="overflow-x:auto;padding:0 0 4px 0;">
+		<table class="Data" id="Teams" style="width:100%;border-collapse:collapse;">
+			<thead></thead>
+			<tbody></tbody>
+		</table>
 	</div>
 </div>
-<div><span id="Count"></span> candidates</div>
-<div style="height: 500px; overflow: auto; display: inline-block; border-bottom: 1px solid #c0c0c0;">
-	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight TableSorter" id="Agenda">
-		<thead>
-			<tr>
-				<th>Slot</th>
-				<th>GPA</th>
-				<th>Rank</th>
-				<th>Distance</th>
-				<th>Candidate</th>
-				<th>Status</th>
-				<th>Time</th>
-				<th>Team</th>
-			</tr>
-		</thead>
-		<tbody></tbody>
-	</table>
+
+<!-- ── Slot Switch Toolbar ── -->
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+            background:#fff;border:1px solid #e2e8f0;border-radius:11px;
+            padding:12px 18px;margin-bottom:16px;box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+	<span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#64748b;">
+		<i class="fas fa-right-left" style="color:#0d9488;margin-right:5px;"></i>Switch Slots
+	</span>
+	<div style="display:flex;align-items:center;gap:6px;">
+		<label style="font-size:0.78rem;font-weight:600;color:#475569;">Slot 1</label>
+		<input type="text" class="Num" id="Slot1"
+		       style="width:52px;padding:5px 8px;font-size:0.8rem;font-weight:600;text-align:center;
+		              border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;color:#1e293b;
+		              outline:none;transition:border-color 0.15s,box-shadow 0.15s;"
+		       onfocus="this.style.borderColor='#0d9488';this.style.boxShadow='0 0 0 3px rgba(13,148,136,0.12)';"
+		       onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none';" />
+	</div>
+	<i class="fas fa-arrows-left-right" style="color:#cbd5e1;font-size:0.8rem;"></i>
+	<div style="display:flex;align-items:center;gap:6px;">
+		<label style="font-size:0.78rem;font-weight:600;color:#475569;">Slot 2</label>
+		<input type="text" class="Num" id="Slot2"
+		       style="width:52px;padding:5px 8px;font-size:0.8rem;font-weight:600;text-align:center;
+		              border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;color:#1e293b;
+		              outline:none;transition:border-color 0.15s,box-shadow 0.15s;"
+		       onfocus="this.style.borderColor='#0d9488';this.style.boxShadow='0 0 0 3px rgba(13,148,136,0.12)';"
+		       onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none';" />
+	</div>
+	<button onclick="switchSlots();"
+	        style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#0d9488,#0f766e);
+	               color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:0.78rem;font-weight:700;
+	               cursor:pointer;box-shadow:0 3px 8px rgba(13,148,136,0.3);transition:opacity 0.15s;"
+	        onmouseover="this.style.opacity='0.88';" onmouseout="this.style.opacity='1';">
+		<i class="fas fa-right-left"></i> Switch
+	</button>
+	<div id="ErrorMessage" style="font-size:0.78rem;color:#ef4444;"></div>
 </div>
-<div id="Card" style="position: fixed; top: 200px; right: 0; background-color: ivory; border: 1px solid #c0c0c0; border-radius: 3px 0 0 3px;"></div>
-<div style="height: 40px;"></div>
+
+<!-- ── Agenda Card ── -->
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;
+            box-shadow:0 2px 14px rgba(0,0,0,0.06);overflow:hidden;margin-bottom:16px;">
+	<div style="padding:13px 18px;border-bottom:1px solid #f1f5f9;background:#fafbfc;
+	            display:flex;align-items:center;justify-content:space-between;">
+		<div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;
+		            display:flex;align-items:center;gap:7px;">
+			<i class="fas fa-list-ol" style="color:#0d9488;"></i> Candidate Agenda
+		</div>
+		<div style="font-size:0.72rem;color:#64748b;">
+			<span id="Count" style="font-weight:700;color:#0f172a;"></span> candidates
+		</div>
+	</div>
+	<div style="overflow:auto;max-height:460px;">
+		<table border="0" cellpadding="0" cellspacing="0"
+		       class="Data Highlight TableSorter" id="Agenda" style="width:100%;">
+			<thead>
+				<tr>
+					<th>Slot</th>
+					<th>GPA</th>
+					<th>Rank</th>
+					<th>Distance</th>
+					<th>Candidate</th>
+					<th>Status</th>
+					<th>Time</th>
+					<th>Team</th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+		</table>
+	</div>
+</div>
+
+<!-- ── Hover Detail Card (floating) ── -->
+<div id="Card" style="position:fixed;top:200px;right:0;z-index:2000;
+                      background:#fff;border:1px solid #e2e8f0;border-left:3px solid #0d9488;
+                      border-radius:10px 0 0 10px;box-shadow:-4px 4px 20px rgba(0,0,0,0.12);
+                      min-width:180px;font-size:0.78rem;color:#1e293b;"></div>
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
 	let year = parseInt(moment(new Date()).add(2, 'M').format("YYYY"));
 	let agenda;
@@ -179,16 +273,15 @@
 		$(`#Agenda-${slot}`).addClass('Selected');
 		const day = agenda.filter(a => a.Slot == slot)[0];
 		if (day.CandidateName) {
-			//const candidate = candidates.filter(c => c.Slot == slot);
-			let div = '<div>';
-			div += '<ul style="list-style: none; margin: 0 10px; padding: 0;">';
-			//div += `<li>${day.Timestamp}</li>`;
-			div += `<li>${day.Time.substr(11, 5)}</li>`;
-			div += `<li>${day.InterviewTeamName}</li>`;
-			div += `<li>${day.CandidateName}</li>`;
-			div += `<li>Slot ${day.Slot}</li>`;
-			div += `<li>GPA ${day.GPA.formatDecimal(4)}</li>`;
-			div += `<li>Distance ${day.Distance} miles</li>`;
+			let div = '<div style="padding:12px 14px;">';
+			div += '<div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#0d9488;margin-bottom:8px;">Candidate Detail</div>';
+			div += '<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;">';
+			div += `<li style="display:flex;align-items:center;gap:6px;"><i class="fas fa-clock" style="color:#94a3b8;width:14px;font-size:0.72rem;"></i><span style="font-size:0.77rem;color:#475569;">${day.Time.substr(11, 5)}</span></li>`;
+			div += `<li style="display:flex;align-items:center;gap:6px;"><i class="fas fa-people-group" style="color:#94a3b8;width:14px;font-size:0.72rem;"></i><span style="font-size:0.77rem;color:#475569;">${day.InterviewTeamName}</span></li>`;
+			div += `<li style="display:flex;align-items:center;gap:6px;"><i class="fas fa-user" style="color:#0d9488;width:14px;font-size:0.72rem;"></i><span style="font-size:0.8rem;font-weight:700;color:#0f172a;">${day.CandidateName}</span></li>`;
+			div += `<li style="display:flex;align-items:center;gap:6px;"><i class="fas fa-hashtag" style="color:#3b82f6;width:14px;font-size:0.72rem;"></i><span style="font-size:0.77rem;color:#1d4ed8;">Slot ${day.Slot}</span></li>`;
+			div += `<li style="display:flex;align-items:center;gap:6px;"><i class="fas fa-graduation-cap" style="color:#16a34a;width:14px;font-size:0.72rem;"></i><span style="font-size:0.77rem;color:#15803d;">GPA ${day.GPA.formatDecimal(4)}</span></li>`;
+			div += `<li style="display:flex;align-items:center;gap:6px;"><i class="fas fa-route" style="color:#9333ea;width:14px;font-size:0.72rem;"></i><span style="font-size:0.77rem;color:#7e22ce;">${day.Distance} mi</span></li>`;
 			div += '</ul>';
 			div += '</div>';
 			$('#Card').append(div);
@@ -231,12 +324,57 @@
 	}
 </script>
 <style>
+	/* Calendar grid — time column */
+	#Teams td:first-child {
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: #64748b;
+		padding: 6px 14px;
+		white-space: nowrap;
+	}
+	/* Calendar slot cells */
+	td.Info {
+		cursor: help;
+		padding: 5px 10px !important;
+		transition: background 0.12s;
+	}
+	td.CalendarSlot {
+		min-width: 90px;
+		vertical-align: middle;
+	}
+	/* Highlight on hover */
+	table.Data tr.Info.Selected td,
+	td.Info.Selected {
+		background-color: #f0fdfa !important;
+		outline: 2px solid #0d9488;
+		outline-offset: -2px;
+	}
 	table.Data tr.Info { background-color: transparent; }
-	table.Data tr.Info.Selected { background-color: yellow; }
-	td.Info.Selected { background-color: yellow; }
-	td.Info { cursor: help; }
-	div.Slot { display: inline-block; width: 20px; text-align: right; color: Blue; }
-	div.GPA { display: inline-block; width: 44px; text-align: right; color: DarkGreen; }
-	div.Rank { display: inline-block; width: 20px; text-align: right; color: Red; }
-	div.Distance { display: inline-block; width: 44px; text-align: right; color: Purple; }
+
+	/* Value chips inside calendar cells */
+	div.Slot     { display:inline-block; width:22px; text-align:right; color:#2563eb; font-weight:700; font-size:0.75rem; }
+	div.GPA      { display:inline-block; width:46px; text-align:right; color:#16a34a; font-weight:600; font-size:0.75rem; }
+	div.Rank     { display:inline-block; width:22px; text-align:right; color:#dc2626; font-weight:700; font-size:0.75rem; }
+	div.Distance { display:inline-block; width:46px; text-align:right; color:#9333ea; font-weight:600; font-size:0.75rem; }
+
+	/* Agenda row highlight */
+	tr.AgendaSlot.Selected td { background-color: #f0fdfa !important; }
+
+	/* Slot assignment input */
+	.SlotAssignment {
+		font-size: 0.78rem;
+		text-align: center;
+		border: 1px solid #e2e8f0;
+		border-radius: 6px;
+		padding: 3px 6px;
+		background: #f8fafc;
+		color: #1e293b;
+		transition: border-color 0.15s;
+	}
+	.SlotAssignment:focus {
+		border-color: #0d9488;
+		box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
+		background: #fff;
+		outline: none;
+	}
 </style>

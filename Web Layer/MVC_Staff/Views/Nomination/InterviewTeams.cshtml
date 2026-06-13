@@ -1,29 +1,97 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Interview Teams";
 }
-<h2>Interview Teams</h2>
-<table id="DragDrop">
-	<tr valign="top">
-		<td style="padding-right: 10px;">
-			<div id="Teams" class="List"></div>
-		</td>
-		<td style="padding-left: 10px;">
-			<div id="Members" class="List">
-				<h3>Trustees</h3>
-				<ol id="MembersTrustee" class="sortable-list ui-sortable"></ol>
-				<div style="margin-bottom: 5px;">
-					<h3>Advisors</h3>
-					<div>
-						<label for="Search">Full name</label>
-						<input type="text" id="Search" style="margin-left: 10px;" placeholder="Search..." />
-					</div>
-				</div>
-				<ol id="MembersAdvisor" class="sortable-list ui-sortable"></ol>
+
+<!-- ── Page Header ── -->
+<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px;">
+	<div style="display:flex;align-items:center;gap:12px;">
+		<div style="width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#0d9488,#0f766e);
+		            display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;
+		            flex-shrink:0;box-shadow:0 4px 12px rgba(13,148,136,0.35);">
+			<i class="fas fa-people-group"></i>
+		</div>
+		<div>
+			<h1 style="font-size:1.2rem;font-weight:800;color:#0f172a;margin:0;letter-spacing:-0.02em;line-height:1.2;">
+				Interview Teams
+			</h1>
+			<div style="font-size:0.73rem;color:#64748b;margin-top:3px;">
+				<i class="fas fa-arrows-up-down-left-right" style="margin-right:4px;color:#0d9488;"></i>
+				Drag members from the pool into a team · drop between teams to reassign
 			</div>
-		</td>
-	</tr>
-</table>
+		</div>
+	</div>
+	<div style="display:flex;align-items:center;gap:8px;font-size:0.72rem;color:#94a3b8;">
+		<span style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#b45309;border:1px solid #fde68a;border-radius:20px;padding:4px 10px;">
+			<span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;"></span> Trustee
+		</span>
+		<span style="display:inline-flex;align-items:center;gap:5px;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;border-radius:20px;padding:4px 10px;">
+			<span style="width:8px;height:8px;border-radius:50%;background:#0d9488;display:inline-block;"></span> Advisor
+		</span>
+	</div>
+</div>
+
+<!-- ── Drag-and-drop Board ── -->
+<div id="DragDrop" style="display:flex;gap:16px;align-items:flex-start;">
+
+	<!-- Left: Teams column -->
+	<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0;">
+		<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,0.06);overflow:hidden;display:flex;flex-direction:column;">
+			<div style="padding:13px 18px;border-bottom:1px solid #f1f5f9;background:#fafbfc;
+			            font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;
+			            display:flex;align-items:center;gap:7px;">
+				<i class="fas fa-layer-group" style="color:#0d9488;"></i> Interview Teams
+			</div>
+			<div id="Teams" style="padding:16px;min-height:480px;"></div>
+		</div>
+	</div>
+
+	<!-- Right: Member Pool sidebar -->
+	<div style="width:300px;flex-shrink:0;">
+		<div id="Members" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;
+		                         box-shadow:0 2px 14px rgba(0,0,0,0.06);overflow:hidden;">
+
+			<!-- Panel header -->
+			<div style="padding:13px 18px;border-bottom:1px solid #f1f5f9;background:#fafbfc;
+			            font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;
+			            display:flex;align-items:center;gap:7px;">
+				<i class="fas fa-users" style="color:#0d9488;"></i> Member Pool
+			</div>
+
+			<div style="padding:14px;">
+				<!-- Trustees section -->
+				<div style="display:flex;align-items:center;gap:7px;margin-bottom:8px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;flex-shrink:0;"></span>
+					<span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#92400e;">Trustees</span>
+				</div>
+				<ol id="MembersTrustee" class="sortable-list ui-sortable pool-list" style="margin-bottom:14px;"></ol>
+
+				<!-- Divider -->
+				<div style="height:1px;background:#f1f5f9;margin-bottom:14px;"></div>
+
+				<!-- Advisors section -->
+				<div style="display:flex;align-items:center;gap:7px;margin-bottom:10px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#0d9488;flex-shrink:0;"></span>
+					<span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#0f766e;">Advisors</span>
+				</div>
+				<div style="position:relative;margin-bottom:10px;">
+					<i class="fas fa-magnifying-glass" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:0.75rem;pointer-events:none;"></i>
+					<input type="text" id="Search" placeholder="Search by full name…"
+					       style="width:100%;box-sizing:border-box;padding:7px 10px 7px 30px;font-size:0.78rem;
+					              border:1px solid #e2e8f0;border-radius:7px;color:#1e293b;background:#f8fafc;
+					              outline:none;transition:border-color 0.15s,box-shadow 0.15s;"
+					       onfocus="this.style.borderColor='#0d9488';this.style.boxShadow='0 0 0 3px rgba(13,148,136,0.12)';this.style.background='#fff';"
+					       onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none';this.style.background='#f8fafc';" />
+				</div>
+				<ol id="MembersAdvisor" class="sortable-list ui-sortable pool-list"></ol>
+			</div>
+		</div>
+	</div>
+
+</div>
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
 	var existing = [];
 
@@ -48,7 +116,7 @@
 				$("#Teams").empty();
 				var teams = result.data;
 				teams.forEach(team => {
-					var div = `<h3>${team.Name}</h3>`;
+					var div = `<h3 class="team-heading">${team.Name}</h3>`;
 					div += `<ol id="${team.Soid}" class="Team sortable-list ui-sortable">`;
 					team.Interviewers.forEach(interviewer => {
 						existing.push(interviewer.MemberSoid);
@@ -159,14 +227,137 @@
 	}
 </script>
 <style>
-	div.List { display: inline-block; background: #f0f0f0; border: 1px solid silver; border-radius: 5px; margin-right: 10px; padding: 10px; overflow: auto; width: 400px; height: 800px; }
-	div.List h3 { margin: 4px 0 2px; padding: 0; font-size: 12pt; }
-	ol.Team { min-height: 20px; background-color: #f2f2f2; border: 1px dashed #c0c0c0; }
-	li { list-style-type: none1; cursor: pointer; }
-	div.List ul { background-color: #e0e0e0; border: 1px dashed silver; min-height: 10px; padding: 0; }
-	li.Member { border: 1px solid Silver; border-radius: 4px; background-color: White; padding: 0 3px; margin: 1px; }
-	li.Trustee { border-color: Gold; }
-	li.Advisor { background-color: Snow; }
+	/* ── Team headings (dynamically injected h3) ── */
+	#Teams h3.team-heading {
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.07em;
+		color: #fff;
+		background: linear-gradient(135deg, #0d9488, #0f766e);
+		margin: 0 0 0 0;
+		padding: 8px 14px;
+		border-radius: 9px 9px 0 0;
+	}
+	#Teams h3.team-heading:not(:first-child) {
+		margin-top: 16px;
+	}
+
+	/* ── Team sortable drop zones ── */
+	ol.Team {
+		list-style: none;
+		padding: 8px;
+		margin: 0 0 0 0;
+		min-height: 52px;
+		background: #f8fafc;
+		border: 1.5px dashed #cbd5e1;
+		border-top: none;
+		border-radius: 0 0 9px 9px;
+	}
+	ol.Team:empty::after {
+		content: 'Drop members here';
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 36px;
+		font-size: 0.72rem;
+		color: #cbd5e1;
+		font-style: italic;
+	}
+
+	/* ── Pool lists (Trustee / Advisor) ── */
+	ol.pool-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		min-height: 20px;
+	}
+
+	/* ── All list items ── */
+	li {
+		list-style-type: none;
+		cursor: grab;
+	}
+	li:active { cursor: grabbing; }
+
+	/* Member pill (in team) */
+	li.Member {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: 0.78rem;
+		font-weight: 500;
+		color: #1e293b;
+		background: #fff;
+		border: 1px solid #e2e8f0;
+		border-radius: 7px;
+		padding: 5px 10px;
+		margin: 3px 0;
+		transition: box-shadow 0.12s;
+	}
+	li.Member:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-color: #cbd5e1; }
+
+	/* Trustee: amber accent */
+	li.Member.Trustee {
+		border-left: 3px solid #f59e0b;
+		background: #fffbeb;
+	}
+
+	/* Advisor: teal accent */
+	li.Member.Advisor {
+		border-left: 3px solid #0d9488;
+		background: #f0fdfa;
+	}
+
+	/* Pool item (not yet on a team) */
+	#Members li {
+		display: flex;
+		align-items: center;
+		font-size: 0.77rem;
+		font-weight: 500;
+		color: #334155;
+		background: #f8fafc;
+		border: 1px solid #e2e8f0;
+		border-radius: 7px;
+		padding: 5px 10px;
+		margin: 3px 0;
+		cursor: grab;
+		transition: background 0.12s, border-color 0.12s;
+	}
+	#Members li:hover { background: #fff; border-color: #0d9488; color: #0f172a; }
+
+	#Members li.Trustee {
+		border-left: 3px solid #f59e0b;
+		background: #fffbeb;
+	}
+	#Members li.Advisor {
+		border-left: 3px solid #0d9488;
+		background: #f0fdfa;
+	}
+
+	/* Hide advisor items from pool (search-populated only) */
 	#MembersAdvisor li.Advisor { display: none; }
-	.fa-xmark { color: Red; float: right; margin-top: 2px; }
+
+	/* Remove (×) icon */
+	.fa-xmark {
+		color: #ef4444;
+		margin-left: auto;
+		padding-left: 8px;
+		font-size: 0.75rem;
+		cursor: pointer;
+		opacity: 0.6;
+		transition: opacity 0.12s;
+		flex-shrink: 0;
+	}
+	.fa-xmark:hover { opacity: 1; }
+
+	/* Drag placeholder */
+	.ui-sortable-placeholder {
+		background: rgba(13,148,136,0.07) !important;
+		border: 1.5px dashed #0d9488 !important;
+		border-radius: 7px !important;
+		visibility: visible !important;
+		height: 34px;
+		margin: 3px 0;
+	}
 </style>

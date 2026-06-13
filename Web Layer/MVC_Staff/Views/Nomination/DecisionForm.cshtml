@@ -1,45 +1,139 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Decision";
 }
-<h2>Decision</h2>
-<div class="Button BtnActive" onclick="resetStatuses()">Reset</div>
-<div class="Button BtnActive" onclick="downloadDecisionReport()"><i class="fa-solid fa-file-excel"></i> Decision Report</div>
-<div>
-	<table border="0" cellpadding="0" cellspacing="0" class="Data Highlight Status" id="List" method="Decision">
-		<thead>
+
+<!-- ── Page Header ── -->
+<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px;">
+	<div style="display:flex;align-items:center;gap:12px;">
+		<div style="width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#0d9488,#0f766e);
+		            display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;
+		            flex-shrink:0;box-shadow:0 4px 12px rgba(13,148,136,0.35);">
+			<i class="fas fa-scale-balanced"></i>
+		</div>
+		<div>
+			<h1 style="font-size:1.2rem;font-weight:800;color:#0f172a;margin:0;letter-spacing:-0.02em;line-height:1.2;">
+				Decision
+			</h1>
+			<div style="font-size:0.73rem;color:#64748b;margin-top:3px;">
+				<i class="fas fa-hand-pointer" style="margin-right:4px;color:#0d9488;"></i>
+				Click a status badge to assign a candidate's decision
+			</div>
+		</div>
+	</div>
+	<div style="display:flex;align-items:center;gap:8px;">
+		<button onclick="resetStatuses();"
+		        style="display:inline-flex;align-items:center;gap:7px;background:#fff;color:#dc2626;
+		               border:1px solid #fecaca;border-radius:8px;padding:8px 16px;font-size:0.78rem;
+		               font-weight:600;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.15s;"
+		        onmouseover="this.style.background='#fef2f2';" onmouseout="this.style.background='#fff';">
+			<i class="fas fa-arrow-rotate-left"></i> Reset All
+		</button>
+		<button onclick="downloadDecisionReport();"
+		        style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#0d9488,#0f766e);
+		               color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:0.78rem;
+		               font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(13,148,136,0.3);transition:opacity 0.15s;"
+		        onmouseover="this.style.opacity='0.88';" onmouseout="this.style.opacity='1';">
+			<i class="fa-solid fa-file-excel"></i> Decision Report
+		</button>
+	</div>
+</div>
+
+<!-- ── Fixed Summary Panel ── -->
+<div style="position:fixed;top:160px;right:0;z-index:500;
+            background:#fff;border:1px solid #e2e8f0;border-right:none;
+            border-radius:12px 0 0 12px;box-shadow:-4px 4px 20px rgba(0,0,0,0.10);
+            overflow:hidden;min-width:178px;">
+	<div style="padding:10px 14px 8px;background:#fafbfc;border-bottom:1px solid #f1f5f9;
+	            font-size:0.66rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;
+	            display:flex;align-items:center;gap:6px;">
+		<i class="fas fa-chart-pie" style="color:#0d9488;"></i> Summary
+	</div>
+	<div style="padding:10px 14px;">
+		<table border="0" cellpadding="0" cellspacing="0" class="FixedReport" style="width:100%;border-collapse:collapse;">
 			<tr>
-				<th>Rank</th>
-				<th>GPA NW</th>
-				<th>GPA Ws</th>
-				<th>Team</th>
-				<th>First Name</th>
-				<th>Last Name</th>
-				<th>Approved</th>
-				<th>Pending</th>
-				<th>Rejected</th>
-				<th>Alternate</th>
-				<th>Underachiever</th>
-				<th>Declined</th>
-				<th>Not Considered</th>
+				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#16a34a;flex-shrink:0;display:inline-block;"></span>Approved
+				</td>
+				<td align="right" id="Sum-Approved" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#15803d;">0</td>
 			</tr>
-		</thead>
-		<tbody>
-		</tbody>
-	</table>
+			<tr>
+				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#eab308;flex-shrink:0;display:inline-block;"></span>Pending
+				</td>
+				<td align="right" id="Sum-Pending" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#854d0e;">0</td>
+			</tr>
+			<tr>
+				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;display:inline-block;"></span>Rejected
+				</td>
+				<td align="right" id="Sum-Rejected" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#dc2626;">0</td>
+			</tr>
+			<tr>
+				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#3b82f6;flex-shrink:0;display:inline-block;"></span>Alternate
+				</td>
+				<td align="right" id="Sum-Alternate" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#1d4ed8;">0</td>
+			</tr>
+			<tr>
+				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#f97316;flex-shrink:0;display:inline-block;"></span>Underachiever
+				</td>
+				<td align="right" id="Sum-Underachiever" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#c2410c;">0</td>
+			</tr>
+			<tr>
+				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#94a3b8;flex-shrink:0;display:inline-block;"></span>Declined
+				</td>
+				<td align="right" id="Sum-Declined" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#475569;">0</td>
+			</tr>
+			<tr>
+				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
+					<span style="width:8px;height:8px;border-radius:50%;background:#a78bfa;flex-shrink:0;display:inline-block;"></span>Not Considered
+				</td>
+				<td align="right" id="Sum-NotConsidered" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#7c3aed;">0</td>
+			</tr>
+		</table>
+	</div>
 </div>
-<div style="height: 40px;"></div>
-<div style="position: fixed; top: 160px; right: 0; background-color: #f0f0f0; border: 1px solid Silver; border-right: none; border-radius: 10px 0 0 10px; padding: 10px;">
-	<table border="0" cellpadding="0" cellspacing="0" class="FixedReport">
-		<tr><td>Approved</td><td align="right" id="Sum-Approved">0</td></tr>
-		<tr><td>Pending</td><td align="right" id="Sum-Pending">0</td></tr>
-		<tr><td>Rejected</td><td align="right" id="Sum-Rejected">0</td></tr>
-		<tr><td>Alternate</td><td align="right" id="Sum-Alternate">0</td></tr>
-		<tr><td>Underachiever</td><td align="right" id="Sum-Underachiever">0</td></tr>
-		<tr><td>Declined</td><td align="right" id="Sum-Declined">0</td></tr>
-		<tr><td>Not Considered</td><td align="right" id="Sum-NotConsidered">0</td></tr>
-	</table>
+
+<!-- ── Decision Table Card ── -->
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;
+            box-shadow:0 2px 14px rgba(0,0,0,0.06);overflow:hidden;margin-bottom:16px;">
+	<div style="padding:13px 18px;border-bottom:1px solid #f1f5f9;background:#fafbfc;
+	            font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;
+	            display:flex;align-items:center;gap:7px;">
+		<i class="fas fa-table-list" style="color:#0d9488;"></i> Candidate Decisions
+	</div>
+	<div style="overflow-x:auto;">
+		<table border="0" cellpadding="0" cellspacing="0"
+		       class="Data Highlight Status" id="List" method="Decision"
+		       style="width:100%;white-space:nowrap;">
+			<thead>
+				<tr>
+					<th style="text-align:right;">Rank</th>
+					<th style="text-align:right;">GPA NW</th>
+					<th style="text-align:right;">GPA WS</th>
+					<th>Team</th>
+					<th>First Name</th>
+					<th>Last Name</th>
+					<th style="text-align:center;">Approved</th>
+					<th style="text-align:center;">Pending</th>
+					<th style="text-align:center;">Rejected</th>
+					<th style="text-align:center;">Alternate</th>
+					<th style="text-align:center;">Underachiever</th>
+					<th style="text-align:center;">Declined</th>
+					<th style="text-align:center;">Not Considered</th>
+					<th style="text-align:center;width:10px;"></th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+		</table>
+	</div>
 </div>
+
+<div style="height:40px;"></div>
+
 <script type="text/javascript">
 	var candidates;
 	$(document).ready(() => {
@@ -50,7 +144,7 @@
 
 	const bind = () => {
 		$("#List tbody").empty();
-		$("#List tfoot").html('<tr><td colspan="10">loading ...</td></tr>');
+		$("#List tfoot").html('<tr><td colspan="14" style="text-align:center;padding:40px;color:#94a3b8;"><i class="fas fa-spinner fa-spin" style="margin-right:8px;color:#0d9488;"></i>Loading…</td></tr>');
 		const url = '/api/Nomination/Candidates/Current';
 		axiosHelper
 			.get(url)
@@ -62,12 +156,12 @@
 						if (candidate.Rank == "0")
 							return;
 						var tr = `<tr id="tr-${candidate.Soid}">`;
-						tr += `<td align="right">${candidate.Rank}</td>`;
-						tr += `<td align="right">${candidate.GPANonWeighted.formatDecimal(4)}</td>`;
-						tr += `<td align="right">${candidate.GPAWeighted.formatDecimal(4)}</td>`;
-						tr += `<td>${candidate.InterviewerNames}</td>`;
-						tr += `<td>${candidate.FirstName}</td>`;
-						tr += `<td><a href="/Nomination/Application/${candidate.Soid}">${candidate.LastName}</a></td>`;
+						tr += `<td align="right" style="font-weight:700;color:#0f172a;">${candidate.Rank}</td>`;
+						tr += `<td align="right" style="color:#16a34a;font-weight:600;">${candidate.GPANonWeighted.formatDecimal(4)}</td>`;
+						tr += `<td align="right" style="color:#0d9488;font-weight:600;">${candidate.GPAWeighted.formatDecimal(4)}</td>`;
+						tr += `<td style="font-size:0.78rem;color:#475569;">${candidate.InterviewerNames}</td>`;
+						tr += `<td style="font-weight:500;">${candidate.FirstName}</td>`;
+						tr += `<td><a href="/Nomination/Application/${candidate.Soid}" style="color:#3b82f6;text-decoration:none;font-weight:600;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${candidate.LastName}</a></td>`;
 						tr += `<td align="center"><div class="Status ${candidate.Decision == "Approved" ? "StatusApproved" : ""}">Approved</div></td>`;
 						tr += `<td align="center"><div class="Status ${candidate.Decision == "Pending" ? "StatusPending" : ""}">Pending</div></td>`;
 						tr += `<td align="center"><div class="Status ${candidate.Decision == "Rejected" ? "StatusRejected" : ""}">Rejected</div></td>`;
@@ -98,7 +192,7 @@
 					$("#Sum-Declined").text(candidates.filter(a => a.Decision == "Declined").length);
 					$("#Sum-NotConsidered").text(candidates.filter(a => a.Decision == "Not Considered").length);
 				} else {
-					$("#List tfoot").html('<tr><td colspan="10">No Data</td></tr>');
+					$("#List tfoot").html('<tr><td colspan="14" style="text-align:center;padding:48px;color:#94a3b8;font-size:0.83rem;"><i class="fas fa-inbox" style="font-size:1.5rem;opacity:0.3;display:block;margin-bottom:8px;"></i>No candidates found</td></tr>');
 				}
 			})
 			.catch(error => {
@@ -176,3 +270,87 @@
 			});
 	}
 </script>
+<style>
+	/* ── Base status badge ── */
+	.Status {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.68rem;
+		font-weight: 600;
+		padding: 3px 9px;
+		border-radius: 20px;
+		border: 1px solid #e2e8f0;
+		color: #94a3b8;
+		background: #f8fafc;
+		cursor: pointer;
+		transition: all 0.12s;
+		white-space: nowrap;
+		user-select: none;
+	}
+	.Status:hover {
+		border-color: #cbd5e1;
+		color: #475569;
+		background: #f1f5f9;
+	}
+
+	/* ── Active state colors ── */
+	.StatusApproved {
+		background: #dcfce7 !important;
+		border-color: #86efac !important;
+		color: #15803d !important;
+		font-weight: 700 !important;
+	}
+	.StatusPending {
+		background: #fef9c3 !important;
+		border-color: #fde047 !important;
+		color: #854d0e !important;
+		font-weight: 700 !important;
+	}
+	.StatusRejected {
+		background: #fee2e2 !important;
+		border-color: #fca5a5 !important;
+		color: #dc2626 !important;
+		font-weight: 700 !important;
+	}
+	.StatusAlternate {
+		background: #dbeafe !important;
+		border-color: #93c5fd !important;
+		color: #1d4ed8 !important;
+		font-weight: 700 !important;
+	}
+	.StatusUnderachiever {
+		background: #ffedd5 !important;
+		border-color: #fdba74 !important;
+		color: #c2410c !important;
+		font-weight: 700 !important;
+	}
+	.StatusDeclined {
+		background: #f1f5f9 !important;
+		border-color: #94a3b8 !important;
+		color: #475569 !important;
+		font-weight: 700 !important;
+	}
+	.StatusNotConsidered {
+		background: #f5f3ff !important;
+		border-color: #c4b5fd !important;
+		color: #7c3aed !important;
+		font-weight: 700 !important;
+	}
+
+	/* ── Reset badge ── */
+	.Reset {
+		background: transparent !important;
+		border-color: transparent !important;
+		color: #ef4444 !important;
+		font-size: 0.65rem !important;
+		padding: 2px 6px !important;
+	}
+	.Reset:hover {
+		background: #fef2f2 !important;
+		border-color: #fecaca !important;
+	}
+
+	/* ── Table row hover ── */
+	#List tbody tr:hover td { background: #f8fafc !important; }
+</style>

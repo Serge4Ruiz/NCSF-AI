@@ -1,13 +1,87 @@
-﻿@{
-	ViewBag.Title = "ApplicationProcess";
+@{
+    ViewBag.Title = "ApplicationProcess";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<h2>Application Process</h2>
-<p>Eligible students from public high schools in Northern California are nominated by their school, selected for an interview, interviewed by the Trustees to receive the scholarship. The number of scholarships awarded varies from year to year.</p>
-<p>“Northern California” is defined, for the purpose of eligibility for an NCSF scholarship, as from the southern boundaries of Kern, San Luis Obispo and Inyo Counties north to the Oregon border. If you live in one of the green shaded counties shown on the map below you are within the location requirements for our scholarship.</p>
-<p>Invitations to nominate are mailed to these public high schools in early January each year. Each school may nominate a single graduating senior based on academic achievement, community engagement and financial need. The nomination process is completed by the school online.</p>
-<p>Students meeting the requirements for nomination are then invited by the Foundation to submit an application. A portion of the application process is completed online with required supporting documents being submitted in hard copy. No application will be considered complete until both the online information and supporting documentation are received. Students must meet all eligibility criteria in order to be considered for an interview.</p>
-<p>Once the application period closes, the Trustees select students to be invited for an interview at the Oakland Scottish Rite. Following the interviews, students selected to receive the scholarship are informed by letter within a few weeks.</p>
-<p>No unsolicited or outside nominations or applications are accepted.</p>
-<center>
-	<img src="/Content/Images/MapCA.png" />
-</center>
+
+<!-- ══ HERO ══ -->
+<div class="pub-hero">
+    <div class="pub-hero-inner">
+        <div class="pub-hero-badge"><i class="fas fa-file-pen"></i> Application Process</div>
+        <h1 class="pub-hero-h1">How to <em>Apply</em></h1>
+        <p class="pub-hero-sub">Follow the steps below to understand the nomination and application process for an NCSF scholarship.</p>
+    </div>
+</div>
+
+<main class="pub-main">
+
+    <div class="pub-card">
+        <div class="pub-card-hd">
+            <span class="hd-icon"><i class="fas fa-list-ol"></i></span>
+            Application Process
+        </div>
+        <div class="pub-steps">
+            <div class="pub-step">
+                <div class="pub-step-num">1</div>
+                <div class="pub-step-text">
+                    <strong>School Nomination</strong>
+                    Eligible students from public high schools in Northern California are nominated by their school, selected for
+                    an interview, and interviewed by the Trustees to receive the scholarship. The number of scholarships awarded
+                    varies from year to year.
+                </div>
+            </div>
+            <div class="pub-step">
+                <div class="pub-step-num">2</div>
+                <div class="pub-step-text">
+                    <strong>Eligibility Area</strong>
+                    "Northern California" is defined, for the purpose of eligibility for an NCSF scholarship, as from the southern
+                    boundaries of Kern, San Luis Obispo and Inyo Counties north to the Oregon border. If you live in one of the
+                    green shaded counties shown on the map below you are within the location requirements for our scholarship.
+                </div>
+            </div>
+            <div class="pub-step">
+                <div class="pub-step-num">3</div>
+                <div class="pub-step-text">
+                    <strong>Invitation to Nominate</strong>
+                    Invitations to nominate are mailed to public high schools in early January each year. Each school may nominate
+                    a single graduating senior based on academic achievement, community engagement and financial need. The nomination
+                    process is completed by the school online.
+                </div>
+            </div>
+            <div class="pub-step">
+                <div class="pub-step-num">4</div>
+                <div class="pub-step-text">
+                    <strong>Application Submission</strong>
+                    Students meeting the requirements for nomination are then invited by the Foundation to submit an application.
+                    A portion of the application process is completed online with required supporting documents being submitted in
+                    hard copy. No application will be considered complete until both the online information and supporting
+                    documentation are received. Students must meet all eligibility criteria in order to be considered for an interview.
+                </div>
+            </div>
+            <div class="pub-step">
+                <div class="pub-step-num">5</div>
+                <div class="pub-step-text">
+                    <strong>Interview &amp; Selection</strong>
+                    Once the application period closes, the Trustees select students to be invited for an interview at the Oakland
+                    Scottish Rite. Following the interviews, students selected to receive the scholarship are informed by letter
+                    within a few weeks.
+                </div>
+            </div>
+        </div>
+        <div class="pub-notice" style="margin-top:20px;">
+            <i class="fas fa-ban"></i>
+            <div>No unsolicited or outside nominations or applications are accepted.</div>
+        </div>
+    </div>
+
+    <div class="pub-card">
+        <div class="pub-card-hd">
+            <span class="hd-icon"><i class="fas fa-map"></i></span>
+            Coverage Area
+        </div>
+        <div class="pub-map-wrap">
+            <img src="/Content/Images/MapCA.png" alt="Northern California Map" />
+            <div class="pub-map-caption">Green shaded counties are within the NCSF scholarship eligibility area</div>
+        </div>
+    </div>
+
+</main>
