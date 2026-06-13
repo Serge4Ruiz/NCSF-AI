@@ -3,13 +3,8 @@
 	ViewBag.Title = "Portal Access";
 }
 <div id="AccessPanel">
-	<div class="login-form-title" id="CurrentActor">Portal</div>
-	<div id="InfoSchool" class="access-info" style="display: none;">
-		Welcome to the School Nomination portal. Sign in to submit and manage student nominations for the NCSF scholarship.
-	</div>
-	<div id="InfoApplication" class="access-info" style="display: none;">
-		Welcome to the Applicant portal. Sign in to complete and submit your NCSF scholarship application.
-	</div>
+	<div class="login-form-title" id="CurrentActor">Sign In</div>
+	<div class="login-form-sub" id="InfoSub">Sign in to access the NCSF portal.</div>
 
 	<div class="lf-field">
 		<label class="lf-label" for="Username">Username</label>
@@ -67,11 +62,11 @@
 				switch (state) {
 					case 'Nomination':
 						$('#CurrentActor').text('School Sign In');
-						$('#InfoSchool').show();
+						$('#InfoSub').text('Sign in to submit and manage student nominations.');
 						break;
 					case 'Application':
 						$('#CurrentActor').text('Applicant Sign In');
-						$('#InfoApplication').show();
+						$('#InfoSub').text('Sign in to complete your NCSF scholarship application.');
 						break;
 					default:
 						$('#AccessPanel').html(
