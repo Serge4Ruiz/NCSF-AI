@@ -1017,3 +1017,8 @@ DB Log - 06/12/2026 18:17:18
 06/15/2026 13:41:02	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.School	GetCollection	
 06/15/2026 13:41:02	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Admin.User	GetCollection	
 06/15/2026 13:41:02	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.School	GetCollection	
+06/15/2026 15:15:59	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Admin.User	GetCollection	
+06/15/2026 15:15:59	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.School	Save	
+06/15/2026 15:15:59	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.School	GetCollection	
+06/15/2026 15:16:01	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Admin.User	GetCollection	
+06/15/2026 15:16:01	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.School	GetCollection	

@@ -39,7 +39,8 @@
 
 		<a class="hp-card" href="/Videos/Changes-and-Pictures.mp4" target="_help">
 			<div class="hp-card-thumb hp-thumb-blue">
-				<i class="fa-solid fa-play hp-play-icon"></i>
+				<i class="fa-solid fa-clock-rotate-left hp-thumb-bg-icon"></i>
+				<span class="hp-play-btn"><i class="fa-solid fa-play"></i></span>
 				<span class="hp-card-tag">Members</span>
 			</div>
 			<div class="hp-card-body">
@@ -55,7 +56,8 @@
 
 		<a class="hp-card" href="/Videos/Handling-Checks.mp4" target="_help">
 			<div class="hp-card-thumb hp-thumb-green">
-				<i class="fa-solid fa-play hp-play-icon"></i>
+				<i class="fa-solid fa-file-invoice-dollar hp-thumb-bg-icon"></i>
+				<span class="hp-play-btn"><i class="fa-solid fa-play"></i></span>
 				<span class="hp-card-tag">Checks</span>
 			</div>
 			<div class="hp-card-body">
@@ -87,7 +89,8 @@
 
 		<a class="hp-card" href="/Videos/Nomination-AddMasonicSponsored.mp4" target="_help">
 			<div class="hp-card-thumb hp-thumb-purple">
-				<i class="fa-solid fa-play hp-play-icon"></i>
+				<i class="fa-solid fa-user-plus hp-thumb-bg-icon"></i>
+				<span class="hp-play-btn"><i class="fa-solid fa-play"></i></span>
 				<span class="hp-card-tag">Nomination</span>
 			</div>
 			<div class="hp-card-body">
@@ -103,7 +106,8 @@
 
 		<a class="hp-card" href="/Videos/Nomination-ApplicationProcess.mp4" target="_help">
 			<div class="hp-card-thumb hp-thumb-teal">
-				<i class="fa-solid fa-play hp-play-icon"></i>
+				<i class="fa-solid fa-file-pen hp-thumb-bg-icon"></i>
+				<span class="hp-play-btn"><i class="fa-solid fa-play"></i></span>
 				<span class="hp-card-tag">Application</span>
 			</div>
 			<div class="hp-card-body">
@@ -119,7 +123,8 @@
 
 		<a class="hp-card" href="/Videos/Nomination-SelectionProcess.mp4" target="_help">
 			<div class="hp-card-thumb hp-thumb-amber">
-				<i class="fa-solid fa-play hp-play-icon"></i>
+				<i class="fa-solid fa-trophy hp-thumb-bg-icon"></i>
+				<span class="hp-play-btn"><i class="fa-solid fa-play"></i></span>
 				<span class="hp-card-tag">Selection</span>
 			</div>
 			<div class="hp-card-body">
@@ -209,13 +214,13 @@
 .hp-search::placeholder { color: #94a3b8; }
 
 /* ── Section ──────────────────────────────────────────────── */
-.hp-section { margin-bottom: 32px; }
+.hp-section { margin-bottom: 40px; }
 .hp-section-header {
 	display: flex; align-items: flex-start; gap: 14px;
 	padding: 16px 20px;
 	background: var(--c-surface); border: 1px solid var(--c-border);
-	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-	border-bottom: 2px solid var(--c-border);
+	border-radius: var(--radius-lg);
+	margin-bottom: 16px;
 }
 .hp-section-badge {
 	width: 40px; height: 40px; border-radius: var(--radius);
@@ -237,25 +242,26 @@
 .hp-cards {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-	border: 1px solid var(--c-border); border-top: none;
-	border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-	overflow: hidden;
+	gap: 18px;
 }
 .hp-card {
 	display: flex; flex-direction: column;
 	background: var(--c-surface);
 	text-decoration: none !important; color: inherit;
-	border-right: 1px solid var(--c-border);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	box-shadow: var(--shadow-sm);
 	transition: box-shadow 0.18s, transform 0.18s;
 	position: relative;
 }
-.hp-card:last-child { border-right: none; }
-.hp-card:hover { z-index: 1; box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.hp-card:hover { z-index: 1; box-shadow: var(--shadow-md); transform: translateY(-3px); }
 
 /* ── Thumbnail ────────────────────────────────────────────── */
 .hp-card-thumb {
-	height: 110px; display: flex; align-items: center; justify-content: center;
+	height: 130px; display: flex; align-items: center; justify-content: center;
 	position: relative; flex-shrink: 0;
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 .hp-thumb-blue   { background: linear-gradient(135deg, #1e40af, #3b82f6); }
 .hp-thumb-green  { background: linear-gradient(135deg, #065f46, #10b981); }
@@ -263,12 +269,37 @@
 .hp-thumb-teal   { background: linear-gradient(135deg, #0f766e, #14b8a6); }
 .hp-thumb-amber  { background: linear-gradient(135deg, #92400e, #f59e0b); }
 
-.hp-play-icon {
-	color: rgba(255,255,255,0.9); font-size: 2rem;
-	filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
-	transition: transform 0.18s;
+/* Large decorative background icon */
+.hp-thumb-bg-icon {
+	position: absolute;
+	font-size: 6rem;
+	color: rgba(255,255,255,0.13);
+	right: 14px; bottom: -12px;
+	transform: rotate(-12deg);
+	pointer-events: none;
+	line-height: 1;
 }
-.hp-card:hover .hp-play-icon { transform: scale(1.15); }
+
+/* Circular play button */
+.hp-play-btn {
+	width: 52px; height: 52px; border-radius: 50%;
+	background: rgba(255,255,255,0.22);
+	border: 2px solid rgba(255,255,255,0.55);
+	backdrop-filter: blur(6px);
+	display: flex; align-items: center; justify-content: center;
+	transition: background 0.2s, transform 0.2s, border-color 0.2s;
+	position: relative; z-index: 1;
+}
+.hp-play-btn i {
+	color: #fff; font-size: 1.1rem;
+	margin-left: 4px; /* optical nudge for play triangle */
+	filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3));
+}
+.hp-card:hover .hp-play-btn {
+	background: rgba(255,255,255,0.38);
+	border-color: rgba(255,255,255,0.85);
+	transform: scale(1.12);
+}
 
 .hp-card-tag {
 	position: absolute; top: 10px; left: 12px;
