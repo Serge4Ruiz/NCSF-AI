@@ -95,7 +95,7 @@ namespace NCSF.Portal.WebLayer.ReST_API.Controllers.Realms.Nomination
 		/// <param name="file"></param>
 		/// <returns></returns>
 		[HttpPost("~/api/Nomination/Package/Upload")]
-		public ActionResult<string> UploadPackage([FromForm] IFormFile file)
+		public ActionResult<string> UploadPackage(IFormFile file)
 		{
 			try
 			{

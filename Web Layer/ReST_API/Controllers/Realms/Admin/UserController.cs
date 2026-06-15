@@ -169,7 +169,7 @@ namespace NCSF.Portal.WebLayer.ReST_API.Controllers.Realms.Admin
 		/// <param name="file"></param>
 		/// <returns></returns>
 		[HttpPost("~/api/Admin/Package/Upload")]
-		public ActionResult<string> UploadPackage([FromForm] IFormFile file)
+		public ActionResult<string> UploadPackage(IFormFile file)
 		{
 			try
 			{

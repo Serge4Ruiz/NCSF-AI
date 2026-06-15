@@ -11,6 +11,7 @@ builder.Services.AddSwaggerGen(c =>
 {
 	c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
 	c.CustomSchemaIds(i => i.FullName);
+	c.MapType<IFormFile>(() => new Microsoft.OpenApi.Models.OpenApiSchema { Type = "string", Format = "binary" });
 	var filePath = Path.Combine(System.AppContext.BaseDirectory, "NCSF.Portal.WebLayer.ReST_API.xml");
 	c.IncludeXmlComments(filePath);
 });

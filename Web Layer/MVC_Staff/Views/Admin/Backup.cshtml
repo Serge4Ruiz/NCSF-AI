@@ -1,241 +1,399 @@
-﻿@{
+@{
 	ViewBag.Title = "Backup";
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 }
-<h2>Backup</h2>
-<div class="Buttons">
-	<div class="Button BtnActive" onclick="backupAll()">Backup All</div>
-	<div class="Button BtnActive" onclick="archive()" style="display: none;">Archive</div>
-	<div class="Button BtnActive" onclick="showLog()">Show Log</div>
-	<div style="display: inline-block;">
-		<div id="Wait" style="display: none;">
-			<img src="/Content/Icons/ajax-loader.gif" />
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="bk-page-header">
+	<div class="bk-page-title">
+		<span class="bk-title-icon"><i class="fa-solid fa-database"></i></span>
+		<div>
+			<h1 class="bk-h1">Backup</h1>
+			<p class="bk-subtitle">Export and archive all MongoDB collections to XML</p>
 		</div>
 	</div>
-	<div id="ResultSuccess" style="margin-left: 10px;"></div>
-	<div id="ResultError" style="margin-left: 10px;"></div>
-	<table border="0" cellpadding="0" cellspacing="0" id="ZipProgressBar" style="display: none;"><tr></tr></table>
+	<div class="bk-header-actions">
+		<button class="bk-btn bk-btn-primary" onclick="backupAll()" id="BtnBackupAll">
+			<i class="fa-solid fa-cloud-arrow-down"></i> Backup All
+		</button>
+		<button class="bk-btn bk-btn-ghost" onclick="toggleLog()" id="BtnShowLog">
+			<i class="fa-solid fa-terminal"></i> Show Log
+		</button>
+	</div>
 </div>
-<div id="SerializationButtons">
-	<ul>
-		<li>
+
+<!-- ── Status Bar ───────────────────────────────────────────── -->
+<div class="bk-status-bar" id="StatusBar" style="display:none;">
+	<div class="bk-status-inner">
+		<span id="BkSpinner" style="display:none;"><i class="fa-solid fa-spinner fa-spin bk-spinner-icon"></i></span>
+		<span id="ResultSuccess" class="bk-status-success"></span>
+		<span id="ResultError"   class="bk-status-error"></span>
+	</div>
+	<div class="bk-progress-wrap" id="ZipProgressWrap" style="display:none;">
+		<div class="bk-progress-track">
+			<div class="bk-progress-fill" id="ProgressFill" style="width:0%"></div>
+		</div>
+		<span class="bk-progress-label" id="ProgressLabel">0%</span>
+	</div>
+</div>
+
+<!-- ── Collection Grid ──────────────────────────────────────── -->
+<div class="bk-grid" id="SerializationButtons">
+
+	<div class="bk-category-card">
+		<div class="bk-category-header">
+			<i class="fa-solid fa-shield-halved bk-cat-icon bk-cat-admin"></i>
 			<span>Admin</span>
-			<ul>
-				<li>Report Definition</li>
-				<li>Report</li>
-				<li>Task</li>
-				<li>User</li>
-			</ul>
-		</li>
-		<li>
+			<span class="bk-cat-count">4</span>
+		</div>
+		<div class="bk-chips">
+			<ul><li>Report Definition</li><li>Report</li><li>Task</li><li>User</li></ul>
+		</div>
+	</div>
+
+	<div class="bk-category-card">
+		<div class="bk-category-header">
+			<i class="fa-solid fa-chart-line bk-cat-icon bk-cat-analytics"></i>
 			<span>Analytics</span>
-			<ul>
-				<li>Account Login</li>
-				<li>Account Usage</li>
-			</ul>
-		</li>
-		<li>
+			<span class="bk-cat-count">2</span>
+		</div>
+		<div class="bk-chips">
+			<ul><li>Account Login</li><li>Account Usage</li></ul>
+		</div>
+	</div>
+
+	<div class="bk-category-card">
+		<div class="bk-category-header">
+			<i class="fa-solid fa-champagne-glasses bk-cat-icon bk-cat-banquet"></i>
 			<span>Banquet</span>
-			<ul>
-				<li>Area</li>
-				<li>Process</li>
-			</ul>
-		</li>
-		<li>
+			<span class="bk-cat-count">2</span>
+		</div>
+		<div class="bk-chips">
+			<ul><li>Area</li><li>Process</li></ul>
+		</div>
+	</div>
+
+	<div class="bk-category-card">
+		<div class="bk-category-header">
+			<i class="fa-solid fa-envelope-open-text bk-cat-icon bk-cat-comm"></i>
 			<span>Communication</span>
+			<span class="bk-cat-count">8</span>
+		</div>
+		<div class="bk-chips">
 			<ul>
-				<li>Advisor Evaluation</li>
-				<li>Blog Post</li>
-				<li>Document Type</li>
-				<li>Email Sent</li>
-				<li>Graduate Form</li>
-				<li>Note</li>
-				<li>Student Evaluation</li>
-				<li>Transcript Form</li>
+				<li>Advisor Evaluation</li><li>Blog Post</li><li>Document Type</li>
+				<li>Email Sent</li><li>Graduate Form</li><li>Note</li>
+				<li>Student Evaluation</li><li>Transcript Form</li>
 			</ul>
-		</li>
-		<li>
+		</div>
+	</div>
+
+	<div class="bk-category-card">
+		<div class="bk-category-header">
+			<i class="fa-solid fa-users bk-cat-icon bk-cat-membership"></i>
 			<span>Membership</span>
+			<span class="bk-cat-count">7</span>
+		</div>
+		<div class="bk-chips">
 			<ul>
-				<li>Alumni Group</li>
-				<li>Check</li>
-				<li>Member Cache</li>
-				<li>Member Change</li>
-				<li>Member</li>
-				<li>Note</li>
-				<li>University</li>
+				<li>Alumni Group</li><li>Check</li><li>Member Cache</li>
+				<li>Member Change</li><li>Member</li><li>Note</li><li>University</li>
 			</ul>
-		</li>
-		<li>
+		</div>
+	</div>
+
+	<div class="bk-category-card">
+		<div class="bk-category-header">
+			<i class="fa-solid fa-trophy bk-cat-icon bk-cat-nomination"></i>
 			<span>Nomination</span>
+			<span class="bk-cat-count">5</span>
+		</div>
+		<div class="bk-chips">
 			<ul>
-				<li>Application Field</li>
-				<li>Application</li>
-				<li>Candidate</li>
-				<li>Nomination Process</li>
-				<li>School</li>
+				<li>Application Field</li><li>Application</li><li>Candidate</li>
+				<li>Nomination Process</li><li>School</li>
 			</ul>
-		</li>
-	</ul>
+		</div>
+	</div>
+
 </div>
-<pre id="Log" style="display: none;">
-<div class="CloseButton" style="margin-top: -20px;" onclick="$('#Log').hide()">x</div>
-</pre>
+
+<!-- ── Log Panel ────────────────────────────────────────────── -->
+<div class="bk-log-panel" id="Log" style="display:none;">
+	<div class="bk-log-header">
+		<span><i class="fa-solid fa-terminal"></i> Backup Log</span>
+		<button class="bk-log-close" onclick="toggleLog()"><i class="fa-solid fa-xmark"></i></button>
+	</div>
+	<div class="bk-log-body" id="LogBody"></div>
+</div>
+
 <script type="text/javascript">
 	var i = 0;
 	var buttons = [];
-	var fctProgress;
+	var totalButtons = 0;
+	var doneCount = 0;
 
 	$(document).ready(function () {
 		buttons = $('#SerializationButtons ul ul li');
-		buttons.removeClass('Success').removeClass('Failure').prop('title', '');
-		$("#ZipProgressBar td").remove();
-		$.each(buttons, function (index, item) {
-			var button = $(item);
-			var method = button.text().replace(/ /g, '');
-			var category = button.closest('ul').closest('li').find('span').text();
-			var collectionPath = category + method;
-			$("#ZipProgressBar tr").append('<td id="Zip' + collectionPath + '"></td>');
-		});
-		buttons.click(function () { backupCustom($(this)); });
-		$("#MnuAdmin").addClass("Selected");
-		$("#AdminBackup").addClass("Selected");
-	})
+		buttons.removeClass('bk-success bk-failure').prop('title', '');
+		buttons.on('click', function () { backupCustom($(this)); });
+		totalButtons = buttons.length;
+	});
 
-	function backupCustom(e) {
-		if (e.hasClass('Inactive')) {
-			return;
-		}
-		var collectionName = e.text().replace(/ /g, '+');
-		var category = e.closest('ul').closest('li').find('span').text();
-		var collectionPath = category + collectionName;
-		var label = category + ' >> ' + collectionName;
-		$("#ResultSuccess").text('Running: ' + label);
-		$("#Log").text('Running: ' + label);
-		$("#ResultError").text('');
-		$("#Wait").show();
-		$("#PopupModal").show();
-		var data = "{ }";
-		var request = $.ajax({
-			type: "POST",
-			url: "/Ajax/Backup" + collectionPath + "ToXml",
-			contentType: "application/json",
-			data: data,
-			dataType: "json"
-		});
-		request.done(function (result) {
-			$("#PopupModal").hide();
-			if (result.ok) {
-				$("#ResultSuccess").append(' - Done').fadeIn(100).delay(10000).fadeOut(200);
-				$("#Log").append(' - Done</br>')
-			} else {
-				$("#ResultError").text(result.message).show();
-				$("#Log").append(' - failed : ' + result.message + '</br>');
-			}
-			$("#Wait").hide();
-		});
+	function showStatus(text, type) {
+		$('#StatusBar').show();
+		$('#ResultSuccess').text(type === 'success' ? text : '');
+		$('#ResultError').text(type === 'error' ? text : '');
 	}
 
+	function appendLog(msg, type) {
+		const cls = type === 'ok' ? 'bk-log-ok' : type === 'err' ? 'bk-log-err' : '';
+		const time = new Date().toLocaleTimeString();
+		$('#LogBody').append(`<div class="bk-log-line ${cls}"><span class="bk-log-time">${time}</span>${msg}</div>`);
+		$('#LogBody').scrollTop($('#LogBody')[0].scrollHeight);
+	}
+
+	function backupCustom(e) {
+		if (e.hasClass('bk-inactive')) return;
+		var collectionName = e.text().replace(/ /g, '');
+		var category       = e.closest('ul').closest('.bk-chips').closest('.bk-category-card').find('.bk-category-header span:first-of-type').text();
+		var collectionPath = category + collectionName;
+		var label          = category + ' › ' + e.text();
+
+		e.addClass('bk-running').removeClass('bk-success bk-failure');
+		$('#BkSpinner').show();
+		showStatus('Running: ' + label, 'success');
+		appendLog('▶ Running: ' + label);
+
+		$.ajax({
+			type: 'POST',
+			url: '/Ajax/Backup' + collectionPath + 'ToXml',
+			contentType: 'application/json',
+			data: '{}',
+			dataType: 'json'
+		}).done(function (result) {
+			e.removeClass('bk-running');
+			if (result.ok) {
+				e.addClass('bk-success');
+				showStatus(label + ' — Done', 'success');
+				appendLog('✔ Done: ' + label, 'ok');
+			} else {
+				e.addClass('bk-failure');
+				showStatus(result.message, 'error');
+				appendLog('✖ Failed: ' + label + ' — ' + result.message, 'err');
+			}
+			$('#BkSpinner').hide();
+		});
+	}
 
 	function backupAll() {
 		i = 0;
-		$("#Wait").show();
-		$("#PopupModal").show();
-		$("#ZipProgressBar td").removeClass('Success').removeClass('Failure');
-		$("#ZipProgressBar").show();
-		buttons.addClass('Inactive');
-		runBackupToXml();
-	}
+		doneCount = 0;
+		$('#BkSpinner').show();
+		$('#ZipProgressWrap').show();
+		$('#StatusBar').show();
+		$('#ProgressFill').css('width', '0%');
+		$('#ProgressLabel').text('0%');
+		buttons.addClass('bk-inactive').removeClass('bk-success bk-failure bk-running');
 
-	function runBackupToXml() {
-		var button = $(buttons[i]);
-		var method = button.text().replace(/ /g, '');
-		var category = button.closest('ul').closest('li').find('span').text();
-		var collectionPath = category + method;
-		var label = category + ' >> ' + button.text();
-		$("#ResultSuccess").text('Running: ' + label);
-		$("#Log").append('Running: ' + label);
-		var config = { responseType: 'blob' };
-		const url = "/api/Admin/Reports/FullDataBackup";
+		appendLog('▶ Starting full backup…');
+
+		const config = { responseType: 'blob' };
 		axiosHelper
-			.get(url, config)
+			.get('/api/Admin/Reports/FullDataBackup', config)
 			.then(result => {
-				$("#PopupModal").hide();
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
+				var fileName = result.headers['content-disposition'].split('filename=')[1].split(';')[0];
+				const url  = window.URL.createObjectURL(new Blob([result.data]));
 				const link = document.createElement('a');
-				link.href = url;
+				link.href  = url;
 				link.setAttribute('download', fileName);
 				document.body.appendChild(link);
 				link.click();
-				$("#Wait").hide();
+				link.remove();
+
+				buttons.removeClass('bk-inactive').addClass('bk-success');
+				$('#ProgressFill').css('width', '100%');
+				$('#ProgressLabel').text('100%');
+				showStatus('Backup complete — ' + fileName, 'success');
+				appendLog('✔ Backup complete: ' + fileName, 'ok');
+				$('#BkSpinner').hide();
 			})
-			.catch(error => {
-				console.log(error);
+			.catch(err => {
+				buttons.removeClass('bk-inactive');
+				showStatus('Backup failed', 'error');
+				appendLog('✖ Backup failed', 'err');
+				$('#BkSpinner').hide();
+				console.error(err);
 			});
 	}
 
-	function archive() {
-		$("#Wait").show();
-		$("#PopupModal").show();
-		$("#ResultSuccess").text('Archiving...').show();
-		$("#ResultError").text('');
-		$("#ZipProgressBar").show();
-		fctProgress = setInterval(showZippingProgress, 1000);
-		var data = "{ }";
-		var request = $.ajax({
-			type: "POST",
-			url: "/Ajax/ArchiveBackup",
-			contentType: "application/json",
-			data: data,
-			dataType: "json"
-		});
-		request.done(function (result) {
-			$("#PopupModal").hide();
-			$("#Wait").hide();
-			$("#ZipProgressBar").hide();
-			if (result.ok) {
-				var label = 'Archived to file: ' + result.data;
-				$("#ResultSuccess").html(label + '</br>' + result.message).fadeIn(100).delay(10000).fadeOut(200);
-				$("#Log").append(label + '</br>' + result.message + '</br>');
-			} else {
-				$("#ResultError").text(result.message).show();
-			}
-			clearInterval(fctProgress);
-		});
+	function toggleLog() {
+		const $log = $('#Log');
+		if ($log.is(':visible')) {
+			$log.slideUp(180);
+			$('#BtnShowLog').html('<i class="fa-solid fa-terminal"></i> Show Log');
+		} else {
+			$log.slideDown(200);
+			$('#BtnShowLog').html('<i class="fa-solid fa-terminal"></i> Hide Log');
+		}
 	}
-
-	function showZippingProgress() {
-		var data = "{ }";
-		var request = $.ajax({
-			type: "POST",
-			url: "/Ajax/GetZippingProgress",
-			contentType: "application/json",
-			data: data,
-			dataType: "json"
-		});
-		request.done(function (result) {
-			if (result.ok) {
-				$("#ResultSuccess").text('Archiving file: ' + result.message);
-				var progress = parseInt(result.data);
-				var tds = $("#ZipProgressBar td");
-				for (j = 0; j < progress; j++) {
-					$(tds[j]).addClass('Success');
-				}
-			} else {
-			}
-		});
-	}
-
-	function showLog() {
-		$("#Log").show();
-	}
-
 </script>
-<style type="text/css">
-	#Buttons ul { margin: 0 0 0 10px; padding: 0 0 0 10px; }
-	#Buttons > ul > li { list-style: none; font-weight: bold; margin: 4px 0 3px 0; }
-	#Buttons ul ul li { background: url('/Content/Icons/ButtonEffect.png') bottom repeat-x #00bb00; border: 1px solid #c0c0c0; border-radius: 4px; color: #fff; cursor: pointer; display: inline-block; margin: 3px 1px; padding: 1px 10px; text-shadow: 1px 1px #333; }
-	#Buttons ul ul li:hover { border-color: gold; }
-	#Buttons ul ul li.Inactive { background-color: #f0f0f0; cursor: default; text-shadow: 1px 1px #eee; }
+
+<style>
+/* ── Page Header ──────────────────────────────────────────── */
+.bk-page-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin-bottom: 24px;
+}
+.bk-page-title { display: flex; align-items: center; gap: 16px; }
+.bk-title-icon {
+	font-size: 1.6rem;
+	color: var(--c-primary);
+	background: var(--c-primary-light);
+	width: 48px; height: 48px;
+	display: flex; align-items: center; justify-content: center;
+	border-radius: var(--radius-lg);
+	flex-shrink: 0;
+}
+.bk-h1 { font-size: 1.4rem; font-weight: 700; color: var(--c-text); margin: 0 0 2px; }
+.bk-subtitle { font-size: 0.78rem; color: var(--c-text-muted); margin: 0; }
+.bk-header-actions { display: flex; gap: 8px; }
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.bk-btn {
+	display: inline-flex; align-items: center; gap: 7px;
+	padding: 8px 16px; border-radius: var(--radius);
+	font-size: 0.82rem; font-weight: 500;
+	border: 1px solid transparent; cursor: pointer;
+	transition: all 0.15s; white-space: nowrap;
+}
+.bk-btn-primary { background: var(--c-primary); color: #fff; border-color: var(--c-primary-dark); }
+.bk-btn-primary:hover { background: var(--c-primary-dark); }
+.bk-btn-ghost { background: var(--c-surface); color: var(--c-text); border-color: var(--c-border); }
+.bk-btn-ghost:hover { background: #f8fafc; border-color: var(--c-primary); color: var(--c-primary); }
+
+/* ── Status Bar ───────────────────────────────────────────── */
+.bk-status-bar {
+	background: var(--c-surface);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius);
+	padding: 12px 16px;
+	margin-bottom: 20px;
+	box-shadow: var(--shadow-sm);
+}
+.bk-status-inner { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.82rem; }
+.bk-spinner-icon { color: var(--c-primary); font-size: 1rem; }
+.bk-status-success { color: #065f46; font-weight: 500; }
+.bk-status-error   { color: #991b1b; font-weight: 500; }
+.bk-progress-wrap  { display: flex; align-items: center; gap: 10px; }
+.bk-progress-track {
+	flex: 1; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden;
+}
+.bk-progress-fill  { height: 100%; background: var(--c-primary); border-radius: 3px; transition: width 0.4s ease; }
+.bk-progress-label { font-size: 0.72rem; font-weight: 600; color: var(--c-primary); min-width: 36px; }
+
+/* ── Category Grid ────────────────────────────────────────── */
+.bk-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 16px;
+	margin-bottom: 24px;
+}
+.bk-category-card {
+	background: var(--c-surface);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-sm);
+	overflow: hidden;
+}
+.bk-category-header {
+	display: flex; align-items: center; gap: 10px;
+	padding: 13px 16px;
+	border-bottom: 1px solid var(--c-border);
+	background: linear-gradient(to right, #f8fafc, #f1f5f9);
+	font-size: 0.85rem; font-weight: 600; color: var(--c-text);
+}
+.bk-cat-icon { font-size: 0.9rem; width: 20px; text-align: center; }
+.bk-cat-admin      { color: #7c3aed; }
+.bk-cat-analytics  { color: #0891b2; }
+.bk-cat-banquet    { color: #d97706; }
+.bk-cat-comm       { color: #0d9488; }
+.bk-cat-membership { color: #2563eb; }
+.bk-cat-nomination { color: #dc2626; }
+
+.bk-cat-count {
+	margin-left: auto;
+	background: #e2e8f0; color: var(--c-text-muted);
+	font-size: 0.68rem; font-weight: 600;
+	padding: 2px 8px; border-radius: 12px;
+}
+
+/* ── Collection Chips ─────────────────────────────────────── */
+.bk-chips { padding: 12px 14px; }
+.bk-chips ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.bk-chips ul ul { display: contents; } /* flatten nested ul */
+.bk-chips li {
+	display: inline-flex; align-items: center; gap: 5px;
+	padding: 5px 12px;
+	border-radius: 20px;
+	font-size: 0.74rem; font-weight: 500;
+	border: 1px solid var(--c-border);
+	background: #f8fafc; color: var(--c-text);
+	cursor: pointer; transition: all 0.15s;
+	user-select: none;
+}
+.bk-chips li::before { content: ''; display: block; width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; transition: background 0.15s; }
+.bk-chips li:hover { background: var(--c-primary-light); border-color: var(--c-primary); color: var(--c-primary-dark); }
+.bk-chips li:hover::before { background: var(--c-primary); }
+
+.bk-chips li.bk-running  { background: #fffbeb; border-color: #f59e0b; color: #92400e; animation: bk-pulse 1s infinite; }
+.bk-chips li.bk-running::before  { background: #f59e0b; }
+.bk-chips li.bk-success  { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.bk-chips li.bk-success::before  { background: #22c55e; }
+.bk-chips li.bk-failure  { background: #fff5f5; border-color: #fca5a5; color: #991b1b; }
+.bk-chips li.bk-failure::before  { background: #ef4444; }
+.bk-chips li.bk-inactive { opacity: 0.45; cursor: default; pointer-events: none; }
+
+@@keyframes bk-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+/* ── Log Panel ────────────────────────────────────────────── */
+.bk-log-panel {
+	background: #0f172a;
+	border: 1px solid #334155;
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	box-shadow: var(--shadow-md);
+	margin-bottom: 24px;
+}
+.bk-log-header {
+	display: flex; align-items: center; justify-content: space-between;
+	padding: 10px 16px;
+	background: #1e293b;
+	border-bottom: 1px solid #334155;
+	color: #94a3b8; font-size: 0.78rem; font-weight: 500;
+}
+.bk-log-header i { color: #0d9488; margin-right: 6px; }
+.bk-log-close {
+	background: none; border: none; cursor: pointer;
+	color: #64748b; font-size: 0.9rem; padding: 2px 6px; border-radius: 4px;
+	transition: color 0.15s;
+}
+.bk-log-close:hover { color: #ef4444; }
+.bk-log-body {
+	padding: 14px 16px;
+	max-height: 260px; overflow-y: auto;
+	font-family: 'JetBrains Mono', 'Fira Code', monospace;
+	font-size: 0.72rem; line-height: 1.8;
+	color: #94a3b8;
+}
+.bk-log-body::-webkit-scrollbar { width: 4px; }
+.bk-log-body::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+.bk-log-line { white-space: pre-wrap; word-break: break-all; }
+.bk-log-ok  { color: #4ade80; }
+.bk-log-err { color: #f87171; }
+.bk-log-time { color: #475569; margin-right: 10px; font-size: 0.68rem; }
 </style>

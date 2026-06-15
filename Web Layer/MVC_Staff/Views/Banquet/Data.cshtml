@@ -1,190 +1,421 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Banquets";
 }
-<h1>Banquets Data</h1>
-<button type="button" onclick="toggleRollCall()">Roll Call</button>
-<button type="button" id="BtnRetroVersion" class="Button BtnCancel" onclick="retroVersion()" title="Brings all the old Banquets to the latest version">Retro</button>
-<button type="button" id="BtnFixDocuments" class="Button BtnCancel" onclick="fixDocuments()" title="Adjusts Documents to apply the Soid on Banquets">Fix Banquet Documents</button>
-<button type="button" id="BtnFixMembers" class="Button BtnCancel" onclick="fixMembers()" title="Adjust Members to get their banquets">Fix Banquet Participants</button>
-<ul id="Processes"></ul>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="bd-page-header">
+	<div class="bd-page-title">
+		<i class="fa-solid fa-champagne-glasses bd-title-icon"></i>
+		<div>
+			<h1 class="bd-h1">Banquets Data</h1>
+			<p class="bd-subtitle">Manage banquet processes, roll calls, and participant records</p>
+		</div>
+	</div>
+	<div class="bd-actions">
+		<button type="button" class="bd-btn bd-btn-ghost" onclick="toggleRollCall()" title="Toggle all roll call panels">
+			<i class="fa-solid fa-list-check"></i> Roll Call
+		</button>
+		<button type="button" id="BtnRetroVersion" class="bd-btn bd-btn-ghost" onclick="retroVersion()" title="Brings all old Banquets to the latest version">
+			<i class="fa-solid fa-clock-rotate-left"></i> Retro
+		</button>
+		<button type="button" id="BtnFixDocuments" class="bd-btn bd-btn-warning" onclick="fixDocuments()" title="Adjusts Documents to apply the Soid on Banquets">
+			<i class="fa-solid fa-file-circle-check"></i> Fix Documents
+		</button>
+		<button type="button" id="BtnFixMembers" class="bd-btn bd-btn-warning" onclick="fixMembers()" title="Adjust Members to get their banquets">
+			<i class="fa-solid fa-users-gear"></i> Fix Participants
+		</button>
+	</div>
+</div>
+
+<!-- ── Process List ─────────────────────────────────────────── -->
+<div id="Processes" class="bd-processes"></div>
+
 <script type="text/javascript">
 	$(document).ready(() => {
 		bindProcesses();
-		$(document).on('click', '.View', e => showRollCall(e.target));
-		$(document).on('click', '.Close', e => hideRollCall(e.target));
+		$(document).on('click', '.bd-view-btn',  e => showRollCall(e.currentTarget));
+		$(document).on('click', '.bd-close-btn', e => hideRollCall(e.currentTarget));
 		$(document).on('click', 'span.Soid', e => navigator.clipboard.writeText($(e.target).attr('soid')));
-		$(document).on('click', 'td.Soid', e => navigator.clipboard.writeText($(e.target).attr('soid')));
+		$(document).on('click', 'td.Soid',   e => navigator.clipboard.writeText($(e.target).attr('soid')));
 	})
 
 	const bindProcesses = () => {
-		$('#Processes').empty();
+		$('#Processes').html('<div class="bd-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading banquet data…</div>');
 		const url = '/api/Banquets/BanquetProcess';
 		axiosHelper
 			.get(url)
 			.then(result => {
+				$('#Processes').empty();
 				const processes = result.data;
 				processes.forEach(process => {
-					let li = `<li soid="${process.Soid}">`;
-					li += '<div>';
-					li += `<span class="Soid" soid="${process.Soid}">${process.Soid.substr(20)}</span>`;
-					li += process.Year;
-					li += '</div>';
-					li += '<table class="Data Highlight">';
-					li += '<thead>';
-					li += '<tr>';
-					li += '<th>Soid</th>';
-					li += '<th>BanquetAreaName</th>';
-					li += '<th>BanquetDateTime</th>';
-					li += '<th>ReservationDate</th>';
-					li += '<th>ReservedDate</th>';
-					li += '<th>Venue</th>';
-					li += '<th>EmailOn</th>';
-					li += '<th>EmailedOn</th>';
-					li += '<th>DocumentName</th>';
-					li += '<th>RSVPDate</th>';
-					li += '<th>ReservationCompleted</th>';
-					li += '<th>TableCount</th>';
-					li += '<th>DocumentTypeSoid</th>';
-					li += '<th>DocumentBatchSoid</th>';
-					li += '<th>RollCallCount</th>';
-					li += '</tr>';
-					li += '</thead>';
-					li += '<tbody>';
+					let html = `<div class="bd-year-card" data-soid="${process.Soid}">`;
+
+					// Card header
+					html += `<div class="bd-year-header">`;
+					html += `  <div class="bd-year-label">`;
+					html += `    <span class="bd-year-badge">${process.Year}</span>`;
+					html += `    <span class="bd-soid-chip Soid" soid="${process.Soid}" title="Click to copy">${process.Soid.substr(20)}</span>`;
+					html += `  </div>`;
+					html += `  <span class="bd-banquet-count">${process.Banquets.length} banquet${process.Banquets.length !== 1 ? 's' : ''}</span>`;
+					html += `</div>`;
+
+					// Banquets table
+					html += `<div class="bd-table-wrap">`;
+					html += `<table class="bd-table">`;
+					html += `<thead><tr>`;
+					html += `<th>ID</th>`;
+					html += `<th>Area</th>`;
+					html += `<th>Date &amp; Time</th>`;
+					html += `<th>Reservation</th>`;
+					html += `<th>Reserved</th>`;
+					html += `<th>Venue</th>`;
+					html += `<th>Email On</th>`;
+					html += `<th>Emailed On</th>`;
+					html += `<th>Document</th>`;
+					html += `<th>RSVP Date</th>`;
+					html += `<th>Completed</th>`;
+					html += `<th>Tables</th>`;
+					html += `<th>Doc Type</th>`;
+					html += `<th>Doc Batch</th>`;
+					html += `<th>Roll Call</th>`;
+					html += `<th></th>`;
+					html += `</tr></thead><tbody>`;
+
 					process.Banquets.forEach(banquet => {
-						li += `<tr soid="${banquet.Soid}">`;
-						li += `<td class="Soid" soid="${banquet.Soid}">${banquet.Soid.substr(20)}</td>`;
-						li += `<td>${banquet.BanquetAreaName}</td>`;
-						li += `<td align="right">${banquet.BanquetDateTime}</td>`;
-						li += `<td align="right">${banquet.ReservationDate}</td>`;
-						li += `<td align="right">${banquet.ReservedDate}</td>`;
-						li += `<td><div class="Bounded" style="width: 150px;" title="${banquet.Venue}">${banquet.Venue}</div></td>`;
-						li += `<td>${banquet.EmailOn ?? ''}</td>`;
-						li += `<td>${banquet.EmailedOn ?? ''}</td>`;
-						li += `<td>${banquet.DocumentName ?? ''}</td>`;
-						li += `<td>${banquet.RSVPDate}</td>`;
-						li += `<td align="center">${banquet.ReservationCompleted ? icnCheckTrue : icnCheckFalse}</td>`;
-						li += `<td align="right">${banquet.TableCount}</td>`;
-						li += `<td class="Soid" Soid="${banquet.DocumentTypeSoid}">${(banquet.DocumentTypeSoid ?? '').substr(20)}</td>`;
-						li += `<td class="Soid" Soid="${banquet.DocumentBatchSoid}">${(banquet.DocumentBatchSoid ?? '').substr(20)}</td>`;
-						li += `<td align="right">${banquet.RollCall.length}</td>`;
-						li += '<td class="RowAction View">view</td>';
-						li += '</tr>';
-						li += '<tr class="NoHighlight">';
-						li += `<td colspan="15" id="${banquet.Soid}_RollCall" style="padding: 10px; display: none;">`;
-						li += '<table class="Data Highlight RollCall">';
-						li += '<thead>';
-						li += '<tr>';
-						li += '<th>Soid</th>';
-						li += '<th>BanquetSoid</th>';
-						li += '<th>MemberSoid</th>';
-						li += '<th>MemberName</th>';
-						li += '<th>AdvisorSoid</th>';
-						li += '<th>AdvisorName</th>';
-						li += '<th>IsStudent</th>';
-						li += '<th>IsAdvisor</th>';
-						li += '<th>IsTrustee</th>';
-						li += '<th>YearInCollege</th>';
-						li += '<th>DocumentSoid</th>';
-						li += '<th>RSVP</th>';
-						li += '<th>RSVPTimestamp</th>';
-						li += '<th>Attending</th>';
-						li += '<th>Preference</th>';
-						li += '<th>Present</th>';
-						li += '<th>Comment</th>';
-						li += '</tr>';
-						li += '</thead>';
-						li += '<tbody>';
-						banquet.RollCall.forEach(participant => {
-							li += '<tr>';
-							li += `<td class="Soid" soid="${participant.Soid}">${participant.Soid.substr(20)}</td>`;
-							li += `<td class="Soid" soid="${participant.BanquetSoid}">${participant.BanquetSoid.substr(20)}</td>`;
-							li += `<td class="Soid" soid="${participant.MemberSoid}">${participant.MemberSoid.substr(20)}</td>`;
-							li += `<td>${participant.MemberName}</td>`;
-							li += `<td class="Soid" soid="${participant.AdvisorSoid}">${(participant.AdvisorSoid ?? '').substr(20)}</td>`;
-							li += `<td>${participant.AdvisorName ?? ''}</td>`;
-							li += `<td align="center">${participant.IsStudent ? icnCheckTrue : icnCheckFalse}</td>`;
-							li += `<td align="center">${participant.IsAdvisor ? icnCheckTrue : icnCheckFalse}</td>`;
-							li += `<td align="center">${participant.IsTrustee ? icnCheckTrue : icnCheckFalse}</td>`;
-							li += `<td>${participant.YearInCollege ?? ''}</td>`;
-							li += `<td class="Soid" soid="${participant.DocumentSoid}">${(participant.DocumentSoid ?? '').substr(20)}</td>`;
-							li += `<td align="center">${participant.RSVP ? icnCheckTrue : icnCheckFalse}</td>`;
-							li += `<td>${participant.RSVPTimestamp ?? ''}</td>`;
-							li += `<td align="center">${participant.Attending ? icnCheckTrue : icnCheckFalse}</td>`;
-							li += `<td>${participant.Preference ?? ''}</td>`;
-							li += `<td align="center">${participant.Present ? icnCheckTrue : icnCheckFalse}</td>`;
-							li += `<td>${participant.Comment ?? ''}</td>`;
-							li += '</tr>';
-						})
-						li += '</tbody>';
-						li += '</table>';
-						li += '</td>';
-						li += '</tr>';
-					})
-					li += '</tbody>';
-					li += '</table>';
-					li += '</li>';
-					$('#Processes').append(li);
-				})
+						html += `<tr class="bd-row" soid="${banquet.Soid}">`;
+						html += `<td><span class="Soid bd-chip" soid="${banquet.Soid}" title="Click to copy">${banquet.Soid.substr(20)}</span></td>`;
+						html += `<td class="bd-area">${banquet.BanquetAreaName}</td>`;
+						html += `<td class="bd-mono">${banquet.BanquetDateTime}</td>`;
+						html += `<td class="bd-mono">${banquet.ReservationDate}</td>`;
+						html += `<td class="bd-mono">${banquet.ReservedDate}</td>`;
+						html += `<td><div class="bd-venue" title="${banquet.Venue}">${banquet.Venue}</div></td>`;
+						html += `<td class="bd-mono">${banquet.EmailOn ?? ''}</td>`;
+						html += `<td class="bd-mono">${banquet.EmailedOn ?? ''}</td>`;
+						html += `<td>${banquet.DocumentName ?? ''}</td>`;
+						html += `<td class="bd-mono">${banquet.RSVPDate}</td>`;
+						html += `<td class="bd-center">${banquet.ReservationCompleted ? icnCheckTrue : icnCheckFalse}</td>`;
+						html += `<td class="bd-center bd-mono">${banquet.TableCount}</td>`;
+						html += `<td><span class="Soid bd-chip" soid="${banquet.DocumentTypeSoid}" title="Click to copy">${(banquet.DocumentTypeSoid ?? '').substr(20)}</span></td>`;
+						html += `<td><span class="Soid bd-chip" soid="${banquet.DocumentBatchSoid}" title="Click to copy">${(banquet.DocumentBatchSoid ?? '').substr(20)}</span></td>`;
+						html += `<td class="bd-center"><span class="bd-count-badge">${banquet.RollCall.length}</span></td>`;
+						html += `<td class="bd-center"><button class="bd-view-btn" data-soid="${banquet.Soid}"><i class="fa-solid fa-chevron-down"></i> view</button></td>`;
+						html += `</tr>`;
+
+						// Inline roll call
+						html += `<tr class="bd-rollcall-row" id="${banquet.Soid}_RollCall" style="display:none;">`;
+						html += `<td colspan="16" class="bd-rollcall-cell">`;
+						html += `<div class="bd-rollcall-header"><i class="fa-solid fa-list-check"></i> Roll Call — ${banquet.BanquetAreaName} ${banquet.BanquetDateTime}</div>`;
+
+						if (banquet.RollCall.length === 0) {
+							html += `<div class="bd-empty-rc">No roll call entries for this banquet.</div>`;
+						} else {
+							html += `<div class="bd-rc-table-wrap"><table class="bd-table bd-rc-table">`;
+							html += `<thead><tr>`;
+							html += `<th>ID</th><th>Banquet</th><th>Member ID</th><th>Member</th>`;
+							html += `<th>Advisor ID</th><th>Advisor</th>`;
+							html += `<th>Student</th><th>Advisor</th><th>Trustee</th>`;
+							html += `<th>Year</th><th>Doc</th>`;
+							html += `<th>RSVP</th><th>RSVP Time</th><th>Attending</th>`;
+							html += `<th>Preference</th><th>Present</th><th>Comment</th>`;
+							html += `</tr></thead><tbody>`;
+							banquet.RollCall.forEach(p => {
+								html += `<tr>`;
+								html += `<td><span class="Soid bd-chip" soid="${p.Soid}">${p.Soid.substr(20)}</span></td>`;
+								html += `<td><span class="Soid bd-chip" soid="${p.BanquetSoid}">${p.BanquetSoid.substr(20)}</span></td>`;
+								html += `<td><span class="Soid bd-chip" soid="${p.MemberSoid}">${p.MemberSoid.substr(20)}</span></td>`;
+								html += `<td class="bd-name">${p.MemberName}</td>`;
+								html += `<td><span class="Soid bd-chip" soid="${p.AdvisorSoid}">${(p.AdvisorSoid ?? '').substr(20)}</span></td>`;
+								html += `<td>${p.AdvisorName ?? ''}</td>`;
+								html += `<td class="bd-center">${p.IsStudent  ? icnCheckTrue : icnCheckFalse}</td>`;
+								html += `<td class="bd-center">${p.IsAdvisor  ? icnCheckTrue : icnCheckFalse}</td>`;
+								html += `<td class="bd-center">${p.IsTrustee  ? icnCheckTrue : icnCheckFalse}</td>`;
+								html += `<td class="bd-mono">${p.YearInCollege ?? ''}</td>`;
+								html += `<td><span class="Soid bd-chip" soid="${p.DocumentSoid}">${(p.DocumentSoid ?? '').substr(20)}</span></td>`;
+								html += `<td class="bd-center">${p.RSVP       ? icnCheckTrue : icnCheckFalse}</td>`;
+								html += `<td class="bd-mono">${p.RSVPTimestamp ?? ''}</td>`;
+								html += `<td class="bd-center">${p.Attending  ? icnCheckTrue : icnCheckFalse}</td>`;
+								html += `<td>${p.Preference ?? ''}</td>`;
+								html += `<td class="bd-center">${p.Present    ? icnCheckTrue : icnCheckFalse}</td>`;
+								html += `<td>${p.Comment ?? ''}</td>`;
+								html += `</tr>`;
+							});
+							html += `</tbody></table></div>`;
+						}
+						html += `</td></tr>`;
+					});
+
+					html += `</tbody></table></div></div>`;
+					$('#Processes').append(html);
+				});
 			})
+			.catch(err => handleError(err));
 	}
 
 	const toggleRollCall = () => {
-		$('.RollCall').closest('td').hide();
+		$('.bd-rollcall-row:visible').hide();
+		$('.bd-view-btn').html('<i class="fa-solid fa-chevron-down"></i> view').removeClass('bd-view-btn--open');
 	}
 
 	const retroVersion = () => {
 		const url = '/api/Banquets/BanquetProcesses/RetroVersion';
-		axiosHelper
-			.post(url)
-			.then(() => {
-				bindProcesses();
-			})
-			.catch(error => {
-				handleError(error);
-			})
+		axiosHelper.post(url).then(() => bindProcesses()).catch(handleError);
 	}
 
 	const fixDocuments = () => {
-		$('#BtnFixDocuments').html(`${icnWait} running...`)
-		const url = '/api/Banquets/BanquetProcesses/FixDocuments';
-		axiosHelper
-			.post(url)
-			.then(() => {
-				window.location.reload();
-			})
-			.catch(error => {
-				handleError(error);
-			})
+		$('#BtnFixDocuments').html(`${icnWait} running…`);
+		axiosHelper.post('/api/Banquets/BanquetProcesses/FixDocuments')
+			.then(() => window.location.reload())
+			.catch(handleError);
 	}
 
 	const fixMembers = () => {
-		$('#BtnFixMembers').html(`${icnWait} running...`)
-		const url = '/api/Banquets/BanquetProcesses/FixMembers';
-		axiosHelper
-			.post(url)
-			.then(() => {
-				window.location.reload();
-			})
-			.catch(error => {
-				handleError(error);
-			})
+		$('#BtnFixMembers').html(`${icnWait} running…`);
+		axiosHelper.post('/api/Banquets/BanquetProcesses/FixMembers')
+			.then(() => window.location.reload())
+			.catch(handleError);
 	}
 
-	const showRollCall = (e) => {
-		$(e).text('close').removeClass('View').addClass('Close');
-		const banquetSoid = $(e).closest('tr').attr('soid');
-		$(`#${banquetSoid}_RollCall`).show();
+	const showRollCall = (btn) => {
+		const soid = $(btn).data('soid');
+		$(btn).html('<i class="fa-solid fa-chevron-up"></i> close').addClass('bd-view-btn--open');
+		$(btn).removeClass('bd-view-btn').addClass('bd-close-btn');
+		$(`#${soid}_RollCall`).show();
 	}
 
-	const hideRollCall = (e) => {
-		$(e).text('view').removeClass('Close').addClass('View');
-		const banquetSoid = $(e).closest('tr').attr('soid');
-		$(`#${banquetSoid}_RollCall`).hide();
+	const hideRollCall = (btn) => {
+		const soid = $(btn).data('soid');
+		$(btn).html('<i class="fa-solid fa-chevron-down"></i> view').removeClass('bd-view-btn--open');
+		$(btn).removeClass('bd-close-btn').addClass('bd-view-btn');
+		$(`#${soid}_RollCall`).hide();
 	}
 </script>
+
 <style>
-	.Soid { font-family: monospace; background-color: #f0f0f0; border: 1px solid #c0c0c0; padding: 0 2px; margin-right: 5px; cursor: copy; }
-	table.Data td { white-space: nowrap; }
-	div.Bounded { text-overflow: ellipsis; overflow: hidden; }
+/* ── Page Header ──────────────────────────────────────────── */
+.bd-page-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin-bottom: 28px;
+}
+.bd-page-title {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.bd-title-icon {
+	font-size: 2rem;
+	color: var(--c-primary);
+	background: var(--c-primary-light);
+	width: 52px;
+	height: 52px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius-lg);
+	flex-shrink: 0;
+}
+.bd-h1 {
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: var(--c-text);
+	margin: 0 0 2px;
+	line-height: 1.2;
+}
+.bd-subtitle {
+	font-size: 0.78rem;
+	color: var(--c-text-muted);
+	margin: 0;
+}
+
+/* ── Action Buttons ───────────────────────────────────────── */
+.bd-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.bd-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 14px;
+	border-radius: var(--radius);
+	font-size: 0.8rem;
+	font-weight: 500;
+	border: 1px solid transparent;
+	cursor: pointer;
+	transition: all 0.15s;
+	white-space: nowrap;
+}
+.bd-btn-ghost {
+	background: var(--c-surface);
+	border-color: var(--c-border);
+	color: var(--c-text);
+}
+.bd-btn-ghost:hover { background: #f8fafc; border-color: var(--c-primary); color: var(--c-primary); }
+.bd-btn-warning {
+	background: #fffbeb;
+	border-color: #fcd34d;
+	color: #92400e;
+}
+.bd-btn-warning:hover { background: #fef3c7; border-color: var(--c-accent); }
+
+/* ── Loading ──────────────────────────────────────────────── */
+.bd-loading {
+	text-align: center;
+	padding: 60px 20px;
+	color: var(--c-text-muted);
+	font-size: 0.9rem;
+	gap: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.bd-loading i { font-size: 1.1rem; color: var(--c-primary); }
+
+/* ── Year Card ────────────────────────────────────────────── */
+.bd-processes { display: flex; flex-direction: column; gap: 20px; }
+.bd-year-card {
+	background: var(--c-surface);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-sm);
+	overflow: hidden;
+}
+.bd-year-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--c-border);
+	background: linear-gradient(to right, #f8fafc, #f1f5f9);
+}
+.bd-year-label { display: flex; align-items: center; gap: 10px; }
+.bd-year-badge {
+	background: var(--c-primary);
+	color: #fff;
+	font-size: 0.85rem;
+	font-weight: 700;
+	padding: 3px 12px;
+	border-radius: 20px;
+	letter-spacing: 0.03em;
+}
+.bd-banquet-count {
+	font-size: 0.75rem;
+	color: var(--c-text-muted);
+	font-weight: 500;
+}
+
+/* ── Chips / Soid ─────────────────────────────────────────── */
+.bd-chip {
+	font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
+	font-size: 0.7rem;
+	background: #f1f5f9;
+	border: 1px solid #e2e8f0;
+	border-radius: 4px;
+	padding: 1px 5px;
+	cursor: copy;
+	white-space: nowrap;
+	color: #475569;
+	display: inline-block;
+}
+.bd-chip:hover { background: var(--c-primary-light); border-color: var(--c-primary); color: var(--c-primary-dark); }
+.bd-soid-chip { font-size: 0.72rem; }
+
+/* ── Main Table ───────────────────────────────────────────── */
+.bd-table-wrap { overflow-x: auto; }
+.bd-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.78rem;
+}
+.bd-table thead tr {
+	background: #f8fafc;
+	border-bottom: 2px solid var(--c-border);
+}
+.bd-table th {
+	padding: 9px 12px;
+	text-align: left;
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: var(--c-text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	white-space: nowrap;
+}
+.bd-table td {
+	padding: 9px 12px;
+	border-bottom: 1px solid #f1f5f9;
+	vertical-align: middle;
+	white-space: nowrap;
+	color: var(--c-text);
+}
+.bd-row:hover td { background: #f8fafc; }
+.bd-row:last-child td { border-bottom: none; }
+
+.bd-mono  { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #475569; }
+.bd-center { text-align: center !important; }
+.bd-area  { font-weight: 500; }
+.bd-name  { font-weight: 500; }
+.bd-venue { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+
+.bd-count-badge {
+	display: inline-block;
+	background: var(--c-primary-light);
+	color: var(--c-primary-dark);
+	font-weight: 600;
+	font-size: 0.7rem;
+	padding: 2px 8px;
+	border-radius: 12px;
+	min-width: 24px;
+	text-align: center;
+}
+
+/* ── View Button ──────────────────────────────────────────── */
+.bd-view-btn, .bd-close-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 10px;
+	border-radius: 6px;
+	font-size: 0.72rem;
+	font-weight: 500;
+	cursor: pointer;
+	border: 1px solid var(--c-border);
+	background: var(--c-surface);
+	color: var(--c-text-muted);
+	transition: all 0.15s;
+}
+.bd-view-btn:hover { background: var(--c-primary-light); border-color: var(--c-primary); color: var(--c-primary); }
+.bd-view-btn--open, .bd-close-btn {
+	background: var(--c-primary-light);
+	border-color: var(--c-primary);
+	color: var(--c-primary);
+}
+
+/* ── Roll Call Panel ──────────────────────────────────────── */
+.bd-rollcall-row td { padding: 0 !important; }
+.bd-rollcall-cell {
+	padding: 0 !important;
+	border-top: 2px solid var(--c-primary-light) !important;
+}
+.bd-rollcall-header {
+	background: linear-gradient(135deg, var(--c-primary-light), #e0f2fe);
+	color: var(--c-primary-dark);
+	font-weight: 600;
+	font-size: 0.78rem;
+	padding: 10px 18px;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	border-bottom: 1px solid #bae6fd;
+}
+.bd-empty-rc {
+	padding: 24px;
+	text-align: center;
+	color: var(--c-text-muted);
+	font-size: 0.8rem;
+}
+.bd-rc-table-wrap { overflow-x: auto; padding: 16px; background: #fafcff; }
+.bd-rc-table thead tr { background: #e0f2fe; }
+.bd-rc-table th { color: #0369a1; }
 </style>

@@ -1,22 +1,321 @@
-﻿@{
+@{
 	ViewBag.Title = "Help";
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 }
-<h2>Help</h2>
-<h3>Membership</h3>
-<h4>Changes and Pictures</h4>
-<div><a target="_help" href="/Videos/Changes-and-Pictures.mp4">How to see user changes and manage pictures</a></div>
-<h4>Checks</h4>
-<div><a target="_help" href="/Videos/Handling-Checks.mp4">Getting a list of students and uploading check information</a></div>
-<h3>Nominations</h3>
-<h4>Nomination</h4>
-<div><a target="_help" href="/Videos/Nomination-AddMasonicSponsored.mp4">Add a student with masonic sponsor</a></div>
-<h4>Application</h4>
-<div><a target="_help" href="/Videos/Nomination-ApplicationProcess.mp4">Applicant's experience from the Admin site</a></div>
-<h4>Selection</h4>
-<div><a target="_help" href="/Videos/Nomination-SelectionProcess.mp4">Selection process</a></div>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="hp-page-header">
+	<div class="hp-page-title">
+		<span class="hp-title-icon"><i class="fa-solid fa-circle-question"></i></span>
+		<div>
+			<h1 class="hp-h1">Help Center</h1>
+			<p class="hp-subtitle">Step-by-step video guides for staff portal workflows</p>
+		</div>
+	</div>
+	<div class="hp-stats">
+		<span class="hp-stat"><i class="fa-solid fa-film"></i> 5 videos</span>
+		<span class="hp-stat"><i class="fa-solid fa-layer-group"></i> 2 topics</span>
+	</div>
+</div>
+
+<!-- ── Search (decorative, future-ready) ────────────────────── -->
+<div class="hp-search-wrap">
+	<i class="fa-solid fa-magnifying-glass hp-search-icon"></i>
+	<input class="hp-search" type="text" placeholder="Search help topics…" id="HelpSearch" />
+</div>
+
+<!-- ── Membership Section ───────────────────────────────────── -->
+<div class="hp-section" data-section="membership">
+	<div class="hp-section-header">
+		<span class="hp-section-badge hp-badge-membership"><i class="fa-solid fa-users"></i></span>
+		<div>
+			<h2 class="hp-section-title">Membership</h2>
+			<p class="hp-section-desc">Managing member records, changes, pictures, and financial information</p>
+		</div>
+		<span class="hp-video-count">2 videos</span>
+	</div>
+
+	<div class="hp-cards">
+
+		<a class="hp-card" href="/Videos/Changes-and-Pictures.mp4" target="_help">
+			<div class="hp-card-thumb hp-thumb-blue">
+				<i class="fa-solid fa-play hp-play-icon"></i>
+				<span class="hp-card-tag">Members</span>
+			</div>
+			<div class="hp-card-body">
+				<div class="hp-card-category">Changes &amp; Pictures</div>
+				<h3 class="hp-card-title">How to see user changes and manage pictures</h3>
+				<p class="hp-card-desc">Learn how to view the audit trail of member record changes and upload or update member profile pictures.</p>
+				<div class="hp-card-footer">
+					<span class="hp-watch-btn"><i class="fa-solid fa-play"></i> Watch video</span>
+					<span class="hp-ext-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+				</div>
+			</div>
+		</a>
+
+		<a class="hp-card" href="/Videos/Handling-Checks.mp4" target="_help">
+			<div class="hp-card-thumb hp-thumb-green">
+				<i class="fa-solid fa-play hp-play-icon"></i>
+				<span class="hp-card-tag">Checks</span>
+			</div>
+			<div class="hp-card-body">
+				<div class="hp-card-category">Checks</div>
+				<h3 class="hp-card-title">Getting a list of students and uploading check information</h3>
+				<p class="hp-card-desc">Walk through generating the student check list and how to upload and reconcile check payment data.</p>
+				<div class="hp-card-footer">
+					<span class="hp-watch-btn"><i class="fa-solid fa-play"></i> Watch video</span>
+					<span class="hp-ext-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+				</div>
+			</div>
+		</a>
+
+	</div>
+</div>
+
+<!-- ── Nominations Section ──────────────────────────────────── -->
+<div class="hp-section" data-section="nominations">
+	<div class="hp-section-header">
+		<span class="hp-section-badge hp-badge-nominations"><i class="fa-solid fa-trophy"></i></span>
+		<div>
+			<h2 class="hp-section-title">Nominations</h2>
+			<p class="hp-section-desc">End-to-end nomination workflow — from submission through selection</p>
+		</div>
+		<span class="hp-video-count">3 videos</span>
+	</div>
+
+	<div class="hp-cards">
+
+		<a class="hp-card" href="/Videos/Nomination-AddMasonicSponsored.mp4" target="_help">
+			<div class="hp-card-thumb hp-thumb-purple">
+				<i class="fa-solid fa-play hp-play-icon"></i>
+				<span class="hp-card-tag">Nomination</span>
+			</div>
+			<div class="hp-card-body">
+				<div class="hp-card-category">Nomination</div>
+				<h3 class="hp-card-title">Add a student with masonic sponsor</h3>
+				<p class="hp-card-desc">Step-by-step guide for adding a new nomination with a masonic organization as the sponsoring entity.</p>
+				<div class="hp-card-footer">
+					<span class="hp-watch-btn"><i class="fa-solid fa-play"></i> Watch video</span>
+					<span class="hp-ext-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+				</div>
+			</div>
+		</a>
+
+		<a class="hp-card" href="/Videos/Nomination-ApplicationProcess.mp4" target="_help">
+			<div class="hp-card-thumb hp-thumb-teal">
+				<i class="fa-solid fa-play hp-play-icon"></i>
+				<span class="hp-card-tag">Application</span>
+			</div>
+			<div class="hp-card-body">
+				<div class="hp-card-category">Application</div>
+				<h3 class="hp-card-title">Applicant's experience from the Admin site</h3>
+				<p class="hp-card-desc">Understand what applicants see and how admins review, approve, or return application submissions.</p>
+				<div class="hp-card-footer">
+					<span class="hp-watch-btn"><i class="fa-solid fa-play"></i> Watch video</span>
+					<span class="hp-ext-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+				</div>
+			</div>
+		</a>
+
+		<a class="hp-card" href="/Videos/Nomination-SelectionProcess.mp4" target="_help">
+			<div class="hp-card-thumb hp-thumb-amber">
+				<i class="fa-solid fa-play hp-play-icon"></i>
+				<span class="hp-card-tag">Selection</span>
+			</div>
+			<div class="hp-card-body">
+				<div class="hp-card-category">Selection</div>
+				<h3 class="hp-card-title">Selection process</h3>
+				<p class="hp-card-desc">Learn how the committee review and scoring process works, and how final scholarship recipients are selected.</p>
+				<div class="hp-card-footer">
+					<span class="hp-watch-btn"><i class="fa-solid fa-play"></i> Watch video</span>
+					<span class="hp-ext-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+				</div>
+			</div>
+		</a>
+
+	</div>
+</div>
+
+<!-- ── Need more help banner ────────────────────────────────── -->
+<div class="hp-contact-banner">
+	<i class="fa-solid fa-headset"></i>
+	<div>
+		<div class="hp-contact-title">Need more help?</div>
+		<div class="hp-contact-desc">Contact your system administrator or reach out to the NCSF support team.</div>
+	</div>
+</div>
+
 <script type="text/javascript">
 	$(document).ready(() => {
 		$("#NavHelp").addClass("Selected");
-	})
+
+		// Live search filter
+		$('#HelpSearch').on('input', function () {
+			const q = $(this).val().toLowerCase().trim();
+			$('.hp-card').each(function () {
+				const text = $(this).text().toLowerCase();
+				$(this).closest('.hp-card').toggle(!q || text.includes(q));
+			});
+			$('.hp-section').each(function () {
+				const visible = $(this).find('.hp-card:visible').length;
+				$(this).toggle(visible > 0);
+			});
+		});
+	});
 </script>
+
+<style>
+/* ── Page Header ──────────────────────────────────────────── */
+.hp-page-header {
+	display: flex; align-items: center; justify-content: space-between;
+	flex-wrap: wrap; gap: 16px; margin-bottom: 20px;
+}
+.hp-page-title { display: flex; align-items: center; gap: 16px; }
+.hp-title-icon {
+	font-size: 1.7rem; color: var(--c-primary);
+	background: var(--c-primary-light);
+	width: 52px; height: 52px;
+	display: flex; align-items: center; justify-content: center;
+	border-radius: var(--radius-lg); flex-shrink: 0;
+}
+.hp-h1 { font-size: 1.4rem; font-weight: 700; color: var(--c-text); margin: 0 0 2px; }
+.hp-subtitle { font-size: 0.78rem; color: var(--c-text-muted); margin: 0; }
+.hp-stats { display: flex; gap: 12px; }
+.hp-stat {
+	display: flex; align-items: center; gap: 6px;
+	font-size: 0.75rem; font-weight: 500; color: var(--c-text-muted);
+	background: var(--c-surface); border: 1px solid var(--c-border);
+	padding: 5px 12px; border-radius: 20px;
+}
+.hp-stat i { color: var(--c-primary); }
+
+/* ── Search ───────────────────────────────────────────────── */
+.hp-search-wrap {
+	position: relative; margin-bottom: 28px;
+}
+.hp-search-icon {
+	position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+	color: var(--c-text-muted); font-size: 0.82rem; pointer-events: none;
+}
+.hp-search {
+	width: 100%; max-width: 420px;
+	padding: 9px 14px 9px 38px;
+	border: 1px solid var(--c-border); border-radius: var(--radius);
+	background: var(--c-surface); color: var(--c-text);
+	font-size: 0.82rem; font-family: inherit;
+	box-shadow: var(--shadow-sm); outline: none; transition: border-color 0.15s;
+}
+.hp-search:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(13,148,136,0.1); }
+.hp-search::placeholder { color: #94a3b8; }
+
+/* ── Section ──────────────────────────────────────────────── */
+.hp-section { margin-bottom: 32px; }
+.hp-section-header {
+	display: flex; align-items: flex-start; gap: 14px;
+	padding: 16px 20px;
+	background: var(--c-surface); border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	border-bottom: 2px solid var(--c-border);
+}
+.hp-section-badge {
+	width: 40px; height: 40px; border-radius: var(--radius);
+	display: flex; align-items: center; justify-content: center;
+	font-size: 1rem; flex-shrink: 0;
+}
+.hp-badge-membership  { background: #dbeafe; color: #1d4ed8; }
+.hp-badge-nominations { background: #fef3c7; color: #b45309; }
+
+.hp-section-title { font-size: 1rem; font-weight: 700; color: var(--c-text); margin: 0 0 2px; }
+.hp-section-desc  { font-size: 0.75rem; color: var(--c-text-muted); margin: 0; }
+.hp-video-count {
+	margin-left: auto; align-self: center; flex-shrink: 0;
+	background: #f1f5f9; color: var(--c-text-muted);
+	font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 12px;
+}
+
+/* ── Cards Grid ───────────────────────────────────────────── */
+.hp-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	border: 1px solid var(--c-border); border-top: none;
+	border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+	overflow: hidden;
+}
+.hp-card {
+	display: flex; flex-direction: column;
+	background: var(--c-surface);
+	text-decoration: none !important; color: inherit;
+	border-right: 1px solid var(--c-border);
+	transition: box-shadow 0.18s, transform 0.18s;
+	position: relative;
+}
+.hp-card:last-child { border-right: none; }
+.hp-card:hover { z-index: 1; box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+/* ── Thumbnail ────────────────────────────────────────────── */
+.hp-card-thumb {
+	height: 110px; display: flex; align-items: center; justify-content: center;
+	position: relative; flex-shrink: 0;
+}
+.hp-thumb-blue   { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+.hp-thumb-green  { background: linear-gradient(135deg, #065f46, #10b981); }
+.hp-thumb-purple { background: linear-gradient(135deg, #5b21b6, #8b5cf6); }
+.hp-thumb-teal   { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+.hp-thumb-amber  { background: linear-gradient(135deg, #92400e, #f59e0b); }
+
+.hp-play-icon {
+	color: rgba(255,255,255,0.9); font-size: 2rem;
+	filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+	transition: transform 0.18s;
+}
+.hp-card:hover .hp-play-icon { transform: scale(1.15); }
+
+.hp-card-tag {
+	position: absolute; top: 10px; left: 12px;
+	background: rgba(0,0,0,0.35); color: #fff;
+	font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+	letter-spacing: 0.06em; padding: 2px 8px; border-radius: 10px;
+	backdrop-filter: blur(4px);
+}
+
+/* ── Card Body ────────────────────────────────────────────── */
+.hp-card-body { padding: 14px 16px; display: flex; flex-direction: column; flex: 1; }
+.hp-card-category {
+	font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+	letter-spacing: 0.06em; color: var(--c-primary); margin-bottom: 5px;
+}
+.hp-card-title {
+	font-size: 0.84rem; font-weight: 600; color: var(--c-text);
+	margin: 0 0 6px; line-height: 1.35;
+}
+.hp-card-desc {
+	font-size: 0.74rem; color: var(--c-text-muted);
+	line-height: 1.55; margin: 0; flex: 1;
+}
+.hp-card-footer {
+	display: flex; align-items: center; justify-content: space-between;
+	margin-top: 12px; padding-top: 10px;
+	border-top: 1px solid #f1f5f9;
+}
+.hp-watch-btn {
+	display: inline-flex; align-items: center; gap: 5px;
+	font-size: 0.72rem; font-weight: 600; color: var(--c-primary);
+}
+.hp-watch-btn i { font-size: 0.6rem; }
+.hp-ext-icon { color: #cbd5e1; font-size: 0.72rem; }
+.hp-card:hover .hp-ext-icon { color: var(--c-primary); }
+
+/* ── Contact Banner ───────────────────────────────────────── */
+.hp-contact-banner {
+	display: flex; align-items: center; gap: 16px;
+	padding: 18px 24px;
+	background: linear-gradient(135deg, var(--c-primary-light), #e0f2fe);
+	border: 1px solid #99f6e4; border-radius: var(--radius-lg);
+	margin-top: 8px;
+}
+.hp-contact-banner > i {
+	font-size: 1.6rem; color: var(--c-primary); flex-shrink: 0;
+}
+.hp-contact-title { font-size: 0.88rem; font-weight: 700; color: var(--c-text); margin-bottom: 2px; }
+.hp-contact-desc  { font-size: 0.76rem; color: var(--c-text-muted); }
+</style>

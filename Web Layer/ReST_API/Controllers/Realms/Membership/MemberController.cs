@@ -1155,7 +1155,7 @@ namespace NCSF.Portal.WebLayer.ReST_API.Controllers.Realms.Membership
 		/// <param name="file"></param>
 		/// <returns></returns>
 		[HttpPost("~/api/Members/Membership/Upload")]
-		public ActionResult UploadMembership([FromForm] IFormFile file)
+		public ActionResult UploadMembership(IFormFile file)
 		{
 			try
 			{

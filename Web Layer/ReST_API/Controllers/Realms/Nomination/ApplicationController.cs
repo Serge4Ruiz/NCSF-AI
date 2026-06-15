@@ -466,7 +466,7 @@ namespace NCSF.Portal.WebLayer.ReST_API.Controllers.Realms.Nomination
 		/// <param name="file"></param>
 		/// <returns></returns>
 		[HttpPost("~/api/Nomination/Application/{applicationSoid}/Document/{documentType}/Upload/{mimeType}")]
-		public ActionResult UploadApplicationDocument(string applicationSoid, string documentType, string mimeType, [FromForm] IFormFile file)
+		public ActionResult UploadApplicationDocument(string applicationSoid, string documentType, string mimeType, IFormFile file)
 		{
 			try
 			{

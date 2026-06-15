@@ -1,112 +1,177 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Documents";
 }
-<h1>Documents</h1>
-<div>
-	<div><span id="CountDocumentTypes">...</span> Document Types</div>
-	<table id="DocumentTypeList" class="Data Highlight TableSorter">
-		<thead>
-			<tr>
-				<th>Soid</th>
-				<th>Category</th>
-				<th>Document Name</th>
-				<th>Description</th>
-				<th>For Student</th>
-				<th>For Advisor</th>
-				<th>For Trustee</th>
-				<th>For Graduates</th>
-				<th>Batches</th>
-			</tr>
-		</thead>
-		<tbody></tbody>
-		<tfoot>
-			<tr class="NoData" style="display: none;">
-				<td colspan="9">No Data</td>
-			</tr>
-			<tr class="Hourglass">
-				<td colspan="9">
-					<i class="fas fa-spinner fa-spin"></i>
-				</td>
-			</tr>
-		</tfoot>
-	</table>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="doc-page-header">
+	<div class="doc-page-title">
+		<span class="doc-title-icon"><i class="fa-solid fa-file-lines"></i></span>
+		<div>
+			<h1 class="doc-h1">Documents</h1>
+			<p class="doc-subtitle">Browse document types, batches, and individual member documents</p>
+		</div>
+	</div>
 </div>
-<div>
-	<h5 style="border-bottom: none; margin-top: 10px;">Batches</h5>
-	<div><span id="CountBatches">...</span> Batches</div>
-	<table id="BatchList" class="Data Highlight TableSorter">
-		<thead>
-			<tr>
-				<th>Soid</th>
-				<th>Year</th>
-				<th>Batch Name</th>
-				<th>Scheduled On</th>
-				<th>Handled On</th>
-				<th>Notes</th>
-				<th>Documents</th>
-			</tr>
-		</thead>
-		<tbody></tbody>
-		<tfoot>
-			<tr class="NoData">
-				<td colspan="7">No Data</td>
-			</tr>
-			<tr class="Hourglass" style="display: none;">
-				<td colspan="7">
-					<i class="fas fa-spinner fa-spin"></i>
-				</td>
-			</tr>
-		</tfoot>
-	</table>
+
+<!-- ── Flow Indicator ──────────────────────────────────────── -->
+<div class="doc-flow">
+	<span class="doc-flow-step doc-flow-step--active"><i class="fa-solid fa-layer-group"></i> Document Types</span>
+	<i class="fa-solid fa-chevron-right doc-flow-arrow"></i>
+	<span class="doc-flow-step" id="FlowBatches"><i class="fa-solid fa-boxes-stacked"></i> Batches</span>
+	<i class="fa-solid fa-chevron-right doc-flow-arrow"></i>
+	<span class="doc-flow-step" id="FlowDocuments"><i class="fa-solid fa-file-alt"></i> Documents</span>
 </div>
-<div>
-	<h6 style="margin-top: 10px;">Documents</h6>
-	<div><span id="CountDocuments">...</span> Documents</div>
-	<table id="DocumentList" class="Data Highlight TableSorter">
-		<thead>
-			<tr>
-				<th>Soid</th>
-				<th>Member</th>
-				<th>Year</th>
-				<th>Year In College</th>
-				<th>Advisor</th>
-				<th>Document Name</th>
-				<th>Mailed On</th>
-				<th>Emailed On</th>
-				<th>Content</th>
-				<th>Email Sent</th>
-				<th>Viewed On</th>
-				<th>Completed On</th>
-				<th>Replied On</th>
-				<th>Due On</th>
-			</tr>
-		</thead>
-		<tbody></tbody>
-		<tfoot>
-			<tr class="NoData">
-				<td colspan="14">No Data</td>
-			</tr>
-			<tr class="Hourglass" style="display: none;">
-				<td colspan="14">
-					<i class="fas fa-spinner fa-spin"></i>
-				</td>
-			</tr>
-		</tfoot>
-	</table>
+
+<!-- ── Section 1: Document Types ───────────────────────────── -->
+<div class="doc-card">
+	<div class="doc-card-header">
+		<div class="doc-card-title">
+			<i class="fa-solid fa-layer-group doc-section-icon"></i>
+			<span>Document Types</span>
+			<span class="doc-count-pill" id="CountDocumentTypes">…</span>
+		</div>
+	</div>
+	<div class="doc-table-wrap">
+		<table id="DocumentTypeList" class="doc-table TableSorter">
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Category</th>
+					<th>Document Name</th>
+					<th>Description</th>
+					<th class="doc-th-center">Student</th>
+					<th class="doc-th-center">Advisor</th>
+					<th class="doc-th-center">Trustee</th>
+					<th class="doc-th-center">Graduates</th>
+					<th class="doc-th-center">Batches</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+			<tfoot>
+				<tr class="NoData" style="display:none;">
+					<td colspan="10" class="doc-empty">
+						<i class="fa-solid fa-inbox"></i> No document types found
+					</td>
+				</tr>
+				<tr class="Hourglass">
+					<td colspan="10" class="doc-loading-cell">
+						<i class="fas fa-spinner fa-spin"></i> Loading…
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
 </div>
+
+<!-- ── Section 2: Batches ───────────────────────────────────── -->
+<div class="doc-card doc-card--dimmed" id="BatchCard">
+	<div class="doc-card-header">
+		<div class="doc-card-title">
+			<i class="fa-solid fa-boxes-stacked doc-section-icon"></i>
+			<span>Batches</span>
+			<span class="doc-count-pill" id="CountBatches">…</span>
+		</div>
+		<div class="doc-card-context" id="BatchContext">
+			<i class="fa-solid fa-arrow-turn-down-right"></i>
+			<span>Select a Document Type above</span>
+		</div>
+	</div>
+	<div class="doc-table-wrap">
+		<table id="BatchList" class="doc-table TableSorter">
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Year</th>
+					<th>Batch Name</th>
+					<th>Scheduled On</th>
+					<th>Handled On</th>
+					<th>Notes</th>
+					<th class="doc-th-center">Documents</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+			<tfoot>
+				<tr class="NoData">
+					<td colspan="8" class="doc-empty">
+						<i class="fa-solid fa-inbox"></i> No batches found
+					</td>
+				</tr>
+				<tr class="Hourglass" style="display:none;">
+					<td colspan="8" class="doc-loading-cell">
+						<i class="fas fa-spinner fa-spin"></i> Loading…
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+</div>
+
+<!-- ── Section 3: Documents ─────────────────────────────────── -->
+<div class="doc-card doc-card--dimmed" id="DocumentCard">
+	<div class="doc-card-header">
+		<div class="doc-card-title">
+			<i class="fa-solid fa-file-alt doc-section-icon"></i>
+			<span>Documents</span>
+			<span class="doc-count-pill" id="CountDocuments">…</span>
+		</div>
+		<div class="doc-card-context" id="DocumentContext">
+			<i class="fa-solid fa-arrow-turn-down-right"></i>
+			<span>Select a Batch above</span>
+		</div>
+	</div>
+	<div class="doc-table-wrap">
+		<table id="DocumentList" class="doc-table TableSorter">
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Member</th>
+					<th>Year</th>
+					<th>Year in College</th>
+					<th>Advisor</th>
+					<th>Document Name</th>
+					<th>Mailed On</th>
+					<th>Emailed On</th>
+					<th>Content</th>
+					<th>Email Sent</th>
+					<th>Viewed On</th>
+					<th>Completed On</th>
+					<th>Replied On</th>
+					<th>Due On</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+			<tfoot>
+				<tr class="NoData">
+					<td colspan="15" class="doc-empty">
+						<i class="fa-solid fa-inbox"></i> No documents found
+					</td>
+				</tr>
+				<tr class="Hourglass" style="display:none;">
+					<td colspan="15" class="doc-loading-cell">
+						<i class="fas fa-spinner fa-spin"></i> Loading…
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+</div>
+
 <script type="text/javascript">
 	let documentTypeSoid = '';
 	let batchSoid = '';
 
 	$(document).ready(function () {
 		bindDocumentTypes();
-		$(document).on('click', '#DocumentTypeList .View', e => bindBatchList(e.target));
-		$(document).on('click', '#BatchList .View', e => bindBatchDocumentList(e.target));
-		$(document).on('click', '#DocumentList .Delete', e => deleteDocument(e.target));
+		$(document).on('click', '#DocumentTypeList .doc-view-btn', e => bindBatchList(e.currentTarget));
+		$(document).on('click', '#BatchList .doc-view-btn',        e => bindBatchDocumentList(e.currentTarget));
+		$(document).on('click', '#DocumentList .doc-delete-btn',   e => deleteDocument(e.currentTarget));
 		$(document).on('click', 'span.Soid', e => navigator.clipboard.writeText($(e.target).attr('soid')));
-		$(document).on('click', 'td.Soid', e => navigator.clipboard.writeText($(e.target).attr('soid')));
-	})
+		$(document).on('click', 'td.Soid',   e => navigator.clipboard.writeText($(e.target).attr('soid')));
+	});
 
 	const bindDocumentTypes = () => {
 		$('#DocumentTypeList tbody').empty();
@@ -118,136 +183,404 @@
 		$('#DocumentList tbody').empty();
 		$('#DocumentList .NoData').show();
 		$('#DocumentList .Hourglass').hide();
-		const url = '/api/Communication/DocumentTypesList';
-		axiosHelper
-			.get(url)
-			.then(result => {
-				const list = result.data;
-				if (list && list.length > 0) {
-					list.forEach(item => {
-						let tr = `<tr soid="${item.Soid}">`;
-						tr += `<td class="Soid" soid="${item.Soid}">${item.Soid.substr(20)}</td>`;
-						tr += `<td>${item.Category ?? ''}</td>`;
-						tr += `<td>${item.DocumentName}</td>`;
-						tr += `<td>${item.Description}</td>`;
-						tr += `<td align="center">${(item.ForStudent ? icnCheckTrue : icnCheckFalse)}</td>`;
-						tr += `<td align="center">${(item.ForAdvisor ? icnCheckTrue : icnCheckFalse)}</td>`;
-						tr += `<td align="center">${(item.ForTrustee ? icnCheckTrue : icnCheckFalse)}</td>`;
-						tr += `<td align="center">${(item.ForGraduates ? icnCheckTrue : icnCheckFalse)}</td>`;
-						tr += `<td align="center">${item.BatchesCount}</td>`;
-						tr += '<td class="RowAction View">view</td>';
-						tr += '</tr>';
-						$('#DocumentTypeList tbody').append(tr);
-					})
-				} else {
-					$('#DocumentTypeList .NoData').show();
-				}
-				$('#DocumentTypeList .Hourglass').hide();
-				$('#CountDocumentTypes').text($('#DocumentTypeList tbody tr').length);
-			})
-	}
+		$('#CountDocumentTypes').text('…');
 
-	const bindBatchList = (e) => {
+		axiosHelper.get('/api/Communication/DocumentTypesList').then(result => {
+			const list = result.data;
+			if (list && list.length > 0) {
+				list.forEach(item => {
+					let tr = `<tr soid="${item.Soid}">`;
+					tr += `<td><span class="Soid doc-chip" soid="${item.Soid}" title="Click to copy">${item.Soid.substr(20)}</span></td>`;
+					tr += `<td><span class="doc-category-tag">${item.Category ?? ''}</span></td>`;
+					tr += `<td class="doc-name">${item.DocumentName}</td>`;
+					tr += `<td class="doc-desc">${item.Description}</td>`;
+					tr += `<td class="doc-center">${item.ForStudent   ? icnCheckTrue : icnCheckFalse}</td>`;
+					tr += `<td class="doc-center">${item.ForAdvisor   ? icnCheckTrue : icnCheckFalse}</td>`;
+					tr += `<td class="doc-center">${item.ForTrustee   ? icnCheckTrue : icnCheckFalse}</td>`;
+					tr += `<td class="doc-center">${item.ForGraduates ? icnCheckTrue : icnCheckFalse}</td>`;
+					tr += `<td class="doc-center"><span class="doc-num-badge">${item.BatchesCount}</span></td>`;
+					tr += `<td class="doc-center"><button class="doc-view-btn" data-soid="${item.Soid}"><i class="fa-solid fa-chevron-right"></i> view</button></td>`;
+					tr += '</tr>';
+					$('#DocumentTypeList tbody').append(tr);
+				});
+			} else {
+				$('#DocumentTypeList .NoData').show();
+			}
+			$('#DocumentTypeList .Hourglass').hide();
+			$('#CountDocumentTypes').text($('#DocumentTypeList tbody tr').length);
+		});
+	};
+
+	const bindBatchList = (btn) => {
 		$('#BatchList tbody').empty();
 		$('#BatchList .NoData').hide();
 		$('#BatchList .Hourglass').show();
 		$('#DocumentList tbody').empty();
 		$('#DocumentList .NoData').show();
 		$('#DocumentList .Hourglass').hide();
-		$('#DocumentTypeList tbody tr').removeClass('Selected');
-		documentTypeSoid = $(e).closest('tr').attr('soid');
-		$(`[soid="${documentTypeSoid}"]`).addClass('Selected');
-		const url = `/api/Communication/DocumentType/${documentTypeSoid}/BatchList`;
-		axiosHelper
-			.get(url)
-			.then(result => {
-				const list = result.data;
-				if (list && list.length > 0) {
-					list.forEach(item => {
-						let tr = `<tr soid="${item.Soid}">`;
-						tr += `<td class="Soid" soid="${item.Soid}">${item.Soid.substr(20)}</td>`;
-						tr += `<td>${item.Year}</td>`;
-						tr += `<td>${item.BatchName}</td>`;
-						const scheduledOn = moment(item.ScheduledOn);
-						if (scheduledOn.year() > 2000)
-							tr += `<td>${scheduledOn.format("MM/DD/YYYY HH:mm")}</td>`;
-						else
-							tr += '<td></td>';
-						tr += `<td>${moment(item.HandledOn).format("MM/DD/YYYY HH:mm")}</td>`;
-						tr += `<td>${item.Notes ?? ''}</td>`;
-						tr += `<td align="right">${item.DocumentsCount}</td>`;
-						tr += '<td class="RowAction View">view</td>';
-						tr += '</tr>';
-						$('#BatchList tbody').append(tr);
-					})
-				} else {
-					$('#BatchList .NoData').show();
-				}
-				$('#BatchList .Hourglass').hide();
-				$('#CountBatches').text($('#BatchList tbody tr').length);
-			})
-	}
+		$('#DocumentTypeList tbody tr').removeClass('doc-selected');
+		$('#CountBatches').text('…');
 
-	const bindBatchDocumentList = (e) => {
+		documentTypeSoid = $(btn).data('soid') || $(btn).closest('tr').attr('soid');
+		$(`#DocumentTypeList tr[soid="${documentTypeSoid}"]`).addClass('doc-selected');
+
+		const typeName = $(`#DocumentTypeList tr[soid="${documentTypeSoid}"] .doc-name`).text();
+		$('#BatchContext span').text(typeName || documentTypeSoid.substr(20));
+		$('#BatchCard').removeClass('doc-card--dimmed');
+		$('#DocumentCard').addClass('doc-card--dimmed');
+
+		// Update flow
+		$('.doc-flow-step').removeClass('doc-flow-step--active');
+		$('#FlowBatches').addClass('doc-flow-step--active');
+
+		axiosHelper.get(`/api/Communication/DocumentType/${documentTypeSoid}/BatchList`).then(result => {
+			const list = result.data;
+			if (list && list.length > 0) {
+				list.forEach(item => {
+					let tr = `<tr soid="${item.Soid}">`;
+					tr += `<td><span class="Soid doc-chip" soid="${item.Soid}" title="Click to copy">${item.Soid.substr(20)}</span></td>`;
+					tr += `<td><span class="doc-year-badge">${item.Year}</span></td>`;
+					tr += `<td class="doc-name">${item.BatchName}</td>`;
+					const scheduledOn = moment(item.ScheduledOn);
+					tr += `<td class="doc-mono">${scheduledOn.year() > 2000 ? scheduledOn.format('MM/DD/YYYY HH:mm') : ''}</td>`;
+					tr += `<td class="doc-mono">${moment(item.HandledOn).format('MM/DD/YYYY HH:mm')}</td>`;
+					tr += `<td class="doc-desc">${item.Notes ?? ''}</td>`;
+					tr += `<td class="doc-center"><span class="doc-num-badge">${item.DocumentsCount}</span></td>`;
+					tr += `<td class="doc-center"><button class="doc-view-btn" data-soid="${item.Soid}"><i class="fa-solid fa-chevron-right"></i> view</button></td>`;
+					tr += '</tr>';
+					$('#BatchList tbody').append(tr);
+				});
+			} else {
+				$('#BatchList .NoData').show();
+			}
+			$('#BatchList .Hourglass').hide();
+			$('#CountBatches').text($('#BatchList tbody tr').length);
+		});
+	};
+
+	const bindBatchDocumentList = (btn) => {
 		$('#DocumentList tbody').empty();
 		$('#DocumentList .NoData').hide();
 		$('#DocumentList .Hourglass').show();
-		$('#BatchList tbody tr').removeClass('Selected');
-		batchSoid = $(e).closest('tr').attr('soid');
-		$(`[soid="${batchSoid}"]`).addClass('Selected');
-		const url = `/api/Communication/DocumentType/${documentTypeSoid}/Batch/${batchSoid}`;
-		axiosHelper
-			.get(url)
-			.then(result => {
-				const list = result.data;
-				if (list && list.length > 0) {
-					list.forEach(item => {
-						let tr = `<tr soid="${item.Soid}">`;
-						tr += `<td class="Soid" soid="${item.Soid}">${item.Soid.substr(20)}</td>`;
-						tr += `<td title="${item.MemberSoid}">${item.MemberName}</td>`;
-						tr += `<td>${item.Year}</td>`;
-						tr += `<td>${item.YearInCollege ?? ''}</td>`;
-						tr += `<td title="${item.AdvisorSoid}">${item.AdvisorName ?? ''}</td>`;
-						tr += `<td>${item.DocumentName}</td>`;
-						tr += `<td>${(item.MailedOn ?? '')}</td>`;
-						tr += `<td>${(item.EmailedOn ?? '')}</td>`;
-						tr += `<td>${(item.Content ?? '')}</td>`;
-						tr += `<td>${(item.EmailSentSoid ?? '')}</td>`;
-						tr += `<td>${(item.ViewedOn ?? '')}</td>`;
-						tr += `<td>${(item.CompletedOn ?? '')}</td>`;
-						tr += `<td>${(item.RepliedOn ?? '')}</td>`;
-						const dueOn = moment(item.DueOn);
-						if (dueOn.year() > 2000)
-							tr += `<td>${dueOn.format('MM/DD/YYYY HH:mm')}</td>`;
-						else
-							tr += '<td></td>';
-						tr += '<td class="RowAction View">view</td>';
-						tr += '<td class="RowAction Delete">delete</td>';
-						tr += '</tr>';
-						$('#DocumentList tbody').append(tr);
-					})
-				} else {
-					$('#DocumentList .NoData').show();
-				}
-				$('#DocumentList .Hourglass').hide();
-				$('#CountDocuments').text($('#DocumentList tbody tr').length);
-			})
-	}
+		$('#BatchList tbody tr').removeClass('doc-selected');
+		$('#CountDocuments').text('…');
 
-	const deleteDocument = (e) => {
-		if (confirm('Are you sure that you want to delete this document?')) {
-			const documentSoid = $(e).closest('tr').attr('soid');
-			const url = `/api/Communication/DocumentType/${documentTypeSoid}/Batch/${batchSoid}/Document/${documentSoid}`;
-			axiosHelper
-				.delete(url)
-				.then(() => {
-					$(e).closest('tr').remove();
-					$('#CountDocuments').text($('#DocumentList tbody tr').length);
-				})
-		}
-	}
+		batchSoid = $(btn).data('soid') || $(btn).closest('tr').attr('soid');
+		$(`#BatchList tr[soid="${batchSoid}"]`).addClass('doc-selected');
+
+		const batchName = $(`#BatchList tr[soid="${batchSoid}"] .doc-name`).text();
+		$('#DocumentContext span').text(batchName || batchSoid.substr(20));
+		$('#DocumentCard').removeClass('doc-card--dimmed');
+
+		$('.doc-flow-step').removeClass('doc-flow-step--active');
+		$('#FlowDocuments').addClass('doc-flow-step--active');
+
+		axiosHelper.get(`/api/Communication/DocumentType/${documentTypeSoid}/Batch/${batchSoid}`).then(result => {
+			const list = result.data;
+			if (list && list.length > 0) {
+				list.forEach(item => {
+					let tr = `<tr soid="${item.Soid}">`;
+					tr += `<td><span class="Soid doc-chip" soid="${item.Soid}" title="Click to copy">${item.Soid.substr(20)}</span></td>`;
+					tr += `<td title="${item.MemberSoid}" class="doc-name">${item.MemberName}</td>`;
+					tr += `<td><span class="doc-year-badge">${item.Year}</span></td>`;
+					tr += `<td class="doc-mono">${item.YearInCollege ?? ''}</td>`;
+					tr += `<td title="${item.AdvisorSoid}">${item.AdvisorName ?? ''}</td>`;
+					tr += `<td>${item.DocumentName}</td>`;
+					tr += `<td class="doc-mono">${item.MailedOn ?? ''}</td>`;
+					tr += `<td class="doc-mono">${item.EmailedOn ?? ''}</td>`;
+					tr += `<td class="doc-desc">${item.Content ?? ''}</td>`;
+					tr += `<td class="doc-mono">${item.EmailSentSoid ?? ''}</td>`;
+					tr += `<td class="doc-mono">${item.ViewedOn ?? ''}</td>`;
+					tr += `<td class="doc-mono">${item.CompletedOn ?? ''}</td>`;
+					tr += `<td class="doc-mono">${item.RepliedOn ?? ''}</td>`;
+					const dueOn = moment(item.DueOn);
+					tr += `<td class="doc-mono">${dueOn.year() > 2000 ? dueOn.format('MM/DD/YYYY HH:mm') : ''}</td>`;
+					tr += `<td class="doc-center doc-actions-cell">`;
+					tr += `  <button class="doc-view-btn doc-view-btn--sm" title="View"><i class="fa-solid fa-eye"></i></button>`;
+					tr += `  <button class="doc-delete-btn" data-soid="${item.Soid}" title="Delete"><i class="fa-solid fa-trash"></i></button>`;
+					tr += `</td>`;
+					tr += '</tr>';
+					$('#DocumentList tbody').append(tr);
+				});
+			} else {
+				$('#DocumentList .NoData').show();
+			}
+			$('#DocumentList .Hourglass').hide();
+			$('#CountDocuments').text($('#DocumentList tbody tr').length);
+		});
+	};
+
+	const deleteDocument = (btn) => {
+		const documentSoid = $(btn).data('soid') || $(btn).closest('tr').attr('soid');
+		Swal.fire({
+			title: 'Delete Document?',
+			text: 'This action cannot be undone.',
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#ef4444',
+			cancelButtonColor: '#64748b',
+			confirmButtonText: 'Yes, delete it',
+		}).then(result => {
+			if (result.isConfirmed) {
+				const url = `/api/Communication/DocumentType/${documentTypeSoid}/Batch/${batchSoid}/Document/${documentSoid}`;
+				axiosHelper.delete(url).then(() => {
+					$(btn).closest('tr').fadeOut(200, function () { $(this).remove(); });
+					$('#CountDocuments').text($('#DocumentList tbody tr').length - 1);
+				}).catch(handleError);
+			}
+		});
+	};
 </script>
+
 <style>
-	.Soid { font-family: monospace; background-color: #f0f0f0; border: 1px solid #c0c0c0; padding: 0 2px; margin-right: 5px; cursor: copy; }
-	table.Data td { white-space: nowrap; }
+/* ── Page Header ──────────────────────────────────────────── */
+.doc-page-header {
+	display: flex;
+	align-items: center;
+	margin-bottom: 20px;
+}
+.doc-page-title {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.doc-title-icon {
+	font-size: 1.6rem;
+	color: var(--c-primary);
+	background: var(--c-primary-light);
+	width: 48px;
+	height: 48px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius-lg);
+	flex-shrink: 0;
+}
+.doc-h1 {
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: var(--c-text);
+	margin: 0 0 2px;
+}
+.doc-subtitle {
+	font-size: 0.78rem;
+	color: var(--c-text-muted);
+	margin: 0;
+}
+
+/* ── Flow Breadcrumb ──────────────────────────────────────── */
+.doc-flow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 20px;
+	padding: 10px 16px;
+	background: var(--c-surface);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius);
+	width: fit-content;
+}
+.doc-flow-step {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--c-text-muted);
+	padding: 4px 10px;
+	border-radius: 20px;
+	transition: all 0.2s;
+}
+.doc-flow-step--active {
+	background: var(--c-primary-light);
+	color: var(--c-primary-dark);
+}
+.doc-flow-arrow { font-size: 0.6rem; color: #cbd5e1; }
+
+/* ── Cards ────────────────────────────────────────────────── */
+.doc-card {
+	background: var(--c-surface);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-sm);
+	margin-bottom: 20px;
+	overflow: hidden;
+	transition: opacity 0.2s, box-shadow 0.2s;
+}
+.doc-card--dimmed { opacity: 0.65; }
+.doc-card--dimmed:hover { opacity: 0.8; }
+
+.doc-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--c-border);
+	background: linear-gradient(to right, #f8fafc, #f1f5f9);
+}
+.doc-card-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 600;
+	font-size: 0.88rem;
+	color: var(--c-text);
+}
+.doc-section-icon { color: var(--c-primary); font-size: 0.9rem; }
+.doc-count-pill {
+	background: var(--c-primary);
+	color: #fff;
+	font-size: 0.7rem;
+	font-weight: 600;
+	padding: 2px 9px;
+	border-radius: 12px;
+	min-width: 24px;
+	text-align: center;
+}
+.doc-card-context {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.74rem;
+	color: var(--c-text-muted);
+}
+.doc-card-context i { color: var(--c-primary); font-size: 0.7rem; }
+.doc-card-context span { font-weight: 500; color: var(--c-text); }
+
+/* ── Tables ───────────────────────────────────────────────── */
+.doc-table-wrap { overflow-x: auto; }
+.doc-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.78rem;
+}
+.doc-table thead tr {
+	background: #f8fafc;
+	border-bottom: 2px solid var(--c-border);
+}
+.doc-table th {
+	padding: 9px 12px;
+	text-align: left;
+	font-size: 0.68rem;
+	font-weight: 600;
+	color: var(--c-text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	white-space: nowrap;
+}
+.doc-th-center { text-align: center !important; }
+.doc-table td {
+	padding: 9px 12px;
+	border-bottom: 1px solid #f1f5f9;
+	vertical-align: middle;
+	white-space: nowrap;
+	color: var(--c-text);
+}
+.doc-table tbody tr:hover td { background: #f8fafc; }
+.doc-table tbody tr:last-child td { border-bottom: none; }
+.doc-table tbody tr.doc-selected td {
+	background: #f0fdf9;
+	border-left: 3px solid var(--c-primary);
+}
+
+/* ── Chips / Soid ─────────────────────────────────────────── */
+.doc-chip {
+	font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
+	font-size: 0.68rem;
+	background: #f1f5f9;
+	border: 1px solid #e2e8f0;
+	border-radius: 4px;
+	padding: 1px 6px;
+	cursor: copy;
+	white-space: nowrap;
+	color: #475569;
+	display: inline-block;
+}
+.doc-chip:hover { background: var(--c-primary-light); border-color: var(--c-primary); color: var(--c-primary-dark); }
+
+/* ── Tags & Badges ────────────────────────────────────────── */
+.doc-category-tag {
+	display: inline-block;
+	background: #ede9fe;
+	color: #5b21b6;
+	font-size: 0.68rem;
+	font-weight: 500;
+	padding: 2px 8px;
+	border-radius: 10px;
+}
+.doc-year-badge {
+	display: inline-block;
+	background: #dbeafe;
+	color: #1e40af;
+	font-size: 0.72rem;
+	font-weight: 600;
+	padding: 2px 8px;
+	border-radius: 10px;
+}
+.doc-num-badge {
+	display: inline-block;
+	background: var(--c-primary-light);
+	color: var(--c-primary-dark);
+	font-weight: 600;
+	font-size: 0.7rem;
+	padding: 2px 8px;
+	border-radius: 12px;
+	min-width: 24px;
+	text-align: center;
+}
+.doc-name  { font-weight: 500; }
+.doc-desc  { color: var(--c-text-muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.doc-mono  { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #475569; }
+.doc-center { text-align: center !important; }
+
+/* ── Action Buttons ───────────────────────────────────────── */
+.doc-actions-cell { display: flex; gap: 6px; align-items: center; justify-content: center; }
+.doc-view-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border-radius: 6px;
+	font-size: 0.72rem;
+	font-weight: 500;
+	cursor: pointer;
+	border: 1px solid var(--c-border);
+	background: var(--c-surface);
+	color: var(--c-text-muted);
+	transition: all 0.15s;
+	white-space: nowrap;
+}
+.doc-view-btn:hover { background: var(--c-primary-light); border-color: var(--c-primary); color: var(--c-primary); }
+.doc-view-btn--sm { padding: 4px 8px; }
+.doc-delete-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	font-size: 0.72rem;
+	cursor: pointer;
+	border: 1px solid #fecaca;
+	background: #fff5f5;
+	color: #ef4444;
+	transition: all 0.15s;
+}
+.doc-delete-btn:hover { background: #fee2e2; border-color: #ef4444; }
+
+/* ── Empty / Loading ──────────────────────────────────────── */
+.doc-empty {
+	text-align: center;
+	padding: 32px 20px;
+	color: var(--c-text-muted);
+	font-size: 0.8rem;
+}
+.doc-empty i { display: block; font-size: 1.4rem; margin-bottom: 6px; opacity: 0.4; }
+.doc-loading-cell {
+	text-align: center;
+	padding: 24px;
+	color: var(--c-text-muted);
+	font-size: 0.8rem;
+}
+.doc-loading-cell i { color: var(--c-primary); margin-right: 6px; }
 </style>
