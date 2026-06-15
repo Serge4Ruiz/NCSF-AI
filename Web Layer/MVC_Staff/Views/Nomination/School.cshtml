@@ -1,89 +1,317 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 }
-<div class="Button BtnActive" style="float: right; padding: 0 4px;" onclick="accessSchool()" title="Access the school site as a School">access</div>
-<div class="Title" id="SchoolName"></div>
-<div>
-	<table class="Form Updatable" id="School" action="/api/Nomination/School/Update" updateAction="refresh">
-		<tr>
-			<td class="Label">Active</td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="checkbox" id="Active" />
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Verified</td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="checkbox" id="Verified" />
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Name</td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="Name" style="width: 400px;" />
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Contact</td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="Contact" style="width: 400px;" />
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">District</td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="District" style="width: 400px;" />
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Access Code</td>
-			<td class="Outcome"></td>
-			<td class="Input" id="AccessCode"></td>
-		</tr>
-	</table>
-	<table class="Form">
-		<tr>
-			<td class="Label">User Name</td>
-			<td class="Outcome"></td>
-			<td class="Input" id="UserName"></td>
-			<td>
-				<div class="Button BtnActive" onclick="refreshUserName()">refresh</div>
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Password</td>
-			<td class="Outcome"></td>
-			<td class="Input" id="Password"></td>
-			<td>
-				<div class="Button BtnActive" onclick="refreshPassword()">refresh</div>
-			</td>
-		</tr>
-	</table>
-</div>
-<div id="SchoolItems">
-	<h3>Addresses</h3>
-	<div id="Panel-0">
-		@Html.Partial("/Views/Nomination/Controls/SchoolAddresses.cshtml")
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="sc-topbar">
+	<div class="sc-topbar-left">
+		<span class="sc-title-icon"><i class="fas fa-school"></i></span>
+		<div>
+			<h1 class="sc-h1" id="SchoolName">Loading…</h1>
+			<p class="sc-subtitle">School profile, credentials and contact details</p>
+		</div>
 	</div>
-	<h3>Phone Numbers</h3>
-	<div id="Panel-1">
-		@Html.Partial("/Views/Nomination/Controls/SchoolPhoneNumbers.cshtml")
-	</div>
-	<h3>Email Addresses</h3>
-	<div id="Panel-2">
-		@Html.Partial("/Views/Nomination/Controls/SchoolEmailAddresses.cshtml")
-	</div>
-	<h3>Students</h3>
-	<div>
-		@Html.Partial("/Views/Nomination/Controls/SchoolStudents.cshtml")
+	<div class="sc-topbar-right">
+		<button class="sc-btn sc-btn-primary" onclick="accessSchool()">
+			<i class="fas fa-arrow-up-right-from-square"></i> Access School
+		</button>
 	</div>
 </div>
-<div style="height: 40px;"></div>
+
+<!-- ── Two-column: Info + Credentials ──────────────────────── -->
+<div class="sc-top-grid">
+
+	<!-- School Info Card -->
+	<div class="sc-card">
+		<div class="sc-card-hdr sc-hdr-info">
+			<i class="fas fa-circle-info"></i> School Information
+		</div>
+		<div class="sc-card-body">
+			<table class="Form Updatable sc-form" id="School" action="/api/Nomination/School/Update" updateAction="refresh">
+				<tr>
+					<td class="Label sc-lbl">Active</td>
+					<td class="Outcome sc-outcome"></td>
+					<td class="Input sc-inp-cell">
+						<label class="sc-toggle">
+							<input type="checkbox" id="Active" />
+							<span class="sc-toggle-track"></span>
+						</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="Label sc-lbl">Verified</td>
+					<td class="Outcome sc-outcome"></td>
+					<td class="Input sc-inp-cell">
+						<label class="sc-toggle">
+							<input type="checkbox" id="Verified" />
+							<span class="sc-toggle-track"></span>
+						</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="Label sc-lbl">Name</td>
+					<td class="Outcome sc-outcome"></td>
+					<td class="Input sc-inp-cell">
+						<input type="text" id="Name" class="sc-input" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label sc-lbl">Contact</td>
+					<td class="Outcome sc-outcome"></td>
+					<td class="Input sc-inp-cell">
+						<input type="text" id="Contact" class="sc-input" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label sc-lbl">District</td>
+					<td class="Outcome sc-outcome"></td>
+					<td class="Input sc-inp-cell">
+						<input type="text" id="District" class="sc-input" />
+					</td>
+				</tr>
+				<tr>
+					<td class="Label sc-lbl">Access Code</td>
+					<td class="Outcome sc-outcome"></td>
+					<td class="Input sc-inp-cell">
+						<span class="sc-code-badge" id="AccessCode">—</span>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+
+	<!-- Credentials Card -->
+	<div class="sc-card">
+		<div class="sc-card-hdr sc-hdr-cred">
+			<i class="fas fa-key"></i> Credentials
+		</div>
+		<div class="sc-card-body">
+			<table class="Form sc-form">
+				<tr>
+					<td class="Label sc-lbl">User Name</td>
+					<td class="Outcome sc-outcome"></td>
+					<td class="Input sc-inp-cell">
+						<code class="sc-cred-val" id="UserName">—</code>
+					</td>
+					<td class="sc-action-cell">
+						<button class="sc-btn sc-btn-warn" onclick="refreshUserName()" title="Generate a new username">
+							<i class="fas fa-rotate-right"></i> Reset
+						</button>
+					</td>
+				</tr>
+				<tr>
+					<td class="Label sc-lbl">Password</td>
+					<td class="Outcome sc-outcome"></td>
+					<td class="Input sc-inp-cell">
+						<code class="sc-cred-val" id="Password">—</code>
+					</td>
+					<td class="sc-action-cell">
+						<button class="sc-btn sc-btn-warn" onclick="refreshPassword()" title="Generate a new password">
+							<i class="fas fa-rotate-right"></i> Reset
+						</button>
+					</td>
+				</tr>
+			</table>
+			<div class="sc-cred-note">
+				<i class="fas fa-triangle-exclamation"></i>
+				Resetting credentials will immediately lock out the school until they are notified.
+			</div>
+		</div>
+	</div>
+
+</div><!-- /sc-top-grid -->
+
+<!-- ── Section Cards ────────────────────────────────────────── -->
+<div id="SchoolItems" class="sc-sections">
+
+	<div class="sc-section-card">
+		<div class="sc-section-hdr sc-shdr-addr">
+			<span class="sc-section-icon"><i class="fas fa-location-dot"></i></span>
+			<span class="sc-section-title">Addresses</span>
+		</div>
+		<div class="sc-section-body" id="Panel-0">
+			@Html.Partial("/Views/Nomination/Controls/SchoolAddresses.cshtml")
+		</div>
+	</div>
+
+	<div class="sc-section-card">
+		<div class="sc-section-hdr sc-shdr-phone">
+			<span class="sc-section-icon"><i class="fas fa-phone"></i></span>
+			<span class="sc-section-title">Phone Numbers</span>
+		</div>
+		<div class="sc-section-body" id="Panel-1">
+			@Html.Partial("/Views/Nomination/Controls/SchoolPhoneNumbers.cshtml")
+		</div>
+	</div>
+
+	<div class="sc-section-card">
+		<div class="sc-section-hdr sc-shdr-email">
+			<span class="sc-section-icon"><i class="fas fa-envelope"></i></span>
+			<span class="sc-section-title">Email Addresses</span>
+		</div>
+		<div class="sc-section-body" id="Panel-2">
+			@Html.Partial("/Views/Nomination/Controls/SchoolEmailAddresses.cshtml")
+		</div>
+	</div>
+
+	<div class="sc-section-card">
+		<div class="sc-section-hdr sc-shdr-student">
+			<span class="sc-section-icon"><i class="fas fa-user-graduate"></i></span>
+			<span class="sc-section-title">Students</span>
+		</div>
+		<div class="sc-section-body">
+			@Html.Partial("/Views/Nomination/Controls/SchoolStudents.cshtml")
+		</div>
+	</div>
+
+</div>
+
+<div style="height:40px;"></div>
+
+<style>
+/* ── Topbar ───────────────────────────────────────────────── */
+.sc-topbar {
+	display: flex; align-items: center; justify-content: space-between;
+	flex-wrap: wrap; gap: 14px; margin-bottom: 22px;
+}
+.sc-topbar-left { display: flex; align-items: center; gap: 14px; }
+.sc-title-icon {
+	width: 48px; height: 48px; flex-shrink: 0; border-radius: var(--radius-lg);
+	background: linear-gradient(135deg, var(--c-primary), #0891b2);
+	color: #fff; font-size: 1.3rem;
+	display: flex; align-items: center; justify-content: center;
+	box-shadow: 0 4px 14px rgba(13,148,136,0.3);
+}
+.sc-h1 { font-size: 1.25rem; font-weight: 800; color: var(--c-text); margin: 0 0 2px; letter-spacing: -0.02em; }
+.sc-subtitle { font-size: 0.73rem; color: var(--c-text-muted); margin: 0; }
+.sc-topbar-right { display: flex; align-items: center; gap: 8px; }
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.sc-btn {
+	display: inline-flex; align-items: center; gap: 6px;
+	font-size: 0.78rem; font-weight: 600; padding: 8px 16px;
+	border-radius: var(--radius); border: 1px solid transparent;
+	cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap;
+}
+.sc-btn-primary { background: linear-gradient(135deg, var(--c-primary), #0891b2); color: #fff; border-color: var(--c-primary); box-shadow: 0 2px 8px rgba(13,148,136,0.25); }
+.sc-btn-primary:hover { opacity: 0.9; }
+.sc-btn-warn { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+.sc-btn-warn:hover { background: #fef3c7; border-color: #fcd34d; }
+.sc-btn-sm { padding: 5px 11px; font-size: 0.72rem; }
+
+/* ── Top Grid ─────────────────────────────────────────────── */
+.sc-top-grid {
+	display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;
+}
+@@media (max-width: 780px) { .sc-top-grid { grid-template-columns: 1fr; } }
+
+/* ── Card ─────────────────────────────────────────────────── */
+.sc-card {
+	background: var(--c-surface); border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.sc-card-hdr {
+	display: flex; align-items: center; gap: 8px;
+	padding: 10px 18px; font-size: 0.72rem; font-weight: 700;
+	text-transform: uppercase; letter-spacing: 0.06em;
+	border-bottom: 1px solid var(--c-border);
+}
+.sc-hdr-info { background: #eff6ff; color: #1d4ed8; }
+.sc-hdr-info i { color: #3b82f6; }
+.sc-hdr-cred { background: #fefce8; color: #a16207; }
+.sc-hdr-cred i { color: #ca8a04; }
+.sc-card-body { padding: 14px 4px; }
+
+/* ── Form Table ───────────────────────────────────────────── */
+.sc-form { width: 100%; border-collapse: collapse; }
+.sc-form tr { border-bottom: 1px solid #f1f5f9; }
+.sc-form tr:last-child { border-bottom: none; }
+.sc-lbl {
+	width: 130px; padding: 9px 14px; font-size: 0.75rem; font-weight: 600;
+	color: var(--c-text-muted); white-space: nowrap; vertical-align: middle;
+}
+.sc-outcome { width: 12px; padding: 0 2px; vertical-align: middle; }
+.sc-inp-cell { padding: 7px 14px 7px 0; vertical-align: middle; }
+.sc-action-cell { padding: 7px 14px 7px 6px; vertical-align: middle; white-space: nowrap; }
+
+.sc-input {
+	width: 100%; min-width: 200px; padding: 7px 10px;
+	border: 1px solid var(--c-border); border-radius: var(--radius);
+	font-size: 0.8rem; font-family: inherit; color: var(--c-text);
+	background: var(--c-surface); outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+	box-sizing: border-box;
+}
+.sc-input:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(13,148,136,0.1); }
+
+/* Toggle switch */
+.sc-toggle { display: inline-flex; align-items: center; cursor: pointer; }
+.sc-toggle input[type="checkbox"] { display: none; }
+.sc-toggle-track {
+	width: 36px; height: 20px; border-radius: 10px; background: #cbd5e1;
+	position: relative; transition: background 0.2s; flex-shrink: 0;
+}
+.sc-toggle-track::after {
+	content: ''; position: absolute; left: 3px; top: 3px;
+	width: 14px; height: 14px; border-radius: 50%; background: #fff;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.2s;
+}
+.sc-toggle input[type="checkbox"]:checked + .sc-toggle-track { background: var(--c-primary); }
+.sc-toggle input[type="checkbox"]:checked + .sc-toggle-track::after { transform: translateX(16px); }
+
+/* Code / badge values */
+.sc-code-badge {
+	display: inline-block; font-size: 0.78rem; font-weight: 600;
+	background: #f1f5f9; border: 1px solid var(--c-border);
+	padding: 3px 10px; border-radius: 6px; color: var(--c-text);
+	font-family: 'Courier New', monospace;
+}
+.sc-cred-val {
+	display: inline-block; font-size: 0.82rem;
+	background: #f8fafc; border: 1px solid var(--c-border);
+	padding: 4px 10px; border-radius: 6px; color: var(--c-text);
+	font-family: 'Courier New', monospace; letter-spacing: 0.04em;
+}
+.sc-cred-note {
+	margin: 10px 14px 0;
+	font-size: 0.7rem; color: #92400e;
+	background: #fffbeb; border: 1px solid #fde68a;
+	border-radius: var(--radius); padding: 8px 12px;
+	display: flex; align-items: flex-start; gap: 6px; line-height: 1.4;
+}
+.sc-cred-note i { margin-top: 1px; flex-shrink: 0; }
+
+/* ── Sections ─────────────────────────────────────────────── */
+.sc-sections { display: flex; flex-direction: column; gap: 14px; }
+.sc-section-card {
+	background: var(--c-surface); border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.sc-section-hdr {
+	display: flex; align-items: center; gap: 10px;
+	padding: 10px 18px; border-bottom: 1px solid var(--c-border);
+}
+.sc-section-icon { font-size: 0.88rem; width: 22px; text-align: center; }
+.sc-section-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.sc-shdr-addr   { background: #eff6ff; } .sc-shdr-addr   .sc-section-icon { color: #3b82f6; } .sc-shdr-addr   .sc-section-title { color: #1d4ed8; }
+.sc-shdr-phone  { background: #f0fdf4; } .sc-shdr-phone  .sc-section-icon { color: #22c55e; } .sc-shdr-phone  .sc-section-title { color: #15803d; }
+.sc-shdr-email  { background: #fff7ed; } .sc-shdr-email  .sc-section-icon { color: #f97316; } .sc-shdr-email  .sc-section-title { color: #c2410c; }
+.sc-shdr-student { background: #fdf4ff; } .sc-shdr-student .sc-section-icon { color: #a855f7; } .sc-shdr-student .sc-section-title { color: #7e22ce; }
+.sc-section-body { padding: 12px 18px 16px; }
+
+/* Restyle the ButtonsPanel inside section bodies */
+.sc-section-body .ButtonsPanel { margin-top: 10px; display: flex; gap: 6px; }
+.sc-section-body .ButtonsPanel .Button {
+	display: inline-flex !important; align-items: center !important;
+	font-size: 0.72rem !important; font-weight: 600 !important;
+	padding: 5px 12px !important; border-radius: var(--radius) !important;
+	cursor: pointer !important; border: 1px solid transparent !important;
+	background-image: none !important;
+}
+.sc-section-body .ButtonsPanel .BtnAdd     { background: var(--c-primary) !important; color: #fff !important; border-color: var(--c-primary) !important; }
+.sc-section-body .ButtonsPanel .BtnRefresh { background: var(--c-surface) !important; color: var(--c-text) !important; border-color: var(--c-border) !important; }
+.sc-section-body .ButtonsPanel .BtnRefresh:hover { background: #f1f5f9 !important; }
+</style>
+
 <script type="text/javascript">
 	class SchoolAddress {
 		constructor() {
@@ -167,14 +395,15 @@
 				Object.assign(school, result.data);
 				$(document).prop('title', `⚡School : ${school.Name}`);
 				$('#School').attr('Soid', school.Soid);
-				$('#Active').attr('checked', school.Active);
-				$('#Verified').attr('checked', school.Verified);
+				$('#Active').prop('checked', school.Active);
+				$('#Verified').prop('checked', school.Verified);
 				$('#SchoolName').text(school.Name);
 				$('#Name').val(school.Name);
 				$('#Contact').val(school.Contact);
 				$('#District').val(school.District);
-				$('#UserName').text(school.UserName);
-				$('#Password').text(school.Password);
+				$('#AccessCode').text(school.AccessCode || '—');
+				$('#UserName').text(school.UserName || '—');
+				$('#Password').text(school.Password || '—');
 				bindSchoolAddresses();
 				bindSchoolPhoneNumbers();
 				bindSchoolEmailAddresses();
@@ -192,12 +421,12 @@
 			.get(url)
 			.then(result => {
 				Object.assign(school, result.data);
-				$("#Active").attr("checked", school.Active);
-				$("#Verified").attr("checked", school.Verified);
-				$("#SchoolName").text(school.Name);
-				$("#Name").val(school.Name);
-				$("#Contact").val(school.Contact);
-				$("#District").val(school.District);
+				$('#Active').prop('checked', school.Active);
+				$('#Verified').prop('checked', school.Verified);
+				$('#SchoolName').text(school.Name);
+				$('#Name').val(school.Name);
+				$('#Contact').val(school.Contact);
+				$('#District').val(school.District);
 			})
 			.catch(error => {
 				console.log(error);
@@ -214,7 +443,7 @@
 			axiosHelper
 				.get(url)
 				.then(result => {
-					$("#UserName").text(result.data);
+					$('#UserName').text(result.data);
 				})
 				.catch(error => {
 					console.log(error);
@@ -228,7 +457,7 @@
 			axiosHelper
 				.get(url)
 				.then(result => {
-					$("#Password").text(result.data);
+					$('#Password').text(result.data);
 				})
 				.catch(error => {
 					console.log(error);

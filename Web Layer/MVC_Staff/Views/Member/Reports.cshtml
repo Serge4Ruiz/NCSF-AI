@@ -252,9 +252,9 @@
 
 		<!-- Submit Bar -->
 		<div class="rpt-submit-bar">
-			<div class="Button BtnActive rpt-submit-btn" id="BtnSubmitReport" onclick="submitReport()">
+			<button type="button" id="BtnSubmitReport" class="rpt-submit-btn" onclick="submitReport()">
 				<i class="fas fa-play"></i> Generate Report
-			</div>
+			</button>
 			<div id="Wait" style="display:none;" class="rpt-wait-indicator">
 				<i class="fas fa-spinner fa-spin"></i> Building report&hellip;
 			</div>
@@ -414,8 +414,7 @@
 		$("#ReportResult").hide();
 		$("#ReportResult ul").empty();
 		$("#Wait").show();
-		$("#BtnSubmitReport").removeClass('BtnActive');
-		$("#BtnSubmitReport").unbind('click');
+		$("#BtnSubmitReport").prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Generating…');
 		$("#Result").html('<h3>Report</h3><div>...</div>');
 		const filter = $("#ParametersCriteria").serializeArray();
 		const columns = $("#ParametersColumns").serializeArray();
@@ -431,8 +430,7 @@
 				criteria = response.criteria;
 				fieldNames = response.fieldNames;
 				$("#Wait").hide();
-				$("#BtnSubmitReport").addClass('BtnActive');
-				$("#BtnSubmitReport").click(() => { submitReport(); });
+				$("#BtnSubmitReport").prop('disabled', false).html('<i class="fas fa-play"></i> Generate Report');
 				$("#ReportResult").show();
 				Object.keys(criteria).forEach(fieldName => {
 					$('#FieldsFilter').append(`<li class="rpt-tag-li">${fieldName} = ${response.criteria[fieldName]}</li>`);
@@ -645,6 +643,8 @@
 	background: linear-gradient(135deg, #0d9488, #0f766e) !important;
 	color: #fff !important; border: none !important; cursor: pointer !important;
 }
+.rpt-submit-btn:hover:not(:disabled) { background: linear-gradient(135deg, #0f766e, #115e59); }
+.rpt-submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .rpt-wait-indicator { font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 8px; }
 
 /* ── Result Panel ── */

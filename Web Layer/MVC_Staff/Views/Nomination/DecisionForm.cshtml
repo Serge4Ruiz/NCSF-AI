@@ -39,61 +39,42 @@
 	</div>
 </div>
 
-<!-- ── Fixed Summary Panel ── -->
-<div style="position:fixed;top:160px;right:0;z-index:500;
-            background:#fff;border:1px solid #e2e8f0;border-right:none;
-            border-radius:12px 0 0 12px;box-shadow:-4px 4px 20px rgba(0,0,0,0.10);
-            overflow:hidden;min-width:178px;">
-	<div style="padding:10px 14px 8px;background:#fafbfc;border-bottom:1px solid #f1f5f9;
-	            font-size:0.66rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;
-	            display:flex;align-items:center;gap:6px;">
-		<i class="fas fa-chart-pie" style="color:#0d9488;"></i> Summary
+<!-- ── Summary Strip ── -->
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+	<div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+		<span style="width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;flex-shrink:0;"></span>
+		<span style="font-size:0.72rem;color:#475569;">Approved</span>
+		<span id="Sum-Approved" style="font-size:0.82rem;font-weight:700;color:#15803d;min-width:16px;text-align:right;">0</span>
 	</div>
-	<div style="padding:10px 14px;">
-		<table border="0" cellpadding="0" cellspacing="0" class="FixedReport" style="width:100%;border-collapse:collapse;">
-			<tr>
-				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
-					<span style="width:8px;height:8px;border-radius:50%;background:#16a34a;flex-shrink:0;display:inline-block;"></span>Approved
-				</td>
-				<td align="right" id="Sum-Approved" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#15803d;">0</td>
-			</tr>
-			<tr>
-				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
-					<span style="width:8px;height:8px;border-radius:50%;background:#eab308;flex-shrink:0;display:inline-block;"></span>Pending
-				</td>
-				<td align="right" id="Sum-Pending" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#854d0e;">0</td>
-			</tr>
-			<tr>
-				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
-					<span style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;display:inline-block;"></span>Rejected
-				</td>
-				<td align="right" id="Sum-Rejected" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#dc2626;">0</td>
-			</tr>
-			<tr>
-				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
-					<span style="width:8px;height:8px;border-radius:50%;background:#3b82f6;flex-shrink:0;display:inline-block;"></span>Alternate
-				</td>
-				<td align="right" id="Sum-Alternate" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#1d4ed8;">0</td>
-			</tr>
-			<tr>
-				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
-					<span style="width:8px;height:8px;border-radius:50%;background:#f97316;flex-shrink:0;display:inline-block;"></span>Underachiever
-				</td>
-				<td align="right" id="Sum-Underachiever" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#c2410c;">0</td>
-			</tr>
-			<tr>
-				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
-					<span style="width:8px;height:8px;border-radius:50%;background:#94a3b8;flex-shrink:0;display:inline-block;"></span>Declined
-				</td>
-				<td align="right" id="Sum-Declined" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#475569;">0</td>
-			</tr>
-			<tr>
-				<td style="padding:3px 0;font-size:0.76rem;color:#475569;display:flex;align-items:center;gap:6px;">
-					<span style="width:8px;height:8px;border-radius:50%;background:#a78bfa;flex-shrink:0;display:inline-block;"></span>Not Considered
-				</td>
-				<td align="right" id="Sum-NotConsidered" style="padding:3px 0 3px 12px;font-size:0.8rem;font-weight:700;color:#7c3aed;">0</td>
-			</tr>
-		</table>
+	<div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+		<span style="width:8px;height:8px;border-radius:50%;background:#eab308;display:inline-block;flex-shrink:0;"></span>
+		<span style="font-size:0.72rem;color:#475569;">Pending</span>
+		<span id="Sum-Pending" style="font-size:0.82rem;font-weight:700;color:#854d0e;min-width:16px;text-align:right;">0</span>
+	</div>
+	<div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+		<span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;flex-shrink:0;"></span>
+		<span style="font-size:0.72rem;color:#475569;">Rejected</span>
+		<span id="Sum-Rejected" style="font-size:0.82rem;font-weight:700;color:#dc2626;min-width:16px;text-align:right;">0</span>
+	</div>
+	<div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+		<span style="width:8px;height:8px;border-radius:50%;background:#3b82f6;display:inline-block;flex-shrink:0;"></span>
+		<span style="font-size:0.72rem;color:#475569;">Alternate</span>
+		<span id="Sum-Alternate" style="font-size:0.82rem;font-weight:700;color:#1d4ed8;min-width:16px;text-align:right;">0</span>
+	</div>
+	<div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+		<span style="width:8px;height:8px;border-radius:50%;background:#f97316;display:inline-block;flex-shrink:0;"></span>
+		<span style="font-size:0.72rem;color:#475569;">Underachiever</span>
+		<span id="Sum-Underachiever" style="font-size:0.82rem;font-weight:700;color:#c2410c;min-width:16px;text-align:right;">0</span>
+	</div>
+	<div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+		<span style="width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block;flex-shrink:0;"></span>
+		<span style="font-size:0.72rem;color:#475569;">Declined</span>
+		<span id="Sum-Declined" style="font-size:0.82rem;font-weight:700;color:#475569;min-width:16px;text-align:right;">0</span>
+	</div>
+	<div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+		<span style="width:8px;height:8px;border-radius:50%;background:#a78bfa;display:inline-block;flex-shrink:0;"></span>
+		<span style="font-size:0.72rem;color:#475569;">Not Considered</span>
+		<span id="Sum-NotConsidered" style="font-size:0.82rem;font-weight:700;color:#7c3aed;min-width:16px;text-align:right;">0</span>
 	</div>
 </div>
 
@@ -107,7 +88,7 @@
 	</div>
 	<div style="overflow-x:auto;">
 		<table border="0" cellpadding="0" cellspacing="0"
-		       class="Data Highlight Status" id="List" method="Decision"
+		       class="Data Highlight" id="List" method="Decision"
 		       style="width:100%;white-space:nowrap;">
 			<thead>
 				<tr>

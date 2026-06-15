@@ -232,11 +232,86 @@ tr.member-detail-row td {
 }
 
 /* ── Add Member modal ────────────────────────────────────── */
-#AddMemberPopup.Popup {
-	border-radius: 14px !important; padding: 0 !important;
-	box-shadow: 0 20px 60px rgba(0,0,0,.2) !important;
-	border: 1px solid #e2e8f0 !important; min-width: 360px;
+#AddMemberPopup {
+	display: none;
+	position: fixed; inset: 0; z-index: 3000;
+	background: rgba(15,23,42,0.5); backdrop-filter: blur(4px);
+	align-items: center; justify-content: center;
 }
+#AddMemberPopup.open { display: flex; }
+.am-modal {
+	background: var(--c-surface); border-radius: var(--radius-lg);
+	border: 1px solid var(--c-border); box-shadow: 0 20px 60px rgba(0,0,0,.25);
+	width: 420px; max-width: calc(100vw - 32px);
+	animation: am-in 0.18s ease;
+}
+@@keyframes am-in {
+	from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+	to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.am-header {
+	display: flex; align-items: center; gap: 12px;
+	padding: 18px 22px 16px; border-bottom: 1px solid var(--c-border);
+}
+.am-header-icon {
+	width: 38px; height: 38px; border-radius: var(--radius);
+	background: var(--c-primary-light); color: var(--c-primary);
+	display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;
+}
+.am-title { font-size: 1rem; font-weight: 700; color: var(--c-text); }
+.am-subtitle { font-size: 0.72rem; color: var(--c-text-muted); margin-top: 1px; }
+.am-close {
+	margin-left: auto; width: 28px; height: 28px; border-radius: 6px;
+	border: 1px solid var(--c-border); background: transparent;
+	color: var(--c-text-muted); cursor: pointer; font-size: 0.85rem;
+	display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.am-close:hover { background: #fef2f2; color: #ef4444; border-color: #fecaca; }
+.am-body { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.am-field { display: flex; flex-direction: column; gap: 5px; }
+.am-label { font-size: 0.75rem; font-weight: 600; color: var(--c-text-muted); }
+.am-input {
+	padding: 9px 12px; border: 1px solid var(--c-border);
+	border-radius: var(--radius); font-size: 0.83rem;
+	color: var(--c-text); background: var(--c-surface); font-family: inherit;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.am-input:focus { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(13,148,136,0.12); }
+.am-input::placeholder { color: #94a3b8; }
+.am-type-grid {
+	display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+}
+.am-type-btn {
+	display: flex; flex-direction: column; align-items: center; justify-content: center;
+	gap: 4px; padding: 8px 4px; border-radius: var(--radius);
+	border: 1px solid var(--c-border); background: var(--c-surface);
+	cursor: pointer; transition: all 0.15s; font-size: 0.68rem; font-weight: 600;
+	color: var(--c-text-muted);
+}
+.am-type-btn i { font-size: 1rem; }
+.am-type-btn:hover { border-color: var(--c-primary); color: var(--c-primary); background: var(--c-primary-light); }
+.am-type-btn.selected { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+.am-footer {
+	display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+	padding: 14px 22px; border-top: 1px solid var(--c-border);
+	background: #f8fafc; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.am-btn-cancel {
+	padding: 8px 18px; border-radius: var(--radius);
+	border: 1px solid var(--c-border); background: var(--c-surface);
+	font-size: 0.78rem; font-weight: 600; color: var(--c-text-muted);
+	cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.am-btn-cancel:hover { background: #f1f5f9; border-color: #94a3b8; }
+.am-btn-create {
+	padding: 8px 22px; border-radius: var(--radius);
+	border: none; background: var(--c-primary);
+	font-size: 0.78rem; font-weight: 600; color: #fff;
+	cursor: pointer; font-family: inherit; transition: background 0.15s;
+	display: inline-flex; align-items: center; gap: 6px;
+}
+.am-btn-create:hover { background: var(--c-primary-dark); }
+.am-btn-create:disabled { opacity: 0.6; cursor: not-allowed; }
 
 @@media (max-width: 900px) {
 	.search-grid { grid-template-columns: 1fr 1fr; }
@@ -255,7 +330,7 @@ tr.member-detail-row td {
 		<p>Search, manage and access all foundation members</p>
 	</div>
 	<div class="mem-actions">
-		<div id="Wait" style="display:inline-flex;">
+		<div id="Wait">
 			<i class="fas fa-spinner fa-spin"></i> working…
 		</div>
 		<button class="btn-mem ghost" onclick="fixMemberLinks()" title="Fix member links">
@@ -369,49 +444,49 @@ tr.member-detail-row td {
 	</div>
 </div>
 
-<!-- ── Add Member Popup ──────────────────────────────────── -->
-<div id="AddMemberPopup" class="Popup" style="display:none; bottom:unset; left:50%; top:80px; transform:translateX(-50%); width:380px;">
-	<div class="PopupHead">
-		<i class="fas fa-xmark PopupClose"></i>
-		<i class="fas fa-user-plus" style="color:#0d9488;margin-right:6px;"></i> New Member
-	</div>
-	<div class="PopupBody" style="padding:20px 24px;">
-		<table class="Form" style="width:100%;">
-			<tr>
-				<td class="Label" style="width:100px;padding:8px 0;">First Name</td>
-				<td class="Value" style="padding:6px 0;">
-					<input type="text" id="NewNameFirst" placeholder="First name" style="width:100%;" />
-				</td>
-			</tr>
-			<tr>
-				<td class="Label" style="padding:8px 0;">Last Name</td>
-				<td class="Value" style="padding:6px 0;">
-					<input type="text" id="NewNameLast" placeholder="Last name" style="width:100%;" />
-				</td>
-			</tr>
-			<tr>
-				<td class="Label" style="padding:8px 0;">Type</td>
-				<td class="Value" style="padding:6px 0;">
-					<select id="NewType" style="width:100%;">
-						<option value="">— select type —</option>
-						<option value="Candidate">Candidate</option>
-						<option value="Student">Student</option>
-						<option value="Graduated">Graduated</option>
-						<option value="Advisor">Advisor</option>
-						<option value="Trustee">Trustee</option>
-						<option value="Donor">Donor</option>
-						<option value="Staff">Staff</option>
-						<option value="Inactive">Inactive</option>
-					</select>
-				</td>
-			</tr>
-		</table>
-	</div>
-	<div class="PopupFoot" style="justify-content:flex-end;gap:8px;">
-		<button type="button" class="Secondary PopupClose" style="padding:6px 16px;">Cancel</button>
-		<button type="button" class="Active" onclick="createMember()" style="padding:6px 20px;">
-			<i class="fas fa-check"></i> Create
-		</button>
+<!-- ── Add Member Modal ───────────────────────────────────── -->
+<div id="AddMemberPopup">
+	<div class="am-modal">
+		<div class="am-header">
+			<span class="am-header-icon"><i class="fas fa-user-plus"></i></span>
+			<div>
+				<div class="am-title">New Member</div>
+				<div class="am-subtitle">Add a new member to the foundation</div>
+			</div>
+			<button class="am-close" onclick="$('#AddMemberPopup').removeClass('open')" title="Close">
+				<i class="fas fa-xmark"></i>
+			</button>
+		</div>
+		<div class="am-body">
+			<div class="am-field">
+				<label class="am-label" for="NewNameFirst">First Name</label>
+				<input type="text" id="NewNameFirst" class="am-input" placeholder="e.g. John" autocomplete="given-name" />
+			</div>
+			<div class="am-field">
+				<label class="am-label" for="NewNameLast">Last Name</label>
+				<input type="text" id="NewNameLast" class="am-input" placeholder="e.g. Smith" autocomplete="family-name" />
+			</div>
+			<div class="am-field">
+				<label class="am-label">Member Type</label>
+				<input type="hidden" id="NewType" />
+				<div class="am-type-grid">
+					<button type="button" class="am-type-btn" data-type="Candidate"  onclick="selectMemberType(this)"><i class="fas fa-user-graduate"></i>Candidate</button>
+					<button type="button" class="am-type-btn" data-type="Student"    onclick="selectMemberType(this)"><i class="fas fa-book-open"></i>Student</button>
+					<button type="button" class="am-type-btn" data-type="Graduated"  onclick="selectMemberType(this)"><i class="fas fa-graduation-cap"></i>Graduated</button>
+					<button type="button" class="am-type-btn" data-type="Advisor"    onclick="selectMemberType(this)"><i class="fas fa-chalkboard-user"></i>Advisor</button>
+					<button type="button" class="am-type-btn" data-type="Trustee"    onclick="selectMemberType(this)"><i class="fas fa-shield-halved"></i>Trustee</button>
+					<button type="button" class="am-type-btn" data-type="Donor"      onclick="selectMemberType(this)"><i class="fas fa-hand-holding-heart"></i>Donor</button>
+					<button type="button" class="am-type-btn" data-type="Staff"      onclick="selectMemberType(this)"><i class="fas fa-id-badge"></i>Staff</button>
+					<button type="button" class="am-type-btn" data-type="Inactive"   onclick="selectMemberType(this)"><i class="fas fa-user-slash"></i>Inactive</button>
+				</div>
+			</div>
+		</div>
+		<div class="am-footer">
+			<button type="button" class="am-btn-cancel" onclick="$('#AddMemberPopup').removeClass('open')">Cancel</button>
+			<button type="button" class="am-btn-create" id="BtnCreateMember" onclick="createMember()">
+				<i class="fas fa-check"></i> Create Member
+			</button>
+		</div>
 	</div>
 </div>
 
@@ -444,7 +519,7 @@ tr.member-detail-row td {
 		});
 		$(document).on('click', '#MemberList .View',   e => viewMember(e.target));
 		$(document).on('click', '#MemberList .Close',  e => closeMember(e.target));
-		$(document).on('click', '#MemberList .Delete', e => deleteMember(e.target));
+		$(document).on('click', '#MemberList .delete-btn', e => deleteMember(e.currentTarget));
 		$(document).on('click', '#MemberList .Filter', e => search(null, e.target));
 		search();
 	});
@@ -484,7 +559,7 @@ tr.member-detail-row td {
 				</button>
 			</td>`;
 			html += `<td class="RowAction Delete">
-				<button class="row-icon-btn delete-btn Delete" title="Delete member" onclick="deleteMember(this)">
+				<button class="row-icon-btn delete-btn" title="Delete member">
 					<i class="fas fa-trash-can"></i>
 				</button>
 			</td>`;
@@ -536,9 +611,11 @@ tr.member-detail-row td {
 		$('#ClearAllFilters').toggle(filterFields.length > 0);
 		$('select').val('');
 
+		$('#Wait').show();
 		axiosHelper.post('/api/Membership/Members/SearchSummary', filter)
 			.then(r => bindMembers(r.data))
-			.catch(err => console.log(err));
+			.catch(err => console.log(err))
+			.finally(() => $('#Wait').hide());
 	};
 
 	const clearFilters = () => { filterFields = []; $('#AppliedFilters').empty(); $('#FiltersBar').hide(); search(); };
@@ -661,20 +738,38 @@ tr.member-detail-row td {
 	};
 
 	/* ── add / create member ───────────────────────────────── */
-	const addMember = () => { $('#AddMemberPopup').show(); };
+	const addMember = () => {
+		$('#NewNameFirst, #NewNameLast').val('');
+		$('#NewType').val('');
+		$('.am-type-btn').removeClass('selected');
+		$('#AddMemberPopup').addClass('open');
+		setTimeout(() => $('#NewNameFirst').focus(), 50);
+	};
+
+	const selectMemberType = (btn) => {
+		$('.am-type-btn').removeClass('selected');
+		$(btn).addClass('selected');
+		$('#NewType').val($(btn).data('type'));
+	};
 
 	const createMember = () => {
-		const data = {
-			NameFirst: $('#NewNameFirst').val(),
-			NameLast:  $('#NewNameLast').val(),
-			Type:      $('#NewType').val()
-		};
+		const nameFirst = $('#NewNameFirst').val().trim();
+		const nameLast  = $('#NewNameLast').val().trim();
+		const type      = $('#NewType').val();
+		if (!nameFirst || !nameLast) { alert('Please enter first and last name.'); return; }
+		if (!type) { alert('Please select a member type.'); return; }
+		const data = { NameFirst: nameFirst, NameLast: nameLast, Type: type };
 		const flags = { Candidate:'IsCandidate', Student:'IsStudent', Graduated:'IsGraduated',
 			Advisor:'IsAdvisor', Trustee:'IsTrustee', Donor:'IsDonor', Staff:'IsStaff', Inactive:'IsInactive' };
 		if (flags[data.Type]) data[flags[data.Type]] = true;
+		const $btn = $('#BtnCreateMember');
+		$btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Creating…');
 		axiosHelper.post('/api/Membership/Create', data)
 			.then(r => window.location.assign(`/Member/Member/${r.data}`))
-			.catch(err => handleError(err));
+			.catch(err => {
+				handleError(err);
+				$btn.prop('disabled', false).html('<i class="fas fa-check"></i> Create Member');
+			});
 	};
 
 	const refreshMembers = () => search();

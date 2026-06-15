@@ -1,350 +1,528 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutAdmin.cshtml";
 	ViewBag.Title = "Nomination Dashboard";
 }
-<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnShowUploadPackage" onclick="toggleUploadPackage()">
-	<i class="fas fa-eye"></i> Restore
-</div>
-<div class="Button BtnActive" style="float: right; padding: 1px 8px;" id="BtnBackupPackage" onclick="downloadPackage()">
-	<i class="fas fa-download"></i> Backup
-</div>
-<div class="Button BtnActive" style="float: right; padding: 1px 8px;" onclick="$('#Process').show()">
-	<i class="fas fa-cog"></i> Parameters
-</div>
-<div id="Nomination">
-	<div>
-		<h2>Nomination Process for the year <span id="Year">...</span></h2>
-		<table>
-			<tr valign="top">
-				<td style="padding-right: 10px; border-right: 1px solid gray; width: 225px;">
-					@Html.Partial("/Views/Nomination/Controls/Calendar.cshtml")
-				</td>
-				<td style="padding-left: 10px;">
-					<div>
-						<div class="SubSection">Nomination</div>
-						<div class="InfoLine">
-							<div class="Label">Nomination period</div>
-							<div class="InlineValue" id="Process_NominationStartOn"></div> to <div class="InlineValue" id="Process_NominationEndOn"></div>
-						</div>
-						<div class="InfoLine">
-							<div class="InlineValue" id="Process_NominationCountTotal"></div> Nominations
-							<div class="InlineValue" id="Process_NominationCountInProcess"></div> In Process
-							<div class="InlineValue" id="Process_NominationCountSubmitted"></div> Submitted
-							<div class="InlineValue" id="Process_NominationCountCompleted"></div> Completed
-						</div>
-						<div class="InfoLine">
-							<a href="/Nomination/Nominations" class="Page"><i class="fa-solid fa-list"></i> Nominations</a>
-							<a class="Download" onclick="downloadNominees()"><i class="fa-solid fa-file-excel"></i> Nominees</a>
-							<a class="Download" onclick="downloadNominations()"><i class="fa-solid fa-file-excel"></i> Nominations</a>
-							<div id="BtnCreateApplications" class="Link" onclick="createApplications()"><i class="fas fa-gears"></i> Create Applications</div>
-						</div>
-					</div>
-					<div>
-						<div class="SubSection">Application</div>
-						<div class="InfoLine">
-							<div class="Label">Application period</div>
-							<div class="InlineValue" id="Process_ApplicationStartOn"></div> to <div class="InlineValue" id="Process_ApplicationEndOn"></div>
-						</div>
-						<div class="InfoLine">
-							<div class="InlineValue" id="Process_ApplicationCountTotal"></div> Applications
-							<div class="InlineValue" id="Process_ApplicationCountSubmitted"></div> Submitted
-							<div class="InlineValue" id="Process_ApplicationCountCompleted"></div> Completed
-						</div>
-						<div class="InfoLine">
-							<a href="/Nomination/Applications" class="Page"><i class="fa-solid fa-list"></i> Applications</a>
-							<a class="Download" onclick="downloadApplicants()"><i class="fa-solid fa-file-excel"></i> Applicants</a>
-							<a class="Download" onclick="downloadApplications()"><i class="fa-solid fa-file-excel"></i> Applications</a>
-							<div class="Link" title="This will reset the Rank, based on decreasing SAT and weighted GPA" s onclick="rankApplications()"><i class="fa-solid fa-gears"></i> Rank Applicants</div>
-							<div class="Wait" id="RankWait"></div>
-						</div>
-					</div>
-					<div>
-						<div class="SubSection">Selection</div>
-						<div class="InfoLine">
-							<div class="Label">Application Report Due Date</div>
-							<div class="InlineValue" id="Process_SelectionPkgDueOn"></div>
-							<div class="InlineValueCountdown" id="Process_SelectionPkgDueOnCountdown"></div>
-						</div>
-						<div class="InfoLine">
-							<div class="Label">Selection Meeting:</div>
-							<div class="InlineValue" id="Process_SelectionMtgOn"></div> : Trustee Meeting
-							<div class="InlineValueCountdown" id="Process_SelectionMtgOnCountdown"></div>
-						</div>
-						<div class="InfoLine">
-							<a href="/Nomination/SelectionForm" class="Page"><i class="fa-solid fa-list"></i> Selection</a>
-							<a class="Download" onclick="downloadApplicantsReport()"><i class="fa-solid fa-file-excel"></i> Selection Package</a>
-						</div>
-						<div class="InfoLine">
-							<div class="InlineValue" id="Applications_Approved"></div> Approved
-							<div class="InlineValue" id="Applications_Pending"></div> Pending
-							<div class="InlineValue" id="Applications_Rejected"></div> Rejected
-							<div class="InlineValue" id="Applications_Alternates"></div> Alternates
-							<div class="InlineValue" id="Applications_Underachievers"></div> Underachievers
-							<div class="InlineValue" id="Applications_Declined"></div> Declined
-							<div class="InlineValue" id="Applications_NotConsidered"></div> Not Considered
-						</div>
-						<div class="InfoLine">
-							<div class="Link" title="This will create members for each approved and underachiever candidate" onclick="createCandidates()"><i class="fa-solid fa-gears"></i> Create Candidates</div>
-							<div class="Wait" id="CreateCandidatesWait"></div>
-							<div class="Link" title="This will create members for each approved and underachiever candidate" onclick="resetCandidates()"><i class="fa-solid fa-gears"></i> Reset Candidates</div>
-							<div class="Wait" id="ResetCandidatesWait"></div>
-							<div class="Link" title="This will create members for each approved and underachiever candidate" onclick="resynchCandidates()"><i class="fa-solid fa-gears"></i> Adjust Candidates' Status</div>
-							<div class="Wait" id="ResynchCandidatesWait"></div>
-							<div class="Link" title="This will Fix SAT, Rank and FullName for all Candidates" onclick="fixCandidates()"><i class="fa-solid fa-gears"></i> Fix Candidates Fields</div>
-							<div class="Wait" id="FixCandidatesWait"></div>
-						</div>
-						<div class="InfoLine">
-							<a href="/Nomination/Candidates" class="Page"><i class="fa-solid fa-list"></i> Candidates</a>
-							<a class="Download" onclick="downloadSelectionReport()"><i class="fa-solid fa-file-excel"></i> Selection Report</a>
-						</div>
-					</div>
-					<div>
-						<div class="SubSection">Interview</div>
-						<div class="InfoLine">
-							<div class="InlineValue" id="Process_CandidatesCountTotal"></div><div class="Label">Candidates</div>
-							<a href="/Nomination/CandidateDistance" class="Page"><i class="fa-solid fa-list"></i> Candidate Distance</a>
-							<div class="Label">&#64;</div>
-							<div class="InlineValue" id="Process_Interview_MPG"></div>
-							<div class="Label">Miles per Gallon, $</div>
-							<div class="InlineValue" id="Process_Interview_FuelPrice"></div>
-							<div class="Label">per Gallon</div>
-						</div>
-						<div class="InfoLine">
-							<div class="Label">Total Tolls:</div>
-							<div class="InlineValue" id="Process_Tolls"></div>
-							<div class="Label">Total Mileage:</div>
-							<div class="InlineValue" id="Process_TravelCost"></div>
-							<div class="Label">Total Hotels:</div>
-							<div class="InlineValue" id="Process_Hotel"></div>
-							<div class="Label">Total expenses:</div>
-							<div class="InlineValue" id="Process_Payment"></div>
-						</div>
-						<div class="InfoLine">
-							<div class="Label">Interviews divided into</div>
-							<div class="InlineValue" id="Process_Interview_TeamCount"></div>
-							<div class="Label">teams with</div>
-							<div class="InlineValue" id="Process_Interview_InterviewTeams"></div>
-							<div class="Label">Interviewers</div>
-							<a href="/Nomination/InterviewTeams" class="Page"><i class="fa-solid fa-list"></i> Manage Teams</a>
-						</div>
-						<div class="InfoLine">
-							<div class="Link" style="border: 1px solid Red; background: salmon; color: White;" onclick="createSchedule()" title="This will clear out the schedule and rebuild it, based on distance and SAT"><i class="fa-solid fa-gears"></i> Build Schedule</div>
-							<div class="Link" onclick="resynch()"><i class="fa-solid fa-gears"></i> Resync</div>
-							<a href="/Nomination/InterviewSchedule" class="Page"><i class="fa-solid fa-list"></i> Schedule</a>
-							<a href="/Nomination/InterviewersList" class="Page"><i class="fa-solid fa-list"></i> Interviewers</a>
-						</div>
-						<div class="InfoLine">
-							<div class="Label">Interview Report Due Date:</div> <div class="InlineValue" id="Process_InterviewPkgDueOn"></div>
-							<div class="InlineValueCountdown" id="Process_InterviewPkgDueOnCountdown"></div>
-						</div>
-						<div class="InfoLine">
-							<div class="Label">Invitations Due Date:</div> <div class="InlineValue" id="Process_InvitationsDueOn"></div>
-							<div class="InlineValueCountdown" id="Process_InvitationsDueOnCountdown"></div>
-						</div>
-						<div class="InfoLine">
-							<div class="Label">Candidate Interviews:</div>
-							<div class="InlineValue" id="Process_InterviewOn"></div>
-							<span>at Oakland Scottish Rite</span>
-							<div class="InlineValueCountdown" id="Process_InterviewOnCountdown"></div>
-						</div>
-						<div class="InfoLine">
-							<div class="Label" style="vertical-align: top;">Meal order:</div>
-							<div class="InlineValue" id="Process_MealOrder"></div>
-						</div>
-					</div>
-					<div>
-						<div class="SubSection">Decision</div>
-						<div class="InfoLine">
-							<div class="Label">Decision Meeting:</div>
-							<div class="InlineValue" id="Process_DecisionMtgOn"></div>
-							<span>at Scott's : Trustee Meeting</span>
-							<div class="InlineValueCountdown" id="Process_DecisionMtgOnCountdown"></div>
-						</div>
-						<div class="InfoLine">
-							<a href="/Nomination/DecisionForm" class="Page"><i class="fa-solid fa-list"></i> Decision</a>
-							<a class="Download" onclick="downloadDecisionReport()"><i class="fa-solid fa-file-excel"></i> Decision Report</a>
-						</div>
-						<div class="InfoLine">
-							<div class="Label">Notifications Due Date</div>
-							<div class="InlineValue" id="Process_NotificationDueOn"></div>
-							<div class="InlineValueCountdown" id="Process_NotificationDueOnCountdown"></div>
-						</div>
-						<div class="InfoLine">
-							<div class="InlineValue" id="Candidates_Approved"></div> Approved
-							<div class="InlineValue" id="Candidates_Pending"></div> Pending
-							<div class="InlineValue" id="Candidates_Rejected"></div> Rejected
-							<div class="InlineValue" id="Candidates_Alternates"></div> Alternates
-							<div class="InlineValue" id="Candidates_Underachievers"></div> Underachievers
-							<div class="InlineValue" id="Candidates_Declined"></div> Declined
-							<div class="InlineValue" id="Candidates_NotConsidered"></div> Not Considered
-						</div>
-						<div class="InfoLine">
-							<a href="/Nomination/Members" class="Page"><i class="fa-solid fa-list"></i> Members</a>
-							<a class="Download" onclick="downloadNotifications()"><i class="fa-solid fa-file-excel"></i> Notifications</a>
-							<div class="Link" title="This will create members for each approved and underachiever candidate" onclick="createMembers()"><i class="fa-solid fa-gears"></i> Create Members</div>
-							<div class="Wait" id=""></div>
-						</div>
-					</div>
-				</td>
-			</tr>
-		</table>
-	</div>
-	<div>
-	</div>
-</div>
-<div id="PackageUpload" style="display: none;">
-	<ul>
-		<li>Package</li>
-		<li>
-			<input type="file" id="PackageFile" style="width: 400px;" />
-		</li>
-		<li>
-			<div class="Button BtnActive" id="BtnUploadPackage" onclick="uploadPackage()">Submit</div>
-		</li>
-		<li id="PackageFileStatus"></li>
-	</ul>
-</div>
-<div style="height: 40px;"></div>
-<div id="Process" class="Updatable" action="/api/Nomination/NominationProcesses/UpdateParameter" updateAction="refresh">
-	<div style="position: fixed; background: white; min-width: 40%; top: 40px; right: 30%; padding: 20px; border: 2px black solid; border-radius: 14px;">
-		<div class="" style="float: right; margin: -5px 0; color: red; font-size: 14pt; cursor: pointer;" onclick="$('#Process').hide();">
-			<i class="fas fa-circle-xmark"></i>
-		</div>
-		<h2>Nomination Process Dates</h2>
-		<div class="Form">
-			<table class="Form Editable">
-				<colgroup>
-					<col style="width: 160px;" />
-					<col style="width: 28px;" />
-				</colgroup>
-				<tr>
-					<td class="Label">Nomination Start On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="NominationStartDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Nomination End On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="NominationEndDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Application Start On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="ApplicationStartDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Application End On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="ApplicationEndDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Selection Package Due On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="SelectionPkgDueDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Selection Meeting On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="SelectionMtgDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Interview Package Due On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="InterviewPkgDueDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Invitations Due On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="InvitationsDueDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Interview On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="InterviewDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Decision Meeting On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="DecisionMtgDate" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Notification Due On</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="date" id="NotificationDueDate" />
-					</td>
-				</tr>
-			</table>
-		</div>
-		<h2>Interview Parameters</h2>
-		<div class="Form">
-			<table class="Form Editable">
-				<colgroup>
-					<col style="width: 160px;" />
-					<col style="width: 28px;" />
-					<col style="width: 100px;" />
-				</colgroup>
-				<tr>
-					<td class="Label">Miles per Gallon</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="number" class="Num" id="MPG" style="margin-bottom: 2px;" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Fuel price</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="number" class="Num" id="FuelPrice" style="margin-bottom: 2px;" />
-					</td>
-					<td class="Result" id="PricePerMile"></td>
-				</tr>
-				<tr>
-					<td class="Label">Number of Teams</td>
-					<td class="Outcome"></td>
-					<td class="number">
-						<input type="number" class="Num" id="TeamCount" style="margin-bottom: 2px;" />
-					</td>
-				</tr>
-				<tr>
-					<td class="Label">Meal Choices</td>
-					<td class="Outcome"></td>
-					<td class="Input">
-						<input type="text" id="MealChoices" style="width: 200px; margin-bottom: 2px;" />
-					</td>
-					<td class="Result" style="white-space: nowrap;"> separate with ;</td>
-				</tr>
-				<tr>
-					<td class="Label">Notes</td>
-					<td class="Outcome"></td>
-					<td class="Input" colspan="2">
-						<textarea id="Notes" style="width:400px; height: 60px;"></textarea>
-					</td>
-				</tr>
-			</table>
+
+<!-- ── Page Header ──────────────────────────────────────────── -->
+<div class="nd-topbar">
+	<div class="nd-topbar-left">
+		<span class="nd-title-icon"><i class="fas fa-award"></i></span>
+		<div>
+			<h1 class="nd-h1">Nomination Process <span class="nd-year-badge" id="Year">…</span></h1>
+			<p class="nd-subtitle">End-to-end scholarship nomination workflow for the current year</p>
 		</div>
 	</div>
+	<div class="nd-topbar-actions">
+		<button class="nd-btn nd-btn-ghost" onclick="$('#Process').show()">
+			<i class="fas fa-sliders"></i> Parameters
+		</button>
+		<button class="nd-btn nd-btn-secondary" id="BtnBackupPackage" onclick="downloadPackage()">
+			<i class="fas fa-download"></i> Backup
+		</button>
+		<button class="nd-btn nd-btn-secondary" id="BtnShowUploadPackage" onclick="toggleUploadPackage()">
+			<i class="fas fa-upload"></i> Restore
+		</button>
+	</div>
 </div>
+
+<!-- ── Upload Package (collapsible) ────────────────────────── -->
+<div id="PackageUpload" style="display:none;" class="nd-upload-bar">
+	<i class="fas fa-file-zipper nd-upload-icon"></i>
+	<span class="nd-upload-label">Package file:</span>
+	<input type="file" id="PackageFile" class="nd-file-input" />
+	<button class="nd-btn nd-btn-primary" id="BtnUploadPackage" onclick="uploadPackage()">
+		<i class="fas fa-upload"></i> Upload
+	</button>
+	<span id="PackageFileStatus" class="nd-upload-status"></span>
+</div>
+
+<!-- ── Body: Calendar + Sections ───────────────────────────── -->
+<div class="nd-body" id="Nomination">
+	<!-- Calendar -->
+	<div class="nd-calendar-col">
+		<div class="nd-calendar-card">
+			@Html.Partial("/Views/Nomination/Controls/Calendar.cshtml")
+		</div>
+	</div>
+
+	<!-- Process Sections -->
+	<div class="nd-sections">
+
+		<!-- ── 1. Nomination ── -->
+		<div class="nd-section">
+			<div class="nd-section-header nd-hdr-nomination">
+				<span class="nd-section-icon"><i class="fas fa-file-signature"></i></span>
+				<span class="nd-section-title">Nomination</span>
+			</div>
+			<div class="nd-section-body">
+				<div class="nd-info-row">
+					<span class="nd-label">Period</span>
+					<span class="nd-value" id="Process_NominationStartOn"></span>
+					<span class="nd-sep">→</span>
+					<span class="nd-value" id="Process_NominationEndOn"></span>
+				</div>
+				<div class="nd-stats-row">
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_NominationCountTotal">0</span>
+						<span class="nd-stat-lbl">Total</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_NominationCountInProcess">0</span>
+						<span class="nd-stat-lbl">In Process</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_NominationCountSubmitted">0</span>
+						<span class="nd-stat-lbl">Submitted</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_NominationCountCompleted">0</span>
+						<span class="nd-stat-lbl">Completed</span>
+					</div>
+				</div>
+				<div class="nd-actions-row">
+					<a href="/Nomination/Nominations" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Nominations
+					</a>
+					<a class="nd-action-btn nd-btn-export" onclick="downloadNominees()">
+						<i class="fas fa-file-excel"></i> Nominees
+					</a>
+					<a class="nd-action-btn nd-btn-export" onclick="downloadNominations()">
+						<i class="fas fa-file-excel"></i> Nominations
+					</a>
+					<div id="BtnCreateApplications" class="nd-action-btn nd-btn-action" onclick="createApplications()">
+						<i class="fas fa-gears"></i> Create Applications
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ── 2. Application ── -->
+		<div class="nd-section">
+			<div class="nd-section-header nd-hdr-application">
+				<span class="nd-section-icon"><i class="fas fa-file-pen"></i></span>
+				<span class="nd-section-title">Application</span>
+			</div>
+			<div class="nd-section-body">
+				<div class="nd-info-row">
+					<span class="nd-label">Period</span>
+					<span class="nd-value" id="Process_ApplicationStartOn"></span>
+					<span class="nd-sep">→</span>
+					<span class="nd-value" id="Process_ApplicationEndOn"></span>
+				</div>
+				<div class="nd-stats-row">
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_ApplicationCountTotal">0</span>
+						<span class="nd-stat-lbl">Total</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_ApplicationCountSubmitted">0</span>
+						<span class="nd-stat-lbl">Submitted</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_ApplicationCountCompleted">0</span>
+						<span class="nd-stat-lbl">Completed</span>
+					</div>
+				</div>
+				<div class="nd-actions-row">
+					<a href="/Nomination/Applications" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Applications
+					</a>
+					<a class="nd-action-btn nd-btn-export" onclick="downloadApplicants()">
+						<i class="fas fa-file-excel"></i> Applicants
+					</a>
+					<a class="nd-action-btn nd-btn-export" onclick="downloadApplications()">
+						<i class="fas fa-file-excel"></i> Applications
+					</a>
+					<div class="nd-action-btn nd-btn-action" onclick="rankApplications()">
+						<i class="fas fa-gears"></i> Rank Applicants
+					</div>
+					<span class="Wait" id="RankWait"></span>
+				</div>
+			</div>
+		</div>
+
+		<!-- ── 3. Selection ── -->
+		<div class="nd-section">
+			<div class="nd-section-header nd-hdr-selection">
+				<span class="nd-section-icon"><i class="fas fa-trophy"></i></span>
+				<span class="nd-section-title">Selection</span>
+			</div>
+			<div class="nd-section-body">
+				<div class="nd-info-grid">
+					<div class="nd-info-row">
+						<span class="nd-label">Report Due</span>
+						<span class="nd-value" id="Process_SelectionPkgDueOn"></span>
+						<span class="nd-countdown" id="Process_SelectionPkgDueOnCountdown"></span>
+					</div>
+					<div class="nd-info-row">
+						<span class="nd-label">Selection Meeting</span>
+						<span class="nd-value" id="Process_SelectionMtgOn"></span>
+						<span class="nd-tag">Trustee Meeting</span>
+						<span class="nd-countdown" id="Process_SelectionMtgOnCountdown"></span>
+					</div>
+				</div>
+				<div class="nd-stats-row nd-stats-7">
+					<div class="nd-stat-chip nd-chip-approved">
+						<span class="nd-stat-num" id="Applications_Approved">0</span>
+						<span class="nd-stat-lbl">Approved</span>
+					</div>
+					<div class="nd-stat-chip nd-chip-pending">
+						<span class="nd-stat-num" id="Applications_Pending">0</span>
+						<span class="nd-stat-lbl">Pending</span>
+					</div>
+					<div class="nd-stat-chip nd-chip-rejected">
+						<span class="nd-stat-num" id="Applications_Rejected">0</span>
+						<span class="nd-stat-lbl">Rejected</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Applications_Alternates">0</span>
+						<span class="nd-stat-lbl">Alternates</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Applications_Underachievers">0</span>
+						<span class="nd-stat-lbl">Underachiev.</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Applications_Declined">0</span>
+						<span class="nd-stat-lbl">Declined</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Applications_NotConsidered">0</span>
+						<span class="nd-stat-lbl">Not Consid.</span>
+					</div>
+				</div>
+				<div class="nd-actions-row">
+					<a href="/Nomination/SelectionForm" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Selection
+					</a>
+					<a class="nd-action-btn nd-btn-export" onclick="downloadApplicantsReport()">
+						<i class="fas fa-file-excel"></i> Selection Package
+					</a>
+					<div class="nd-action-btn nd-btn-action" onclick="createCandidates()">
+						<i class="fas fa-gears"></i> Create Candidates
+					</div>
+					<span class="Wait" id="CreateCandidatesWait"></span>
+					<div class="nd-action-btn nd-btn-action" onclick="resetCandidates()">
+						<i class="fas fa-gears"></i> Reset Candidates
+					</div>
+					<span class="Wait" id="ResetCandidatesWait"></span>
+					<div class="nd-action-btn nd-btn-action" onclick="resynchCandidates()">
+						<i class="fas fa-gears"></i> Adjust Candidates' Status
+					</div>
+					<span class="Wait" id="ResynchCandidatesWait"></span>
+					<div class="nd-action-btn nd-btn-action" onclick="fixCandidates()">
+						<i class="fas fa-gears"></i> Fix Candidates Fields
+					</div>
+					<span class="Wait" id="FixCandidatesWait"></span>
+				</div>
+				<div class="nd-actions-row nd-mt4">
+					<a href="/Nomination/Candidates" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Candidates
+					</a>
+					<a class="nd-action-btn nd-btn-export" onclick="downloadSelectionReport()">
+						<i class="fas fa-file-excel"></i> Selection Report
+					</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- ── 4. Interview ── -->
+		<div class="nd-section">
+			<div class="nd-section-header nd-hdr-interview">
+				<span class="nd-section-icon"><i class="fas fa-people-group"></i></span>
+				<span class="nd-section-title">Interview</span>
+			</div>
+			<div class="nd-section-body">
+				<div class="nd-info-grid">
+					<div class="nd-info-row">
+						<span class="nd-label">Candidates</span>
+						<span class="nd-value" id="Process_CandidatesCountTotal">0</span>
+						<a href="/Nomination/CandidateDistance" class="nd-action-btn nd-btn-page" style="margin-left:8px;">
+							<i class="fas fa-list"></i> Candidate Distance
+						</a>
+					</div>
+					<div class="nd-info-row">
+						<span class="nd-label">Fuel</span>
+						<span class="nd-value" id="Process_Interview_MPG"></span>
+						<span class="nd-sep-sm">MPG &#64; $</span>
+						<span class="nd-value" id="Process_Interview_FuelPrice"></span>
+						<span class="nd-sep-sm">/ gal</span>
+					</div>
+				</div>
+				<div class="nd-stats-row">
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_Tolls">0</span>
+						<span class="nd-stat-lbl">Tolls</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_TravelCost">0</span>
+						<span class="nd-stat-lbl">Mileage</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_Hotel">0</span>
+						<span class="nd-stat-lbl">Hotels</span>
+					</div>
+					<div class="nd-stat-chip nd-chip-total">
+						<span class="nd-stat-num" id="Process_Payment">0</span>
+						<span class="nd-stat-lbl">Total Exp.</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_Interview_TeamCount">0</span>
+						<span class="nd-stat-lbl">Teams</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Process_Interview_InterviewTeams">0</span>
+						<span class="nd-stat-lbl">Interviewers</span>
+					</div>
+				</div>
+				<div class="nd-info-grid nd-mt4">
+					<div class="nd-info-row">
+						<span class="nd-label">Report Due</span>
+						<span class="nd-value" id="Process_InterviewPkgDueOn"></span>
+						<span class="nd-countdown" id="Process_InterviewPkgDueOnCountdown"></span>
+					</div>
+					<div class="nd-info-row">
+						<span class="nd-label">Invitations Due</span>
+						<span class="nd-value" id="Process_InvitationsDueOn"></span>
+						<span class="nd-countdown" id="Process_InvitationsDueOnCountdown"></span>
+					</div>
+					<div class="nd-info-row">
+						<span class="nd-label">Interviews</span>
+						<span class="nd-value" id="Process_InterviewOn"></span>
+						<span class="nd-tag">Oakland Scottish Rite</span>
+						<span class="nd-countdown" id="Process_InterviewOnCountdown"></span>
+					</div>
+					<div class="nd-info-row">
+						<span class="nd-label">Meal Order</span>
+						<span class="nd-value" id="Process_MealOrder"></span>
+					</div>
+				</div>
+				<div class="nd-actions-row nd-mt4">
+					<div class="nd-action-btn nd-btn-danger" onclick="createSchedule()" title="Clears and rebuilds the schedule based on distance and SAT">
+						<i class="fas fa-calendar-plus"></i> Build Schedule
+					</div>
+					<div class="nd-action-btn nd-btn-action" onclick="resynch()">
+						<i class="fas fa-rotate"></i> Resync
+					</div>
+					<a href="/Nomination/InterviewSchedule" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Schedule
+					</a>
+					<a href="/Nomination/InterviewersList" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Interviewers
+					</a>
+					<a href="/Nomination/InterviewTeams" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Manage Teams
+					</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- ── 5. Decision ── -->
+		<div class="nd-section">
+			<div class="nd-section-header nd-hdr-decision">
+				<span class="nd-section-icon"><i class="fas fa-gavel"></i></span>
+				<span class="nd-section-title">Decision</span>
+			</div>
+			<div class="nd-section-body">
+				<div class="nd-info-grid">
+					<div class="nd-info-row">
+						<span class="nd-label">Decision Meeting</span>
+						<span class="nd-value" id="Process_DecisionMtgOn"></span>
+						<span class="nd-tag">Scott's : Trustee Meeting</span>
+						<span class="nd-countdown" id="Process_DecisionMtgOnCountdown"></span>
+					</div>
+					<div class="nd-info-row">
+						<span class="nd-label">Notifications Due</span>
+						<span class="nd-value" id="Process_NotificationDueOn"></span>
+						<span class="nd-countdown" id="Process_NotificationDueOnCountdown"></span>
+					</div>
+				</div>
+				<div class="nd-stats-row nd-stats-7">
+					<div class="nd-stat-chip nd-chip-approved">
+						<span class="nd-stat-num" id="Candidates_Approved">0</span>
+						<span class="nd-stat-lbl">Approved</span>
+					</div>
+					<div class="nd-stat-chip nd-chip-pending">
+						<span class="nd-stat-num" id="Candidates_Pending">0</span>
+						<span class="nd-stat-lbl">Pending</span>
+					</div>
+					<div class="nd-stat-chip nd-chip-rejected">
+						<span class="nd-stat-num" id="Candidates_Rejected">0</span>
+						<span class="nd-stat-lbl">Rejected</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Candidates_Alternates">0</span>
+						<span class="nd-stat-lbl">Alternates</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Candidates_Underachievers">0</span>
+						<span class="nd-stat-lbl">Underachiev.</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Candidates_Declined">0</span>
+						<span class="nd-stat-lbl">Declined</span>
+					</div>
+					<div class="nd-stat-chip">
+						<span class="nd-stat-num" id="Candidates_NotConsidered">0</span>
+						<span class="nd-stat-lbl">Not Consid.</span>
+					</div>
+				</div>
+				<div class="nd-actions-row nd-mt4">
+					<a href="/Nomination/DecisionForm" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Decision
+					</a>
+					<a class="nd-action-btn nd-btn-export" onclick="downloadDecisionReport()">
+						<i class="fas fa-file-excel"></i> Decision Report
+					</a>
+					<a href="/Nomination/Members" class="nd-action-btn nd-btn-page">
+						<i class="fas fa-list"></i> Members
+					</a>
+					<a class="nd-action-btn nd-btn-export" onclick="downloadNotifications()">
+						<i class="fas fa-file-excel"></i> Notifications
+					</a>
+					<div class="nd-action-btn nd-btn-action" onclick="createMembers()">
+						<i class="fas fa-gears"></i> Create Members
+					</div>
+					<span class="Wait" id="CreateMembersWait"></span>
+				</div>
+			</div>
+		</div>
+
+	</div><!-- /nd-sections -->
+</div><!-- /nd-body -->
+
+<!-- ── Parameters Modal ─────────────────────────────────────── -->
+<div id="Process" class="Updatable nd-modal-overlay" action="/api/Nomination/NominationProcesses/UpdateParameter" updateAction="refresh">
+	<div class="ndp-modal">
+
+		<!-- Header -->
+		<div class="ndp-header">
+			<span class="ndp-header-icon"><i class="fas fa-sliders"></i></span>
+			<div class="ndp-header-text">
+				<div class="ndp-title">Process Parameters</div>
+				<div class="ndp-subtitle">Changes are saved automatically on blur</div>
+			</div>
+			<button class="ndp-close" onclick="$('#Process').hide(); refreshProcessData();">
+				<i class="fas fa-xmark"></i>
+			</button>
+		</div>
+
+		<!-- Body -->
+		<div class="ndp-body">
+
+			<!-- Process Dates -->
+			<div class="ndp-section">
+				<div class="ndp-section-label">
+					<i class="fas fa-calendar-days"></i> Process Dates
+				</div>
+				<div class="ndp-date-grid">
+					<div class="ndp-field">
+						<label class="ndp-label">Nomination Start</label>
+						<td class="Outcome"></td>
+						<input type="date" id="NominationStartDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Nomination End</label>
+						<td class="Outcome"></td>
+						<input type="date" id="NominationEndDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Application Start</label>
+						<td class="Outcome"></td>
+						<input type="date" id="ApplicationStartDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Application End</label>
+						<td class="Outcome"></td>
+						<input type="date" id="ApplicationEndDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Selection Pkg Due</label>
+						<td class="Outcome"></td>
+						<input type="date" id="SelectionPkgDueDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Selection Meeting</label>
+						<td class="Outcome"></td>
+						<input type="date" id="SelectionMtgDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Interview Pkg Due</label>
+						<td class="Outcome"></td>
+						<input type="date" id="InterviewPkgDueDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Invitations Due</label>
+						<td class="Outcome"></td>
+						<input type="date" id="InvitationsDueDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Interview On</label>
+						<td class="Outcome"></td>
+						<input type="date" id="InterviewDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Decision Meeting</label>
+						<td class="Outcome"></td>
+						<input type="date" id="DecisionMtgDate" class="ndp-input" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Notification Due</label>
+						<td class="Outcome"></td>
+						<input type="date" id="NotificationDueDate" class="ndp-input" />
+					</div>
+				</div>
+			</div>
+
+			<!-- Interview Parameters -->
+			<div class="ndp-section">
+				<div class="ndp-section-label">
+					<i class="fas fa-people-group"></i> Interview Parameters
+				</div>
+				<div class="ndp-num-grid">
+					<div class="ndp-field">
+						<label class="ndp-label">Miles per Gallon</label>
+						<td class="Outcome"></td>
+						<input type="number" class="Num ndp-input" id="MPG" />
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Fuel Price <span class="ndp-unit">$/gal</span></label>
+						<td class="Outcome"></td>
+						<div class="ndp-input-wrap">
+							<input type="number" class="Num ndp-input" id="FuelPrice" />
+							<span class="ndp-hint" id="PricePerMile"></span>
+						</div>
+					</div>
+					<div class="ndp-field">
+						<label class="ndp-label">Number of Teams</label>
+						<td class="Outcome"></td>
+						<input type="number" class="Num ndp-input" id="TeamCount" />
+					</div>
+				</div>
+				<div class="ndp-field ndp-field--full">
+					<label class="ndp-label">Meal Choices <span class="ndp-unit">separate with ;</span></label>
+					<td class="Outcome"></td>
+					<input type="text" class="ndp-input" id="MealChoices" placeholder="e.g. Chicken; Vegetarian; Fish" />
+				</div>
+				<div class="ndp-field ndp-field--full" style="margin-top:10px;">
+					<label class="ndp-label">Notes</label>
+					<td class="Outcome"></td>
+					<textarea class="ndp-input ndp-textarea" id="Notes"></textarea>
+				</div>
+			</div>
+
+		</div><!-- /ndp-body -->
+
+		<!-- Footer -->
+		<div class="ndp-footer">
+			<button class="ndp-btn-done" onclick="$('#Process').hide(); refreshProcessData();">
+				<i class="fas fa-check"></i> Done
+			</button>
+		</div>
+
+	</div>
+</div>
+
 <script type="text/javascript">
 	var year = moment(new Date()).add(2, 'M').format("YYYY")
 	var wait = '<i class="fas fa-spinner fa-spin"></i> processing...';
@@ -356,8 +534,7 @@
 		$('#Interview').attr('Soid', processSoid);
 		$('#NavNomination').addClass('Selected');
 		$(document).on('click', '#Process', e => {
-			if (e.target !== this)
-				return;
+			if (e.target !== e.currentTarget) return;
 			$('#Process').hide();
 			refreshProcessData();
 		})
@@ -418,13 +595,9 @@
 				$("#Process_InvitationsDueOnCountdown").text(process.InvitationsDueOnCountdown);
 				$("#Process_InterviewOn").text(displayDate(process.InterviewDate));
 				$("#Process_InterviewOnCountdown").text(process.InterviewOnCountdown);
-				$("#Process_CandidateCountApproved").text(process.CandidateCountApproved);
-				var meals = '<ul style="padding: 0px; margin: 0; list-style: none; display: inline-flex;">';
-				$.each(process.Meals, (meal, count) => {
-					meals += `<li style="margin: 0 4px;">${count} ${meal}</li>`;
-				})
-				meals += '</ul>';
-				$("#Process_MealOrder").html(meals);
+				var meals = '';
+				$.each(process.Meals, (meal, count) => { meals += `<span class="nd-meal-chip">${count} ${meal}</span>`; });
+				$("#Process_MealOrder").html(meals || '—');
 				$("#Process_DecisionMtgOn").text(displayDate(process.DecisionMtgDate));
 				$("#Process_DecisionMtgOnCountdown").text(process.DecisionMtgOnCountdown);
 				$("#Process_NotificationDueOn").text(displayDate(process.NotificationDueDate));
@@ -455,378 +628,377 @@
 				$("#Notes").val(process.Interview.Notes);
 				$("#PricePerMile").text(`$/mile`);
 			})
-			.catch(error => {
-				console.log(error);
-			});
-		$(".Date").datepicker({
-			onSelect: (dateText, inst) => {
-				updateProcess(inst, dateText);
-			}
-		});
+			.catch(error => { console.log(error); });
+		$(".Date").datepicker({ onSelect: (dateText, inst) => { updateProcess(inst, dateText); } });
 	}
 
-	const downloadNominees = () => {
-		var config = { responseType: 'blob' };
-		const url = "/api/Nomination/NominationProcesses/DownloadNominees";
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+	const downloadNominees      = () => downloadBlob("/api/Nomination/NominationProcesses/DownloadNominees");
+	const downloadNominations   = () => downloadBlob("/api/Nomination/NominationProcesses/DownloadNominations");
+	const downloadApplicants    = () => downloadBlob("/api/Nomination/Applications/DownloadApplicants");
+	const downloadApplications  = () => downloadBlob("/api/Nomination/Applications/DownloadApplications");
+	const downloadApplicantsReport = () => downloadBlob("/api/Nomination/Applications/DownloadApplicantsReport");
+	const downloadSelectionReport  = () => downloadBlob("/api/Nomination/Applications/DownloadApplications");
+	const downloadDecisionReport   = () => downloadBlob(`/api/Nomination/Candidates/DownloadCandidatesDecisions`);
+	const downloadNotifications    = () => downloadBlob("/api/Nomination/Candidates/DownloadCandidatesDecisions");
 
-	const downloadNominations = () => {
-		var config = { responseType: 'blob' };
-		const url = "/api/Nomination/NominationProcesses/DownloadNominations";
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-			})
-			.catch(error => {
-				console.log(error);
-			});
+	const downloadBlob = (url) => {
+		axiosHelper.get(url, { responseType: 'blob' }).then(result => {
+			const fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+			const a = document.createElement('a');
+			a.href = window.URL.createObjectURL(new Blob([result.data]));
+			a.setAttribute('download', fileName);
+			document.body.appendChild(a); a.click();
+		}).catch(err => console.log(err));
 	}
 
 	const createApplications = () => {
-		$('#BtnCreateApplications').children('.fas').removeClass('fa-gears').addClass('fa-cog').addClass('fa-spin');
-		const url = `/api/Nomination/Applications/CreateApplications`;
-		axiosHelper
-			.post(url)
-			.then(result => {
-				bind();
-			})
-			.catch(error => {
-				console.log(error);
-			})
-			.finally(() => {
-				$('#BtnCreateApplications').children('.fas').removeClass('fa-cog').removeClass('fa-spin').addClass('fa-gears');
-			})
+		$('#BtnCreateApplications .fas').removeClass('fa-gears').addClass('fa-cog fa-spin');
+		axiosHelper.post(`/api/Nomination/Applications/CreateApplications`)
+			.then(() => bind())
+			.catch(err => console.log(err))
+			.finally(() => { $('#BtnCreateApplications .fas').removeClass('fa-cog fa-spin').addClass('fa-gears'); });
 	}
 
-	const downloadApplicants = () => {
-		var config = { responseType: 'blob' };
-		const url = "/api/Nomination/Applications/DownloadApplicants";
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
+	const rankApplications  = () => spinWait("#RankWait", axiosHelper.patch(`/api/Nomination/Application/${year}/RankApplicants`));
+	const createCandidates  = () => spinWait("#CreateCandidatesWait", axiosHelper.post(`/api/Nomination/Candidates/CreateCandidates`));
+	const resetCandidates   = () => spinWait("#ResetCandidatesWait", axiosHelper.patch(`/api/Nomination/Candidates/ResetCandidates`));
+	const resynchCandidates = () => spinWait("#ResynchCandidatesWait", axiosHelper.patch(`/api/Nomination/NominationProcess/${year}/Resynch`));
+	const fixCandidates     = () => spinWait("#FixCandidatesWait", axiosHelper.post(`/api/Nomination/Candidates/FixMissingFields`));
+	const resynch           = () => spinWait("#ResynchCandidatesWait", axiosHelper.patch(`/api/Nomination/NominationProcess/${year}/Resynch`));
+	const createMembers     = () => spinWait("#CreateMembersWait", axiosHelper.post(`/api/Nomination/Candidates/CreateMembers`));
 
-	const downloadApplications = () => {
-		var config = { responseType: 'blob' };
-		const url = "/api/Nomination/Applications/DownloadApplications";
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const rankApplications = () => {
-		$("#RankWait").html(wait);
-		const url = `/api/Nomination/Application/${year}/RankApplicants`;
-		axiosHelper
-			.post(url)
-			.then(result => {
-				$("#RankWait").html("");
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	// Selection Package
-	const downloadApplicantsReport = () => {
-		var config = { responseType: 'blob' };
-		const url = "/api/Nomination/Applications/DownloadApplicantsReport";
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const createCandidates = () => {
-		$("#CreateCandidatesWait").html(wait);
-		const url = `/api/Nomination/Candidates/CreateCandidates`;
-		axiosHelper
-			.post(url)
-			.then(result => {
-				$("#CreateCandidatesWait").html('');
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const resetCandidates = () => {
-		$("#ResetCandidatesWait").html(wait);
-		const url = `/api/Nomination/Candidates/ResetCandidates`;
-		axiosHelper
-			.patch(url)
-			.then(result => {
-				$("#ResetCandidatesWait").html('');
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const resynchCandidates = () => {
-		$("#ResynchCandidatesWait").html(wait);
-		const url = `/api/Nomination/NominationProcess/${year}/Resynch`;
-		axiosHelper
-			.patch(url)
-			.then(result => {
-				$("#ResynchCandidatesWait").html('');
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	// removed
-	const refreshStatuses = () => {
-		$("#CreateWait").html(wait);
-		const url = `/api/Nomination/Candidates/RefreshStatuses`;
-		axiosHelper
-			.patch(url)
-			.then(result => {
-				$("#CreateWait").html('');
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const fixCandidates = () => {
-		$("#FixCandidatesWait").html(wait);
-		const url = `/api/Nomination/Candidates/FixMissingFields`;
-		axiosHelper
-			.post(url)
-			.then(result => {
-				$("#FixCandidatesWait").html('');
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const downloadSelectionReport = () => {
-		var config = { responseType: 'blob' };
-		const url = "/api/Nomination/Applications/DownloadApplications";
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-			})
-			.catch(error => {
-				console.log(error);
-			});
+	const spinWait = (id, promise) => {
+		$(id).html(wait);
+		promise.then(() => $(id).html('')).catch(err => console.log(err)).finally(() => $(id).html(''));
 	}
 
 	const createSchedule = () => {
-		if (confirm('This will reset the schedule? Do you want to proceed?')) {
-			$("#CreateWait").html(wait);
-			const url = `/api/Nomination/NominationProcess/${year}/CreateSchedule`;
-			axiosHelper
-				.post(url)
-				.then(result => {
-					$("#CreateWait").html('');
-				})
-				.catch(error => {
-					console.log(error);
-				});
+		if (confirm('This will reset the schedule. Do you want to proceed?')) {
+			spinWait("#ResynchCandidatesWait", axiosHelper.post(`/api/Nomination/NominationProcess/${year}/CreateSchedule`));
 		}
 	}
 
-	const resynch = () => {
-		$("#CreateWait").html(wait);
-		const url = `/api/Nomination/NominationProcess/${year}/Resynch`;
-		axiosHelper
-			.patch(url)
-			.then(result => {
-				$("#CreateWait").html('');
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const downloadDecisionReport = () => {
-		var config = { responseType: 'blob' };
-		const url = `/api/Nomination/Candidates/DownloadCandidatesDecisions`;
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const downloadNotifications = () => {
-		var config = { responseType: 'blob' };
-		const url = "/api/Nomination/Candidates/DownloadCandidatesDecisions";
-		axiosHelper
-			.get(url, config)
-			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-
-	const createMembers = () => {
-		$("#CreateMembersWait").html(wait);
-		const url = `/api/Nomination/Candidates/CreateMembers`;
-		axiosHelper
-			.post(url)
-			.then(result => {
-				$("#CreateMembersWait").html('');
-			})
-			.catch(error => {
-				console.log(error);
-			});
-	}
-</script>
-<script type="text/javascript">
-	const refresh = () => {
-		buildCalendar();
-		bind();
-	}
+	const refresh = () => { buildCalendar(); bind(); }
 
 	const downloadPackage = () => {
-		$('#BtnBackupPackage').addClass('BtnDelete');
-		var config = { responseType: 'blob' };
-		const url = "/api/Nomination/CurrentYear/DownloadPackage";
-		axiosHelper
-			.get(url, config)
+		$('#BtnBackupPackage').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Backing up…');
+		axiosHelper.get("/api/Nomination/CurrentYear/DownloadPackage", { responseType: 'blob' })
 			.then(result => {
-				var fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
-				const url = window.URL.createObjectURL(new Blob([result.data]));
-				const link = document.createElement('a');
-				link.href = url;
-				link.setAttribute('download', fileName);
-				document.body.appendChild(link);
-				link.click();
-				$('#BtnBackupPackage').removeClass('BtnDelete');
+				const fileName = result.headers["content-disposition"].split('filename=')[1].split(';')[0];
+				const a = document.createElement('a');
+				a.href = window.URL.createObjectURL(new Blob([result.data]));
+				a.setAttribute('download', fileName);
+				document.body.appendChild(a); a.click();
 			})
-			.catch(error => {
-				console.log(error);
-			});
+			.catch(err => console.log(err))
+			.finally(() => { $('#BtnBackupPackage').prop('disabled', false).html('<i class="fas fa-download"></i> Backup'); });
 	}
 
 	const toggleUploadPackage = () => {
 		$('#PackageFileStatus').text('');
-		const icon = $('#BtnShowUploadPackage').find('.fas');
-		if (icon.hasClass('fa-eye')) {
-			icon.removeClass('fa-eye').addClass('fa-eye-slash');
-			$('#PackageUpload').show();
-		} else {
-			icon.removeClass('fa-eye-slash').addClass('fa-eye');
-			$('#PackageUpload').hide();
-		}
+		const visible = $('#PackageUpload').is(':visible');
+		$('#PackageUpload').toggle(!visible);
+		$('#BtnShowUploadPackage').html(visible
+			? '<i class="fas fa-upload"></i> Restore'
+			: '<i class="fas fa-eye-slash"></i> Hide Restore');
 	}
 
 	const uploadPackage = () => {
 		const fileInput = $('#PackageFile')[0].files[0];
-		if (fileInput === null) {
-			alert("You have to select a file");
-			return;
-		}
+		if (!fileInput) { alert("You have to select a file"); return; }
 		const formData = new FormData();
 		formData.append('file', fileInput);
-		$('#PackageFileStatus').text('Loading...');
-		axiosHelper
-			.post(`/api/Nomination/Package/Upload`, formData)
+		$('#PackageFileStatus').html('<i class="fas fa-spinner fa-spin"></i> Uploading…');
+		axiosHelper.post(`/api/Nomination/Package/Upload`, formData)
 			.then(result => {
 				$('#PackageFileStatus').text(JSON.stringify(result.data));
-				buildCalendar();
-				bind();
-				toggleUploadPackage();
+				buildCalendar(); bind(); toggleUploadPackage();
 			})
 			.catch(error => {
-				$('#PackageFileStatus').text('See console for details:', error);
-				console.error('Error uploading file:', error);
+				$('#PackageFileStatus').text('Error — see console');
+				console.error(error);
 			});
 	}
 </script>
+
 <style>
-	a { cursor: pointer; }
-	#Process { display: none; position: fixed; z-index: 1; padding-top: 100px; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgb(0,0,0); background-color: rgba(0,0,0,0.4); }
-	textarea { font-family: Verdana; font-size: 9pt; }
-	div.SubSection { background-color: #e0e0e0; border-color: #c0c0c0; border-top-style: solid; border-top-width: 1px; border-bottom-style: double; border-bottom-width: 3px; margin-top: 5px; margin-bottom: 3px; }
-	div.InfoLine div.Link { color: #428bca; display: inline-block; cursor: pointer; border: 1px solid #c0c0c0; border-radius: 3px; padding: 0 3px; margin-left: 0px; background-color: beige; line-height: 16px; }
-	div.InfoLine div.Link:hover { text-decoration: none; }
-	div.InfoLine a { display: inline-block; cursor: pointer; padding: 1px 3px; margin-left: 0px; line-height: 14px; text-decoration: none; }
-	div.InfoLine a.Download { color: #fff; border: 1px solid #008000; border-radius: 3px; background-color: #008000; }
-	div.InfoLine a.Page { color: #0d6efd; border: 1px solid #0d6efd; border-radius: 3px; background-color: rgba(0, 0, 241, 0.2); }
-	#PackageUpload { margin: 10px 0 0 0; padding: 0; }
-	#PackageUpload ul { border: 1px dashed #c0c0c0; padding: 5px; display: inline-block; background-color: #dcdcdc; border-radius: 5px; list-style: none; }
-	#PackageUpload li { display: inline-block; }
+/* ── Page Layout ──────────────────────────────────────────── */
+.nd-topbar {
+	display: flex; align-items: center; justify-content: space-between;
+	flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+}
+.nd-topbar-left { display: flex; align-items: center; gap: 14px; }
+.nd-title-icon {
+	width: 48px; height: 48px; border-radius: var(--radius-lg);
+	background: var(--c-primary-light); color: var(--c-primary);
+	font-size: 1.4rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.nd-h1 { font-size: 1.3rem; font-weight: 700; color: var(--c-text); margin: 0 0 2px; }
+.nd-subtitle { font-size: 0.75rem; color: var(--c-text-muted); margin: 0; }
+.nd-year-badge {
+	display: inline-block; font-size: 0.75rem; font-weight: 600;
+	background: var(--c-primary); color: #fff;
+	padding: 2px 10px; border-radius: 20px; margin-left: 6px; vertical-align: middle;
+}
+.nd-topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.nd-btn {
+	display: inline-flex; align-items: center; gap: 6px;
+	font-size: 0.78rem; font-weight: 600; padding: 7px 14px;
+	border-radius: var(--radius); border: 1px solid var(--c-border);
+	cursor: pointer; transition: all 0.15s; white-space: nowrap;
+	font-family: inherit;
+}
+.nd-btn-ghost { background: var(--c-surface); color: var(--c-text-muted); }
+.nd-btn-ghost:hover { border-color: var(--c-primary); color: var(--c-primary); background: var(--c-primary-light); }
+.nd-btn-secondary { background: var(--c-surface); color: var(--c-text); }
+.nd-btn-secondary:hover { background: #f8fafc; border-color: #94a3b8; }
+.nd-btn-primary { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.nd-btn-primary:hover { background: var(--c-primary-dark); }
+
+/* ── Upload Bar ───────────────────────────────────────────── */
+.nd-upload-bar {
+	display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+	background: var(--c-surface); border: 1px dashed var(--c-border);
+	border-radius: var(--radius-lg); padding: 12px 18px; margin-bottom: 18px;
+}
+.nd-upload-icon { color: var(--c-primary); font-size: 1rem; }
+.nd-upload-label { font-size: 0.78rem; font-weight: 600; color: var(--c-text-muted); white-space: nowrap; }
+.nd-file-input { font-size: 0.76rem; color: var(--c-text); }
+.nd-upload-status { font-size: 0.75rem; color: var(--c-text-muted); }
+
+/* ── Body ─────────────────────────────────────────────────── */
+.nd-body { display: flex; gap: 20px; align-items: flex-start; }
+
+/* ── Calendar Column ──────────────────────────────────────── */
+.nd-calendar-col { flex-shrink: 0; width: 310px; }
+.nd-calendar-card {
+	background: var(--c-surface); border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg); padding: 14px 10px; box-shadow: var(--shadow-sm);
+	position: sticky; top: 80px; overflow-x: auto;
+}
+
+/* ── Calendar Table ───────────────────────────────────────── */
+table.Calendar {
+	border-collapse: collapse;
+	font-size: 0.62rem;
+	font-family: inherit;
+	width: 100%;
+}
+table.Calendar td {
+	padding: 1px 0;
+	line-height: 1.3;
+}
+/* Month header row */
+table.Calendar tr:first-child td {
+	font-size: 0.65rem; font-weight: 700;
+	color: var(--c-primary); text-align: center;
+	padding-bottom: 3px;
+}
+/* Day-of-week label */
+td.CalendarDay {
+	font-weight: 600; color: var(--c-text-muted);
+	padding-right: 3px; white-space: nowrap;
+	min-width: 16px;
+}
+/* Date number cell */
+td.CalendarDate {
+	text-align: right; font-weight: 500;
+	color: var(--c-text); min-width: 14px;
+	padding-left: 2px;
+}
+td.CalendarDate.Today {
+	background: var(--c-primary); color: #fff;
+	border-radius: 3px; font-weight: 700;
+}
+/* Weekend rows */
+tr.CalendarDaySunday td   { color: #94a3b8; }
+tr.CalendarDaySaturday td { color: #94a3b8; }
+/* Event indicator cells — tiny colour dots */
+td.Event0 { width: 4px; min-width: 4px; }
+td.Event1 { width: 4px; min-width: 4px; background: #3b82f6; border-radius: 1px; }
+td.Event2 { width: 4px; min-width: 4px; background: #22c55e; border-radius: 1px; }
+td.Event3 { width: 4px; min-width: 4px; background: #f59e0b; border-radius: 1px; }
+td.Event4 { width: 4px; min-width: 4px; background: #a855f7; border-radius: 1px; }
+
+/* ── Sections Column ──────────────────────────────────────── */
+.nd-sections { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+/* ── Section Card ─────────────────────────────────────────── */
+.nd-section {
+	background: var(--c-surface); border: 1px solid var(--c-border);
+	border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.nd-section-header {
+	display: flex; align-items: center; gap: 10px;
+	padding: 10px 18px; border-bottom: 1px solid var(--c-border);
+}
+.nd-section-icon { font-size: 0.9rem; width: 28px; text-align: center; }
+.nd-section-title { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.nd-section-body { padding: 14px 18px; }
+
+/* Section header colours */
+.nd-hdr-nomination  { background: #eff6ff; } .nd-hdr-nomination  .nd-section-icon { color: #3b82f6; } .nd-hdr-nomination  .nd-section-title { color: #1d4ed8; }
+.nd-hdr-application { background: #f0fdf4; } .nd-hdr-application .nd-section-icon { color: #22c55e; } .nd-hdr-application .nd-section-title { color: #15803d; }
+.nd-hdr-selection   { background: #fefce8; } .nd-hdr-selection   .nd-section-icon { color: #eab308; } .nd-hdr-selection   .nd-section-title { color: #a16207; }
+.nd-hdr-interview   { background: #fff7ed; } .nd-hdr-interview   .nd-section-icon { color: #f97316; } .nd-hdr-interview   .nd-section-title { color: #c2410c; }
+.nd-hdr-decision    { background: #fdf4ff; } .nd-hdr-decision    .nd-section-icon { color: #a855f7; } .nd-hdr-decision    .nd-section-title { color: #7e22ce; }
+
+/* ── Info Rows ────────────────────────────────────────────── */
+.nd-info-grid { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.nd-info-row {
+	display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+	font-size: 0.78rem;
+}
+.nd-label { font-weight: 600; color: var(--c-text-muted); min-width: 110px; flex-shrink: 0; }
+.nd-value { font-weight: 600; color: var(--c-text); }
+.nd-sep { color: var(--c-text-muted); font-size: 0.7rem; }
+.nd-sep-sm { font-size: 0.72rem; color: var(--c-text-muted); }
+.nd-tag {
+	font-size: 0.65rem; font-weight: 600; color: var(--c-text-muted);
+	background: #f1f5f9; border: 1px solid var(--c-border);
+	padding: 1px 7px; border-radius: 10px;
+}
+.nd-countdown {
+	font-size: 0.68rem; color: var(--c-primary); font-weight: 600;
+	background: var(--c-primary-light); padding: 1px 7px; border-radius: 10px;
+}
+
+/* ── Stats Row ────────────────────────────────────────────── */
+.nd-stats-row {
+	display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.nd-stat-chip {
+	display: flex; flex-direction: column; align-items: center;
+	min-width: 60px; padding: 6px 10px;
+	background: #f8fafc; border: 1px solid var(--c-border); border-radius: var(--radius);
+}
+.nd-stat-num { font-size: 1.1rem; font-weight: 700; color: var(--c-text); line-height: 1; }
+.nd-stat-lbl { font-size: 0.6rem; font-weight: 600; color: var(--c-text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; white-space: nowrap; }
+.nd-chip-approved { background: #f0fdf4; border-color: #bbf7d0; } .nd-chip-approved .nd-stat-num { color: #15803d; }
+.nd-chip-pending  { background: #fffbeb; border-color: #fde68a; } .nd-chip-pending  .nd-stat-num { color: #b45309; }
+.nd-chip-rejected { background: #fef2f2; border-color: #fecaca; } .nd-chip-rejected .nd-stat-num { color: #dc2626; }
+.nd-chip-total    { background: var(--c-primary-light); border-color: #99f6e4; } .nd-chip-total .nd-stat-num { color: var(--c-primary); }
+
+/* ── Action Buttons ───────────────────────────────────────── */
+.nd-actions-row {
+	display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.nd-mt4 { margin-top: 8px; }
+.nd-action-btn {
+	display: inline-flex; align-items: center; gap: 5px;
+	font-size: 0.72rem; font-weight: 600; padding: 4px 10px;
+	border-radius: 5px; cursor: pointer; text-decoration: none !important;
+	transition: all 0.15s; border: 1px solid transparent; white-space: nowrap;
+}
+.nd-btn-page   { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+.nd-btn-page:hover   { background: #dbeafe; }
+.nd-btn-export { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+.nd-btn-export:hover { background: #dcfce7; }
+.nd-btn-action { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+.nd-btn-action:hover { background: #fef3c7; }
+.nd-btn-danger { color: #fff; background: #ef4444; border-color: #dc2626; }
+.nd-btn-danger:hover { background: #dc2626; }
+
+/* Meal chip */
+.nd-meal-chip {
+	display: inline-block; font-size: 0.7rem; font-weight: 600;
+	background: #f1f5f9; border: 1px solid var(--c-border);
+	padding: 2px 8px; border-radius: 10px; margin-right: 4px;
+}
+
+/* ── Parameters Modal ─────────────────────────────────────── */
+.nd-modal-overlay {
+	display: none; position: fixed; inset: 0; z-index: 2000;
+	background: rgba(15,23,42,0.5); backdrop-filter: blur(4px);
+	overflow-y: auto; padding: 40px 20px;
+}
+.ndp-modal {
+	background: var(--c-surface); border-radius: var(--radius-lg);
+	box-shadow: 0 20px 60px rgba(0,0,0,0.25); max-width: 660px; margin: 0 auto;
+	border: 1px solid var(--c-border); overflow: hidden;
+}
+/* Header */
+.ndp-header {
+	display: flex; align-items: center; gap: 14px;
+	padding: 18px 22px;
+	background: linear-gradient(135deg, var(--c-primary) 0%, #0891b2 100%);
+}
+.ndp-header-icon {
+	width: 40px; height: 40px; flex-shrink: 0;
+	background: rgba(255,255,255,0.18); border-radius: var(--radius);
+	display: flex; align-items: center; justify-content: center;
+	font-size: 1.1rem; color: #fff;
+}
+.ndp-header-text { flex: 1; min-width: 0; }
+.ndp-title { font-size: 0.95rem; font-weight: 700; color: #fff; }
+.ndp-subtitle { font-size: 0.71rem; color: rgba(255,255,255,0.72); margin-top: 1px; }
+.ndp-close {
+	width: 32px; height: 32px; flex-shrink: 0;
+	background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+	border-radius: 6px; color: #fff; cursor: pointer;
+	display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+	transition: background 0.15s;
+}
+.ndp-close:hover { background: rgba(255,255,255,0.3); }
+/* Body */
+.ndp-body { padding: 22px; display: flex; flex-direction: column; gap: 22px; }
+/* Section */
+.ndp-section { display: flex; flex-direction: column; gap: 12px; }
+.ndp-section-label {
+	font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+	color: var(--c-primary); padding-bottom: 8px;
+	border-bottom: 2px solid var(--c-primary-light);
+	display: flex; align-items: center; gap: 6px; margin: 0;
+}
+/* Field */
+.ndp-field { display: flex; flex-direction: column; gap: 4px; }
+.ndp-field td.Outcome { display: none; }
+.ndp-label {
+	font-size: 0.71rem; font-weight: 600; color: var(--c-text-muted);
+	display: flex; align-items: center; gap: 5px;
+}
+.ndp-unit {
+	font-size: 0.63rem; font-weight: 500; color: #94a3b8;
+	background: #f1f5f9; padding: 1px 5px; border-radius: 4px;
+}
+.ndp-input {
+	padding: 7px 10px; border: 1px solid var(--c-border); border-radius: var(--radius);
+	font-size: 0.78rem; font-family: inherit; color: var(--c-text); background: var(--c-surface);
+	outline: none; transition: border-color 0.15s, box-shadow 0.15s; width: 100%; box-sizing: border-box;
+}
+.ndp-input:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(13,148,136,0.1); }
+.ndp-textarea { height: 72px; resize: vertical; }
+.ndp-field--full { margin-top: 2px; }
+/* Date grid — 2 columns */
+.ndp-date-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+/* Number grid — 3 columns */
+.ndp-num-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px 16px; margin-bottom: 12px; }
+.ndp-input-wrap { display: flex; align-items: center; gap: 6px; }
+.ndp-input-wrap .ndp-input { flex: 1; }
+.ndp-hint { font-size: 0.7rem; color: var(--c-text-muted); white-space: nowrap; }
+/* Footer */
+.ndp-footer {
+	display: flex; justify-content: flex-end;
+	padding: 14px 22px; border-top: 1px solid var(--c-border); background: #f8fafc;
+}
+.ndp-btn-done {
+	display: inline-flex; align-items: center; gap: 7px;
+	padding: 9px 24px; background: var(--c-primary); color: #fff;
+	border: none; border-radius: var(--radius); font-size: 0.82rem; font-weight: 600;
+	cursor: pointer; font-family: inherit; transition: background 0.15s;
+}
+.ndp-btn-done:hover { background: var(--c-primary-dark); }
+
+/* ── Responsive ───────────────────────────────────────────── */
+@@media (max-width: 860px) {
+	.nd-body { flex-direction: column; }
+	.nd-calendar-col { width: 100%; }
+	.nd-calendar-card { position: static; }
+}
+@@media (max-width: 600px) {
+	.nd-topbar { flex-direction: column; align-items: flex-start; }
+	.nd-stats-7 { display: grid; grid-template-columns: repeat(4, 1fr); }
+}
 </style>
