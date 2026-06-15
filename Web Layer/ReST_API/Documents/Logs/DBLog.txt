@@ -466,3 +466,4 @@ DB Log - 06/12/2026 18:17:18
 06/13/2026 10:08:33	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.NominationProcess	GetCollection	
 06/13/2026 10:08:33	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.Application	GetCollection	
 06/13/2026 10:08:33	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.Candidate	GetCollection	
+06/15/2026 06:20:04	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Nomination.NominationProcess	GetCollection	
