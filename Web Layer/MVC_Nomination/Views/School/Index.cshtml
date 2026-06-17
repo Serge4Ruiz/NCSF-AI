@@ -1,28 +1,67 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutApplication.cshtml";
+	ViewBag.Title = "School Portal";
 }
-<h2>School Access</h2>
-<div id="SchoolSummary" style="display: none; background-color: #f8f8f8; border: 1px dashed #c0c0c0; border-radius: 5px; padding: 10px;">
-	<h3>School Information</h3>
-	@Html.Partial("/Views/School/Controls/SchoolSummary.cshtml")
-</div>
-<div id="NominationPanel" style="display: none; margin-top: 10px;">
-	<h3>Student Nomination</h3>
-	<div id="NominationButton" style="display: none; ">
-		<button type="button" class="BtnActive" onclick="createNomination()">Create a Nomination</button>
-		<div>Click to create a new and unique nomination for the year <span id="NominationYear">...</span></div>
-	</div>
-	<div id="NominationForm" style="display: none; ">
-		<div class="Box" style="width: 700px; padding: 10px;">
-			@Html.Partial("/Views/School/Controls/Nomination.cshtml")
+
+<div class="sp-page">
+
+	<!-- ── Header Strip ──────────────────────────────────────── -->
+	<div class="sp-header">
+		<div id="SpAvatar" class="sp-avatar">S</div>
+		<div class="sp-header-text">
+			<div id="SpSchoolName" class="sp-school-name">School Portal</div>
+			<div class="sp-header-sub">
+				<i class="fas fa-calendar-days"></i>
+				Nomination Period &nbsp;·&nbsp; <span id="NominationYear">...</span>
+			</div>
 		</div>
 	</div>
-	<div id="NominationSummary" style="display: none;">
-		@Html.Partial("/Views/School/Controls/NominationSummary.cshtml")
+
+	<!-- ── School Info Card ──────────────────────────────────── -->
+	<div id="SchoolSummary" class="sp-card" style="display:none;">
+		<div class="sp-card-hdr">
+			<i class="fas fa-school"></i> School Information
+		</div>
+		<div class="sp-card-body">
+			@Html.Partial("/Views/School/Controls/SchoolSummary.cshtml")
+		</div>
 	</div>
-	<div style="height: 40px;"></div>
+
+	<!-- ── Nomination Panel ──────────────────────────────────── -->
+	<div id="NominationPanel" class="sp-section" style="display:none;">
+		<div class="sp-section-hdr">
+			<i class="fas fa-user-graduate"></i>
+			<span>Student Nomination</span>
+		</div>
+
+		<!-- State A: No nomination yet -->
+		<div id="NominationButton" style="display:none;" class="sp-empty">
+			<div class="sp-empty-icon"><i class="fas fa-user-plus"></i></div>
+			<div class="sp-empty-title">No nomination submitted</div>
+			<div class="sp-empty-sub">
+				Your school has not submitted a nomination for
+				<strong id="NominationYearB">...</strong> yet.
+			</div>
+			<button type="button" class="sp-btn-create" onclick="createNomination()">
+				<i class="fas fa-plus"></i> Create a Nomination
+			</button>
+		</div>
+
+		<!-- State B: In-progress form -->
+		<div id="NominationForm" style="display:none;">
+			@Html.Partial("/Views/School/Controls/Nomination.cshtml")
+		</div>
+
+		<!-- State C: Submitted summary -->
+		<div id="NominationSummary" style="display:none;">
+			@Html.Partial("/Views/School/Controls/NominationSummary.cshtml")
+		</div>
+	</div>
+
 </div>
-<div id="ErrorMessage"></div>
+
+<div id="ErrorMessage" class="sp-error"></div>
+
 <script type="text/javascript">
 	var school;
 	var year = moment(new Date()).add(2, 'M').format("YYYY");
@@ -30,8 +69,9 @@
 
 	$(document).ready(() => {
 		$('#NominationYear').text(year);
+		$('#NominationYearB').text(year);
 		getSchool();
-	})
+	});
 
 	const getSchool = () => {
 		var soid = localStorage.Soid;
@@ -45,14 +85,17 @@
 			})
 			.catch(error => {
 				alert(error);
-				//location.replace('/');
-			})
-	}
+			});
+	};
 
 	const bind = () => {
 		var schoolSoid = localStorage.Soid;
 		if (schoolSoid) {
 			school = JSON.parse(localStorage.School);
+			const words = (school.Name || '').trim().split(/\s+/);
+			const initials = ((words[0] || '')[0] || '') + ((words[1] || '')[0] || '');
+			$('#SpAvatar').text(initials.toUpperCase() || 'S');
+			$('#SpSchoolName').text(school.Name || 'School');
 			bindSchoolSummary();
 			$('#SchoolSummary').show();
 			displayNomination();
@@ -61,9 +104,9 @@
 			localStorage.clear();
 			location.replace('/');
 		}
-	}
+	};
 
-	const displayNomination = ()  => {
+	const displayNomination = () => {
 		const url = `/api/Nomination/NominationProcesses/CurrentModelProcess/${school.Soid}`;
 		axiosHelper
 			.get(url)
@@ -72,19 +115,19 @@
 				if (nomination) {
 					if (nomination.SubmittedOn) {
 						bindSummary();
-						$("#NominationSummary").show();
+						$('#NominationSummary').show();
 					} else {
 						bindNomination();
-						$("#NominationForm").show();
+						$('#NominationForm').show();
 					}
 				} else {
-					$("#NominationButton").show();
+					$('#NominationButton').show();
 				}
 			})
 			.catch(error => {
 				console.log(error);
 			});
-	}
+	};
 
 	const createNomination = () => {
 		const url = `/api/Nomination/Schools/${school.Soid}/Nominate/${year}`;
@@ -96,9 +139,104 @@
 			.catch(error => {
 				console.log(error);
 			});
-	}
+	};
 </script>
+
 <style>
-	.ItemType { display: inline-block; margin: 0 5px; font-size: 8pt; background-color: #e0e0e0; border: 1px solid #c0c0c0; border-radius: 5px; padding: 0 3px; line-height: 14px; }
-	div.Box { background-color: #fff; margin: 10px; padding: 20px; box-shadow: inset 0 -3em 3em rgb(200 200 200 / 30%), 0 0 0 2px white, 0.3em 0.3em 1em rgb(100 100 100 / 60%); overflow: auto; margin: 5px; vertical-align: top; }
+/* ── Page wrapper ─────────────────────────────────────────── */
+.sp-page {
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 0 0 48px;
+}
+
+/* ── Header strip ─────────────────────────────────────────── */
+.sp-header {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #0891b2 100%);
+	border-radius: 0 0 16px 16px;
+	padding: 24px 28px;
+	margin: -10px -10px 24px;
+	color: #fff;
+}
+.sp-avatar {
+	width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+	background: rgba(255,255,255,0.18);
+	border: 2px solid rgba(255,255,255,0.4);
+	display: flex; align-items: center; justify-content: center;
+	font-size: 1.4rem; font-weight: 800; color: #fff;
+	letter-spacing: -0.02em;
+}
+.sp-school-name {
+	font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em;
+}
+.sp-header-sub {
+	font-size: 0.78rem; color: rgba(255,255,255,0.78); margin-top: 3px;
+	display: flex; align-items: center; gap: 6px;
+}
+
+/* ── Cards ────────────────────────────────────────────────── */
+.sp-card {
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+	overflow: hidden;
+	margin-bottom: 20px;
+}
+.sp-card-hdr {
+	background: #f8fafc;
+	border-bottom: 1px solid #e2e8f0;
+	padding: 12px 20px;
+	font-size: 0.82rem; font-weight: 700; color: #0f172a;
+	display: flex; align-items: center; gap: 8px;
+}
+.sp-card-hdr i { color: #0d9488; }
+.sp-card-body { padding: 16px 20px; }
+
+/* ── Nomination section ───────────────────────────────────── */
+.sp-section { margin-bottom: 20px; }
+.sp-section-hdr {
+	display: flex; align-items: center; gap: 10px;
+	font-size: 0.9rem; font-weight: 800; color: #0f172a;
+	padding: 0 0 12px;
+	border-bottom: 2px solid #e2e8f0;
+	margin-bottom: 16px;
+}
+.sp-section-hdr i { color: #0d9488; }
+
+/* ── Empty state ──────────────────────────────────────────── */
+.sp-empty {
+	text-align: center;
+	padding: 52px 24px;
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.sp-empty-icon {
+	width: 68px; height: 68px; border-radius: 50%;
+	background: #f0fdfa; margin: 0 auto 18px;
+	display: flex; align-items: center; justify-content: center;
+}
+.sp-empty-icon i { font-size: 1.7rem; color: #0d9488; }
+.sp-empty-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+.sp-empty-sub { font-size: 0.82rem; color: #64748b; line-height: 1.55; margin-bottom: 26px; }
+
+.sp-btn-create {
+	display: inline-flex; align-items: center; gap: 8px;
+	background: linear-gradient(135deg, #0d9488, #0891b2);
+	color: #fff; border: none; border-radius: 8px;
+	padding: 11px 24px; font-size: 0.85rem; font-weight: 700;
+	cursor: pointer; letter-spacing: 0.01em;
+	box-shadow: 0 2px 8px rgba(13,148,136,0.3);
+	transition: opacity 0.15s, transform 0.1s;
+}
+.sp-btn-create:hover { opacity: 0.9; transform: translateY(-1px); }
+.sp-btn-create:active { transform: translateY(0); }
+
+/* ── Error ────────────────────────────────────────────────── */
+.sp-error { color: #ef4444; font-size: 0.82rem; margin-top: 8px; }
 </style>

@@ -22,14 +22,14 @@
 	const structureAddress = {
 		title: 'Address',
 		fields: [
-			{ id: 'Active', type: 'checkbox' },
-			{ id: 'Primary', type: 'checkbox' },
-			{ id: 'Verified', type: 'checkbox', inform: false },
-			{ id: 'Type', required: true, type: 'select', options: ['Home', 'School', 'Work', 'Other'] },
-			{ id: 'Street', required: true, type: 'text' },
-			{ id: 'Line2', label: 'Line 2', type: 'text' },
-			{ id: 'City', required: true, type: 'text' },
-			{ id: 'ZipCode', label: 'Zip Code', required: true, type: 'text', class: 'ZipCode' }
+			{ id: 'Active',  label: 'Active',   type: 'checkbox' },
+			{ id: 'Primary', label: 'Primary',  type: 'checkbox' },
+			{ id: 'Verified',label: 'Verified', type: 'checkbox' },
+			{ id: 'Type',    label: 'Type'   },
+			{ id: 'Street',  label: 'Street' },
+			{ id: 'Line2',   label: 'Line 2' },
+			{ id: 'City',    label: 'City'   },
+			{ id: 'ZipCode', label: 'Zip'    }
 		],
 		code: 'Address',
 		userField: 'Addresses',

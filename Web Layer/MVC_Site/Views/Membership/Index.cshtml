@@ -1,160 +1,273 @@
-﻿@{
+@{
 	Layout = "/Views/Shared/_LayoutMembership.cshtml";
 }
-<div class="ButtonsPanel" style="float: right;">
-	<button type="button" class="Refresh" onclick="bind()">Refresh</button>
-</div>
-<table>
-	<tr valign="top">
-		<td rowspan="2">
-			<div class="ProfileThumbnail" style=""></div>
-		</td>
-		<td>
-			<h1 id="PageMemberName"></h1>
-		</td>
-		<td style="padding-left: 100px;">
-			<table class="Tabs">
-				<tr>
-					<td class="Tab Selected" id="TabA">Main</td>
-					<td class="Tab" id="TabB">Edit</td>
-					<td class="Tab" id="TabC">Notes</td>
-					@*<td class="Tab" id="TabD">Pictures</td>*@
-					@*<td class="Tab" id="TabE">Info</td>*@
-				</tr>
-			</table>
-		</td>
-	</tr>
-	<tr valign="top">
-		<td id="PageMemberType"></td>
-	</tr>
-</table>
-<div class="Panels">
-	<div id="PnlA" class="Panel">
-		<table style="width: min-content;">
-			<tr valign="top">
-				<td>
-					<div class="Box">
-						<h2>Personal Information</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberInfoNew.cshtml")
-					</div>
-					<div id="PnlBanquet" class="Box">
-						<h2>Banquet</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberBanquet.cshtml")
-					</div>
-					<div id="PnlDocuments" class="Box">
-						<h2>Documents</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberDocuments.cshtml")
-					</div>
-				</td>
-				<td>
-					<div id="PnlAdvisor" class="Box">
-						<h2>Advisor</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberAdvisor.cshtml")
-					</div>
-					<div id="PnlYearInCollege" class="Box">
-						<h2>Year in College</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberYear.cshtml")
-					</div>
-				</td>
-				<td>
-					<div id="PnlTranscripts" class="Box">
-						<h2>Transcripts</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberTranscripts.cshtml")
-					</div>
-					<div id="PnlScholarship" class="Box">
-						<h2>Scholarship</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberChecks.cshtml")
-					</div>
-				</td>
-				<td>
-					<div id="PnlProbations" class="Box">
-						<h2>Probations</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberProbations.cshtml")
-					</div>
-					<div id="PnlLeaves" class="Box">
-						<h2>Leaves</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberLeaves.cshtml")
-					</div>
-				</td>
-				<td>
-					<div id="PnlStudents" class="Box">
-						<h2>Students</h2>
-						@Html.Partial("/Views/Membership/Controls/MemberStudents.cshtml")
-					</div>
-				</td>
-			</tr>
-		</table>
-		<div>
+
+<!-- ── Profile Header ────────────────────────────────────────── -->
+<div class="mp-header">
+	<div class="mp-header-inner">
+		<div class="mp-avatar-wrap">
+			<div class="ProfileThumbnail mp-avatar" id="AvatarWrap"></div>
+			<div class="mp-avatar-glow"></div>
 		</div>
-	</div>
-	<div id="PnlB" class="Panel">
-		<div id="Pnl18" class="Box">
-			<h2>Edit</h2>
-			@Html.Partial("/Views/Membership/Controls/MemberEdit.cshtml")
-			@Html.Partial("/Views/Membership/Controls/MemberAddresses.cshtml")
-			@Html.Partial("/Views/Membership/Controls/MemberPhoneNumbers.cshtml")
-			@Html.Partial("/Views/Membership/Controls/MemberEmailAddresses.cshtml")
+		<div class="mp-header-info">
+			<h1 class="mp-name" id="PageMemberName">Loading…</h1>
+			<span class="mp-type-badge" id="PageMemberType"></span>
 		</div>
-		<div id="Pnl16" class="Box">
-			<h2>Credentials</h2>
-			@Html.Partial("/Views/Membership/Controls/MemberCredentials.cshtml")
-		</div>
-	</div>
-	<div id="PnlC" class="Panel">
-		<div id="Pnl17" class="Box">
-			<h2>Notes</h2>
-			@Html.Partial("/Views/Membership/Controls/MemberNotes.cshtml")
-		</div>
-	</div>
-	<div id="PnlD" class="Panel">
-		<div id="Pnl19" class="Box">
-			<h2>Pictures</h2>
-			@Html.Partial("/Views/Membership/Controls/MemberPictures.cshtml")
-		</div>
-	</div>
-	<div id="PnlE" class="Panel">
-		<div id="Pnl01" class="Box">
-			<h2>Itemized Info</h2>
-			@Html.Partial("/Views/Membership/Controls/MemberInfo.cshtml")
+		<div class="mp-header-actions">
+			<button class="mp-btn-refresh" onclick="bind()">
+				<i class="fas fa-rotate-right"></i> Refresh
+			</button>
 		</div>
 	</div>
 </div>
-<div style="height: 40px;"></div>
+
+<!-- ── Tab Bar ────────────────────────────────────────────────── -->
+<div class="mp-tab-bar">
+	<button class="mp-tab Tab Selected" id="TabA" data-panel="PnlA">
+		<i class="fas fa-id-card"></i> Main
+	</button>
+	<button class="mp-tab Tab" id="TabB" data-panel="PnlB">
+		<i class="fas fa-pen-to-square"></i> Edit
+	</button>
+	<button class="mp-tab Tab" id="TabC" data-panel="PnlC">
+		<i class="fas fa-note-sticky"></i> Notes
+	</button>
+</div>
+
+<!-- ── Panels ─────────────────────────────────────────────────── -->
+<div class="Panels mp-panels-wrap">
+
+	<!-- ── Main Panel ── -->
+	<div id="PnlA" class="Panel" style="display:none;">
+
+		<!-- Top info row: 3 cards side by side -->
+		<div class="mp-info-row">
+
+			<!-- Personal Information -->
+			<div class="mp-card">
+				<div class="mp-card-hdr mp-hdr-blue">
+					<i class="fas fa-user"></i> Personal Information
+				</div>
+				<div class="mp-card-body">
+					@Html.Partial("/Views/Membership/Controls/MemberInfoNew.cshtml")
+				</div>
+			</div>
+
+			<!-- Advisor -->
+			<div id="PnlAdvisor" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-teal">
+					<i class="fas fa-chalkboard-teacher"></i> Advisor
+				</div>
+				<div class="mp-card-body">
+					@Html.Partial("/Views/Membership/Controls/MemberAdvisor.cshtml")
+				</div>
+			</div>
+
+			<!-- Year in College -->
+			<div id="PnlYearInCollege" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-teal">
+					<i class="fas fa-graduation-cap"></i> Year in College
+				</div>
+				<div class="mp-card-body">
+					@Html.Partial("/Views/Membership/Controls/MemberYear.cshtml")
+				</div>
+			</div>
+
+		</div><!-- /mp-info-row -->
+
+		<!-- Full-width table sections -->
+		<div class="mp-section-stack">
+
+			<!-- Transcripts -->
+			<div id="PnlTranscripts" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-indigo">
+					<i class="fas fa-file-lines"></i> Transcripts
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberTranscripts.cshtml")
+				</div>
+			</div>
+
+			<!-- Scholarship -->
+			<div id="PnlScholarship" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-green">
+					<i class="fas fa-dollar-sign"></i> Scholarship
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberChecks.cshtml")
+				</div>
+			</div>
+
+			<!-- Banquet -->
+			<div id="PnlBanquet" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-amber">
+					<i class="fas fa-champagne-glasses"></i> Banquet
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberBanquet.cshtml")
+				</div>
+			</div>
+
+			<!-- Probations -->
+			<div id="PnlProbations" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-red">
+					<i class="fas fa-triangle-exclamation"></i> Probations
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberProbations.cshtml")
+				</div>
+			</div>
+
+			<!-- Leaves -->
+			<div id="PnlLeaves" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-orange">
+					<i class="fas fa-plane-departure"></i> Leaves
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberLeaves.cshtml")
+				</div>
+			</div>
+
+			<!-- Students -->
+			<div id="PnlStudents" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-purple">
+					<i class="fas fa-users"></i> Students
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberStudents.cshtml")
+				</div>
+			</div>
+
+			<!-- Documents -->
+			<div id="PnlDocuments" class="mp-card">
+				<div class="mp-card-hdr mp-hdr-slate">
+					<i class="fas fa-folder-open"></i> Documents
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberDocuments.cshtml")
+				</div>
+			</div>
+
+		</div><!-- /mp-section-stack -->
+
+	</div><!-- /PnlA -->
+
+	<!-- ── Edit Panel ── -->
+	<div id="PnlB" class="Panel mp-edit-panel" style="display:none;">
+
+		<!-- Row 1: Personal Info — full-width, 2-col field grid inside -->
+		<div class="mp-card">
+			<div class="mp-card-hdr mp-hdr-blue">
+				<i class="fas fa-user-pen"></i> Personal Information
+			</div>
+			<div class="mp-card-body">
+				@Html.Partial("/Views/Membership/Controls/MemberEdit.cshtml")
+			</div>
+		</div>
+
+		<!-- Contact + Credentials — full-width vertical stack -->
+		<div class="mp-contact-row">
+			<div class="mp-card">
+				<div class="mp-card-hdr mp-hdr-indigo">
+					<i class="fas fa-location-dot"></i> Addresses
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberAddresses.cshtml")
+				</div>
+			</div>
+			<div class="mp-card">
+				<div class="mp-card-hdr mp-hdr-teal">
+					<i class="fas fa-phone"></i> Phone Numbers
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberPhoneNumbers.cshtml")
+				</div>
+			</div>
+			<div class="mp-card">
+				<div class="mp-card-hdr mp-hdr-blue">
+					<i class="fas fa-envelope"></i> Email Addresses
+				</div>
+				<div class="mp-card-body mp-table-body">
+					@Html.Partial("/Views/Membership/Controls/MemberEmailAddresses.cshtml")
+				</div>
+			</div>
+			<div class="mp-card">
+				<div class="mp-card-hdr mp-hdr-teal">
+					<i class="fas fa-key"></i> Credentials
+				</div>
+				<div class="mp-card-body">
+					@Html.Partial("/Views/Membership/Controls/MemberCredentials.cshtml")
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- ── Notes Panel ── -->
+	<div id="PnlC" class="Panel" style="display:none;">
+		<div class="mp-card">
+			<div class="mp-card-hdr mp-hdr-teal">
+				<i class="fas fa-note-sticky"></i> Notes
+				<span class="mp-notes-count" id="NotesCount"></span>
+			</div>
+			<div class="mp-card-body" style="padding:16px;">
+				@Html.Partial("/Views/Membership/Controls/MemberNotes.cshtml")
+			</div>
+		</div>
+	</div>
+
+	<!-- Hidden panels kept for compatibility -->
+	<div id="PnlD" class="Panel mp-single-col" style="display:none;">
+		<div class="mp-card">
+			<div class="mp-card-hdr mp-hdr-slate"><i class="fas fa-images"></i> Pictures</div>
+			<div class="mp-card-body">
+				@Html.Partial("/Views/Membership/Controls/MemberPictures.cshtml")
+			</div>
+		</div>
+	</div>
+	<div id="PnlE" class="Panel mp-single-col" style="display:none;">
+		<div class="mp-card">
+			<div class="mp-card-hdr mp-hdr-slate"><i class="fas fa-list"></i> Itemized Info</div>
+			<div class="mp-card-body">
+				@Html.Partial("/Views/Membership/Controls/MemberInfo.cshtml")
+			</div>
+		</div>
+	</div>
+
+</div><!-- /Panels -->
+
+<div style="height:56px;"></div>
+
 <script type="text/javascript">
 	let user;
 
 	$(document).ready(() => {
-		$(document).on('click', '.Tab', e => toggleTab(e.target));
-		//hasBanquetRSVP();
+		// ncsf.js is not loaded by _LayoutMembership — register tab handler here
+		$(document).on('click', '.Tab', function () { toggleTab(this); });
 		bind();
-		$('.PhoneNumber').mask('(999) 999-9999');
 	});
 
 	const hasBanquetRSVP = () => {
 		const userSoid = sessionStorage.UserSoid;
 		const url = `/api/Membership/Member/${userSoid}/HasBanquetRSVP`;
-		axiosHelper
-			.get(url)
+		axiosHelper.get(url)
 			.then(result => {
-				const hasBanquetRSVP = result.data;
-				if (hasBanquetRSVP)
-					window.location.replace('/Membership/BanquetRSVP');
+				if (result.data) window.location.replace('/Membership/BanquetRSVP');
 				bind();
 			})
-			.catch(error => {
-				handleError(error);
-			})
+			.catch(error => { handleError(error); });
 	}
 
 	const bind = () => {
 		const userSoid = localStorage.Soid;
 		const url = `/api/Membership/Member/${userSoid}`;
-		axiosHelper
-			.get(url)
+		axiosHelper.get(url)
 			.then(result => {
 				user = result.data;
 				$('#PageMemberName').text(user.NameFull);
 				$('#PageMemberType').text(user.Type);
+				const initials = ((user.NameFirst || '').charAt(0) + (user.NameLast || '').charAt(0)).toUpperCase();
+				$('#AvatarWrap').text(initials);
 				bindInfo();
 				bindInfoOld();
 				bindDataTable(structureAddress);
@@ -173,15 +286,10 @@
 				bindData();
 				bindPictures();
 				bindCredentials();
-				$('#PnlAdvisor').hide();
-				$('#PnlBanquet').hide();
-				$('#PnlDocuments').hide();
-				$('#PnlLeaves').hide();
-				$('#PnlProbations').hide();
-				$('#PnlScholarship').hide();
-				$('#PnlStudents').hide();
-				$('#PnlTranscripts').hide();
-				$('#PnlYearInCollege').hide();
+
+				// Hide all optional panels first
+				$('#PnlAdvisor, #PnlBanquet, #PnlDocuments, #PnlLeaves, #PnlProbations, #PnlScholarship, #PnlStudents, #PnlTranscripts, #PnlYearInCollege').hide();
+
 				const types = user.Type.split('/');
 				types.forEach(type => {
 					switch (type.trim()) {
@@ -189,66 +297,254 @@
 							$('#PnlTranscripts').show();
 							break;
 						case 'Student':
-							$('#PnlAdvisor').show();
-							$('#PnlBanquet').show();
-							$('#PnlDocuments').show();
-							$('#PnlLeaves').show();
-							$('#PnlProbations').show();
-							$('#PnlScholarship').show();
-							$('#PnlTranscripts').show();
-							$('#PnlYearInCollege').show();
+							$('#PnlAdvisor, #PnlBanquet, #PnlDocuments, #PnlLeaves, #PnlProbations, #PnlScholarship, #PnlTranscripts, #PnlYearInCollege').show();
 							break;
 						case 'Graduated':
-							$('#PnlAdvisor').show();
-							$('#PnlDocuments').show();
-							$('#PnlScholarship').show();
+							$('#PnlAdvisor, #PnlDocuments, #PnlScholarship').show();
 							break;
 						case 'Advisor':
-							$('#PnlBanquet').show();
-							$('#PnlDocuments').show();
-							$('#PnlStudents').show();
-							break;
 						case 'Trustee':
-							$('#PnlBanquet').show();
-							$('#PnlDocuments').show();
-							$('#PnlStudents').show();
+							$('#PnlBanquet, #PnlDocuments, #PnlStudents').show();
 							break;
 						case 'Donor':
 							$('#PnlBanquet').show();
 							break;
 						case 'Staff':
-							$('#PnlAdvisor').show();
-							$('#PnlBanquet').show();
-							$('#PnlDocuments').show();
-							$('#PnlLeaves').show();
-							$('#PnlProbations').show();
-							$('#PnlScholarship').show();
-							$('#PnlStudents').show();
-							$('#PnlTranscripts').show();
-							$('#PnlYearInCollege').show();
-							break;
-						case 'Inactive':
+							$('#PnlAdvisor, #PnlBanquet, #PnlDocuments, #PnlLeaves, #PnlProbations, #PnlScholarship, #PnlStudents, #PnlTranscripts, #PnlYearInCollege').show();
 							break;
 					}
-				})
+				});
 				$('#PnlA').show();
 			})
-			.catch(error => {
-				console.log(error);
-			});
+			.catch(error => { console.log(error); });
 	}
 </script>
+
 <style>
-	.ProfileThumbnail { width: 56px; height: 56px; background-color: #f0f0f0; border: 1px solid #c0c0c0; border-radius: 50%; margin: 5px 20px 0 0; }
-	div.Box { background-color: #fff; margin: 10px; padding: 20px; box-shadow: inset 0 -3em 3em rgb(200 200 200 / 30%), 0 0 0 2px white, 0.3em 0.3em 1em rgb(100 100 100 / 60%); overflow: auto; margin: 5px; vertical-align: top; }
-	div.Box h2 { font-size: 1.5rem; }
-	.CardPanel table.Card td { background-color: transparent; border: none; padding-top: 5px; vertical-align: top; }
-	.CardPanel table.Card td.Label { color: #888; font-style: italic; }
-	.CardPanel table.Card td.Value { color: #000; font-weight: 500; }
-	.CardPanel ul { margin: 0; padding: 0; list-style: none; }
-	.CardPanel .fas { margin: 0 5px; }
-	.fa-square-check { color: darkgreen; }
-	.fa-certificate { color: gold; }
-	table.Data th { background-color: ivory; white-space: nowrap; }
-	table.Data td { white-space: nowrap; }
+/* ── Root vars ────────────────────────────────────────────── */
+:root {
+	--mp-primary:    #0d9488;
+	--mp-primary-dk: #0f766e;
+	--mp-primary-lt: #ccfbf1;
+	--mp-surface:    #ffffff;
+	--mp-bg:         #f1f5f9;
+	--mp-border:     #e2e8f0;
+	--mp-text:       #0f172a;
+	--mp-muted:      #64748b;
+	--mp-radius:     10px;
+	--mp-radius-lg:  14px;
+	--mp-shadow:     0 1px 4px rgba(0,0,0,0.07);
+}
+
+/* ── Header strip ─────────────────────────────────────────── */
+.mp-header {
+	background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%);
+	margin: -10px -10px 0;           /* bleed to article padding edges */
+	padding: 0 20px;
+	border-radius: 0 0 18px 18px;
+	box-shadow: 0 6px 24px rgba(13,148,136,0.22);
+}
+.mp-header-inner {
+	display: flex; align-items: center; gap: 18px;
+	padding: 18px 0 22px; flex-wrap: wrap;
+}
+.mp-avatar-wrap { position: relative; flex-shrink: 0; }
+.mp-avatar {
+	width: 64px; height: 64px; border-radius: 50%;
+	background: rgba(255,255,255,0.2);
+	border: 3px solid rgba(255,255,255,0.5);
+	position: relative; z-index: 1;
+	display: flex; align-items: center; justify-content: center;
+	font-size: 1.3rem; font-weight: 800; color: #fff;
+	letter-spacing: -0.02em;
+	text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.mp-avatar-glow {
+	position: absolute; inset: -4px; border-radius: 50%;
+	background: rgba(255,255,255,0.15); z-index: 0;
+}
+.mp-header-info { flex: 1; min-width: 0; }
+.mp-name {
+	font-size: 1.4rem; font-weight: 800; color: #fff;
+	margin: 0 0 5px; letter-spacing: -0.02em;
+	text-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.mp-type-badge {
+	display: inline-block; font-size: 0.72rem; font-weight: 700;
+	background: rgba(255,255,255,0.22); color: #fff;
+	padding: 3px 14px; border-radius: 20px;
+	border: 1px solid rgba(255,255,255,0.35);
+	letter-spacing: 0.03em;
+}
+.mp-header-actions { margin-left: auto; }
+.mp-btn-refresh {
+	display: inline-flex; align-items: center; gap: 7px;
+	font-size: 0.78rem; font-weight: 600; padding: 8px 18px;
+	border-radius: var(--mp-radius); cursor: pointer; font-family: inherit;
+	background: rgba(255,255,255,0.18); color: #fff;
+	border: 1px solid rgba(255,255,255,0.35);
+	transition: background 0.15s;
+}
+.mp-btn-refresh:hover { background: rgba(255,255,255,0.30); }
+
+/* ── Tab bar ──────────────────────────────────────────────── */
+.mp-tab-bar {
+	display: flex; gap: 4px;
+	border-bottom: 2px solid var(--mp-border);
+	margin: 20px 0 22px;
+}
+.mp-tab {
+	display: inline-flex; align-items: center; gap: 6px;
+	font-size: 0.8rem; font-weight: 600; padding: 9px 20px;
+	border: none; border-bottom: 2px solid transparent;
+	background: transparent; color: var(--mp-muted);
+	cursor: pointer; font-family: inherit;
+	margin-bottom: -2px;
+	border-radius: var(--mp-radius) var(--mp-radius) 0 0;
+	transition: all 0.15s;
+}
+.mp-tab:hover { color: var(--mp-primary); background: var(--mp-primary-lt); }
+.mp-tab.Selected { color: var(--mp-primary); border-bottom-color: var(--mp-primary); background: var(--mp-primary-lt); }
+
+/* ── Panels wrapper ───────────────────────────────────────── */
+.mp-panels-wrap { width: 100%; }
+
+/* ── Top 3-column info row ────────────────────────────────── */
+.mp-info-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	gap: 18px;
+	margin-bottom: 18px;
+	align-items: start;
+}
+@@media (max-width: 860px) { .mp-info-row { grid-template-columns: 1fr 1fr; } }
+@@media (max-width: 580px) { .mp-info-row { grid-template-columns: 1fr; } }
+
+/* ── Full-width section stack ─────────────────────────────── */
+.mp-section-stack {
+	display: flex; flex-direction: column; gap: 18px;
+}
+
+/* ── Edit panel ──────────────────────────────────────────── */
+.mp-edit-panel {
+	display: flex; flex-direction: column; gap: 18px;
+}
+/* Contact cards — full-width vertical stack */
+.mp-contact-row {
+	display: flex; flex-direction: column; gap: 18px;
+}
+
+
+/* ── Single-column panel (Notes) ─────────────────────────── */
+.mp-single-col {
+	display: flex; flex-direction: column; gap: 18px;
+}
+
+/* ── Card ─────────────────────────────────────────────────── */
+.mp-card {
+	background: var(--mp-surface);
+	border: 1px solid var(--mp-border);
+	border-radius: var(--mp-radius-lg);
+	box-shadow: var(--mp-shadow);
+	overflow: hidden;
+}
+.mp-card-hdr {
+	display: flex; align-items: center; gap: 9px;
+	padding: 11px 18px;
+	font-size: 0.72rem; font-weight: 700;
+	text-transform: uppercase; letter-spacing: 0.07em;
+	border-bottom: 1px solid var(--mp-border);
+}
+.mp-card-body { padding: 16px 18px; }
+.mp-table-body { padding: 0; overflow-x: auto; }
+
+/* ── Card header colour themes ────────────────────────────── */
+.mp-hdr-blue   { background:#eff6ff; color:#1d4ed8; } .mp-hdr-blue i   { color:#3b82f6; }
+.mp-hdr-teal   { background:#f0fdfa; color:#0f766e; } .mp-hdr-teal i   { color:#0d9488; }
+.mp-hdr-indigo { background:#eef2ff; color:#4338ca; } .mp-hdr-indigo i { color:#6366f1; }
+.mp-hdr-green  { background:#f0fdf4; color:#15803d; } .mp-hdr-green i  { color:#22c55e; }
+.mp-hdr-amber  { background:#fffbeb; color:#b45309; } .mp-hdr-amber i  { color:#f59e0b; }
+.mp-hdr-red    { background:#fef2f2; color:#b91c1c; } .mp-hdr-red i    { color:#ef4444; }
+.mp-hdr-orange { background:#fff7ed; color:#c2410c; } .mp-hdr-orange i { color:#f97316; }
+.mp-hdr-purple { background:#fdf4ff; color:#7e22ce; } .mp-hdr-purple i { color:#a855f7; }
+.mp-hdr-slate  { background:#f8fafc; color:#475569; } .mp-hdr-slate i  { color:#94a3b8; }
+
+/* ── Inner data table styles ──────────────────────────────── */
+table.Data {
+	width: 100%; border-collapse: collapse;
+	font-size: 0.79rem; min-width: 400px;
+}
+table.Data th {
+	background: #f8fafc; color: var(--mp-muted);
+	font-size: 0.68rem; font-weight: 700;
+	text-transform: uppercase; letter-spacing: 0.06em;
+	padding: 9px 16px;
+	border-bottom: 2px solid var(--mp-border); white-space: nowrap;
+}
+table.Data td {
+	padding: 9px 16px; border-bottom: 1px solid #f1f5f9;
+	white-space: nowrap; color: var(--mp-text);
+}
+table.Data tbody tr:last-child td { border-bottom: none; }
+table.Data tbody tr:hover td { background: #f8fafc; }
+table.Data .NoData td {
+	text-align: center; color: var(--mp-muted);
+	font-size: 0.76rem; padding: 22px 16px; font-style: italic;
+}
+
+/* ── Notes count badge ────────────────────────────────────── */
+.mp-notes-count {
+	margin-left: auto;
+	background: #0d9488; color: #fff;
+	font-size: 0.65rem; font-weight: 700;
+	padding: 1px 8px; border-radius: 10px;
+	display: none;
+}
+.mp-notes-count.visible { display: inline-block; }
+
+/* ── Card-panel (Personal Info etc.) inner fields ─────────── */
+.CardPanel table.Card { width: 100%; }
+.CardPanel table.Card td {
+	background: transparent; border: none;
+	padding: 5px 8px; vertical-align: top;
+}
+.CardPanel table.Card td.Label {
+	color: var(--mp-muted); font-size: 0.73rem;
+	font-weight: 600; white-space: nowrap; width: 110px;
+}
+.CardPanel table.Card td.Value {
+	color: var(--mp-text); font-weight: 500; font-size: 0.82rem;
+}
+.CardPanel ul { margin: 0; padding: 0; list-style: none; }
+
+/* ── ListContainers — full-width, horizontal scroll if needed */
+.ListContainer { overflow-x: auto; }
+.ListContainer table.Data { width: 100%; }
+
+/* ── Add buttons — override ncsf-design.css !important rules ─ */
+.ButtonsPanel {
+	padding: 10px 16px 14px;
+	border-top: 1px solid var(--mp-border);
+}
+.ButtonsPanel .BtnAdd {
+	display: inline-flex !important; align-items: center; gap: 6px;
+	background: linear-gradient(135deg, #0d9488, #0f766e) !important;
+	color: #fff !important; border: none !important; border-radius: 8px !important;
+	padding: 7px 18px !important; font-size: 0.78rem; font-weight: 700;
+	cursor: pointer; font-family: inherit;
+	box-shadow: 0 2px 8px rgba(13,148,136,0.25) !important;
+	transition: opacity 0.15s;
+}
+.ButtonsPanel .BtnAdd::before { content: '+ '; }
+.ButtonsPanel .BtnAdd:hover { opacity: 0.88 !important; }
+
+/* Row action links inside ListContainers */
+.ListContainer td.RowAction {
+	font-size: 0.72rem; font-weight: 600; cursor: pointer;
+	white-space: nowrap; padding: 4px 8px !important;
+	border-radius: 4px; user-select: none;
+}
+.ListContainer td.Edit   { color: #0d9488; }
+.ListContainer td.Delete { color: #ef4444; }
+.ListContainer td.RowAction:hover { background: #f1f5f9 !important; }
 </style>

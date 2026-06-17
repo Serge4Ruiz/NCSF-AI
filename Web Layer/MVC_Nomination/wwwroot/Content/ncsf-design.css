@@ -310,6 +310,7 @@ footer > div { padding: 0 !important; }
 /* Pages with no sidebar */
 body.ncsf-creds footer,
 body.ncsf-nosidebar footer { left: 0 !important; }
+body.ncsf-nosidebar #Main > article { margin-left: 0 !important; }
 
 /* ── Tables ──────────────────────────────────────────────── */
 table.Data {

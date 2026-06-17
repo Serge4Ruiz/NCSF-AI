@@ -55,31 +55,89 @@
 	});
 
 	const bind = () => {
-		axiosHelper.get('/api/Nomination/NominationProcesses/CurrentState')
-			.then(result => {
-				state = result.data;
-				$(document).attr('title', state + ' Portal');
-				switch (state) {
-					case 'Nomination':
-						$('#CurrentActor').text('School Sign In');
-						$('#InfoSub').text('Sign in to submit and manage student nominations.');
-						break;
-					case 'Application':
-						$('#CurrentActor').text('Applicant Sign In');
-						$('#InfoSub').text('Sign in to complete your NCSF scholarship application.');
-						break;
-					default:
-						$('#AccessPanel').html(
-							'<div class="access-closed">' +
-							'<i class="fas fa-clock"></i>' +
-							'<p>The access window is currently closed.</p>' +
-							'<p style="margin-top:6px;font-size:0.78rem;color:#94a3b8;">Please check back when the nomination or application period is open.</p>' +
-							'</div>'
-						);
-						break;
-				}
-			})
-			.catch(error => { handleError(error); });
+		Promise.all([
+			axiosHelper.get('/api/Nomination/NominationProcesses/CurrentState'),
+			axiosHelper.get('/api/Nomination/NominationProcesses/CurrentProcess')
+		]).then(([stateRes, processRes]) => {
+			state = stateRes.data;
+			const p = processRes.data;
+			$(document).attr('title', (state || 'Closed') + ' Portal');
+			switch (state) {
+				case 'Nomination':
+					$('#CurrentActor').text('School Sign In');
+					$('#InfoSub').text('Sign in to submit and manage student nominations.');
+					break;
+				case 'Application':
+					$('#CurrentActor').text('Applicant Sign In');
+					$('#InfoSub').text('Sign in to complete your NCSF scholarship application.');
+					break;
+				default:
+					renderClosedPanel(p);
+					break;
+			}
+		}).catch(error => { handleError(error); });
+	};
+
+	const fmtDate = (str) => {
+		if (!str) return '—';
+		const d = new Date(str);
+		if (isNaN(d)) return str;
+		return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+	};
+
+	const renderClosedPanel = (p) => {
+		const nomStart  = fmtDate(p.NominationStartDate  || p.NominationStartOn);
+		const nomEnd    = fmtDate(p.NominationEndDate    || p.NominationEndOn);
+		const appStart  = fmtDate(p.ApplicationStartDate || p.ApplicationStartOn);
+		const appEnd    = fmtDate(p.ApplicationEndDate   || p.ApplicationEndOn);
+
+		const hasNom = nomStart !== '—' && nomEnd !== '—';
+		const hasApp = appStart !== '—' && appEnd !== '—';
+
+		$('#AccessPanel').html(`
+			<div class="ac-closed">
+
+				<div class="ac-icon-ring">
+					<i class="fas fa-lock"></i>
+				</div>
+
+				<h2 class="ac-title">Access Window Closed</h2>
+				<p class="ac-sub">
+					The portal is not currently accepting sign-ins.<br>
+					Access opens during the scheduled nomination and application periods.
+				</p>
+
+				${ (hasNom || hasApp) ? `
+				<div class="ac-timeline">
+					${ hasNom ? `
+					<div class="ac-period ac-period--nom">
+						<div class="ac-period-dot"></div>
+						<div class="ac-period-body">
+							<div class="ac-period-label">
+								<i class="fas fa-school"></i> Nomination Period
+							</div>
+							<div class="ac-period-dates">${nomStart} &ndash; ${nomEnd}</div>
+						</div>
+					</div>` : '' }
+					${ hasApp ? `
+					<div class="ac-period ac-period--app">
+						<div class="ac-period-dot"></div>
+						<div class="ac-period-body">
+							<div class="ac-period-label">
+								<i class="fas fa-file-pen"></i> Application Period
+							</div>
+							<div class="ac-period-dates">${appStart} &ndash; ${appEnd}</div>
+						</div>
+					</div>` : '' }
+				</div>` : '' }
+
+				<div class="ac-footer">
+					<i class="fas fa-circle-info"></i>
+					Contact your school advisor if you need assistance.
+				</div>
+
+			</div>
+		`);
 	};
 
 	const login = () => {
@@ -97,8 +155,8 @@
 				localStorage.Role = m.Role;
 				localStorage.Token = m.Token;
 				switch (m.Role) {
-					case 'School': location.assign('/School'); break;
-					case 'Applicant': location.assign('/Application'); break;
+					case 'School':     location.assign('/School');      break;
+					case 'Applicant':  location.assign('/Application'); break;
 				}
 			})
 			.catch(error => {
@@ -110,3 +168,70 @@
 			});
 	};
 </script>
+
+<style>
+/* ── Closed panel ─────────────────────────────────────────── */
+.ac-closed {
+	display: flex; flex-direction: column; align-items: center;
+	padding: 8px 4px 16px; text-align: center;
+}
+
+.ac-icon-ring {
+	width: 72px; height: 72px; border-radius: 50%;
+	background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+	border: 2px solid #cbd5e1;
+	display: flex; align-items: center; justify-content: center;
+	margin-bottom: 20px;
+	box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.ac-icon-ring i { font-size: 1.6rem; color: #64748b; }
+
+.ac-title {
+	font-size: 1.15rem; font-weight: 800; color: #0f172a;
+	margin: 0 0 10px; letter-spacing: -0.02em;
+}
+.ac-sub {
+	font-size: 0.8rem; color: #64748b; line-height: 1.6;
+	margin: 0 0 24px; max-width: 300px;
+}
+
+/* ── Timeline ─────────────────────────────────────────────── */
+.ac-timeline {
+	width: 100%; display: flex; flex-direction: column; gap: 10px;
+	margin-bottom: 22px; text-align: left;
+}
+.ac-period {
+	display: flex; align-items: flex-start; gap: 14px;
+	background: rgba(255,255,255,0.6);
+	border: 1px solid #e2e8f0; border-radius: 10px;
+	padding: 12px 16px;
+}
+.ac-period--nom { border-left: 3px solid #0d9488; }
+.ac-period--app { border-left: 3px solid #6366f1; }
+
+.ac-period-dot {
+	width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 3px;
+}
+.ac-period--nom .ac-period-dot { background: #0d9488; }
+.ac-period--app .ac-period-dot { background: #6366f1; }
+
+.ac-period-body { flex: 1; min-width: 0; }
+.ac-period-label {
+	font-size: 0.75rem; font-weight: 700; color: #0f172a;
+	display: flex; align-items: center; gap: 6px; margin-bottom: 3px;
+}
+.ac-period--nom .ac-period-label i { color: #0d9488; }
+.ac-period--app .ac-period-label i { color: #6366f1; }
+.ac-period-dates {
+	font-size: 0.73rem; color: #64748b; font-weight: 500;
+}
+
+/* ── Footer note ──────────────────────────────────────────── */
+.ac-footer {
+	font-size: 0.72rem; color: #94a3b8;
+	display: flex; align-items: center; gap: 6px;
+	background: #f8fafc; border: 1px solid #e2e8f0;
+	border-radius: 8px; padding: 8px 14px;
+}
+.ac-footer i { color: #94a3b8; flex-shrink: 0; }
+</style>

@@ -22,12 +22,12 @@
 	const structurePhoneNumber = {
 		title: 'Phone Number',
 		fields: [
-			{ id: 'Active', type: 'checkbox' },
-			{ id: 'Primary', type: 'checkbox' },
-			{ id: 'Verified', type: 'checkbox', inform: false },
-			{ id: 'Type', required: true, type: 'select', options: ['Home', 'Cell', 'Work', 'Other'] },
-			{ id: 'Number', required: true, type: 'text', class: 'PhoneNumber' },
-			{ id: 'Extension', type: 'text' }
+			{ id: 'Active',    label: 'Active',    type: 'checkbox' },
+			{ id: 'Primary',   label: 'Primary',   type: 'checkbox' },
+			{ id: 'Verified',  label: 'Verified',  type: 'checkbox' },
+			{ id: 'Type',      label: 'Type'      },
+			{ id: 'Number',    label: 'Number'    },
+			{ id: 'Extension', label: 'Extension' }
 		],
 		code: 'PhoneNumber',
 		userField: 'PhoneNumbers',

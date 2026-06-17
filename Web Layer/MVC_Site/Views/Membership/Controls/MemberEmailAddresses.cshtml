@@ -22,11 +22,11 @@
 	const structureEmailAddress = {
 		title: 'Email Address',
 		fields: [
-			{ id: 'Active', type: 'checkbox' },
-			{ id: 'Primary', type: 'checkbox' },
-			{ id: 'Verified', type: 'checkbox', inform: false },
-			{ id: 'Type', required: true, type: 'select', options: ['Home', 'School', 'Work', 'NCSF', 'Other'] },
-			{ id: 'Address', required: true, type: 'text' }
+			{ id: 'Active',  label: 'Active',   type: 'checkbox' },
+			{ id: 'Primary', label: 'Primary',  type: 'checkbox' },
+			{ id: 'Verified',label: 'Verified', type: 'checkbox' },
+			{ id: 'Type',    label: 'Type'    },
+			{ id: 'Address', label: 'Address' }
 		],
 		code: 'EmailAddress',
 		userField: 'EmailAddresses',

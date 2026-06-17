@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mongosh --quiet --eval ' *)",
+      "Bash(mongosh --quiet --eval 'db.adminCommand\\({ listDatabases: 1 }\\)')"
+    ]
+  }
+}

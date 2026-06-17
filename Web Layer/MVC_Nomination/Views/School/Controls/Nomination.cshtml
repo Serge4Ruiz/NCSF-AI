@@ -1,270 +1,266 @@
-﻿<div class="Form Updatable" id="Nomination" action="/api/Nomination/NominationProcesses/UpdateNomination" updateAction="refreshNomination">
-	<div class="Warning" style="background-color: #ff03; border: 1px solid #c0c0c0; padding: 10px; ">
-		<ul style="margin: 0; padding: 0; list-style: none;">
-			<li>Data is saved when you exit a field. Your nomination is not complete until you click the "Submit" button.</li>
-			<li><i class="fas fa-asterisk" style="color: red;"></i> Mandatory</li>
-			<li><i class="fas fa-asterisk" style="color: blue;"></i> Optional</li>
-		</ul>
+<div class="nom-wrap">
+
+	<!-- Info banner -->
+	<div class="nom-banner">
+		<i class="fas fa-circle-info"></i>
+		<div>
+			<strong>Fields save automatically</strong> when you leave them.
+			<span class="nom-legend">
+				<i class="fas fa-asterisk nom-req"></i> Required
+				&nbsp;·&nbsp;
+				<i class="fas fa-asterisk nom-opt"></i> Optional
+			</span>
+		</div>
 	</div>
-	<h4>Name</h4>
-	<table class="Form">
-		<tr>
-			<td class="Label">First Name</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="NameFirst" style="width: 200px;" maxlength="50" mandatory="2min" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Student’s first Name"></i>
-			<td></td>
-		</tr>
-		<tr>
-			<td class="Label">Middle Name</td>
-			<td></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="NameMiddle" style="width: 200px;" maxlength="50" />
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Last Name</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="NameLast" style="width: 200px;" maxlength="50" mandatory="2min" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Student’s last name"></i>
-			<td>
-		</tr>
-	</table>
-	<h4>Address</h4>
-	<table class="Form">
-		<tr>
-			<td class="Label">Street</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="AddrStreet" style="width: 200px;" maxlength="50" mandatory="2min" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Number and Street in student’s mailing address"></i>
-			<td>
-		</tr>
-		<tr>
-			<td class="Label">Line 2</td>
-			<td></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="AddrLine2" style="width: 200px;" maxlength="50" />
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">City</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="AddrCity" style="width: 200px;" maxlength="50" mandatory="2min" />
-			</td>
-			<td><i class="fas fa-circle-info" title="City in student’s mailing address"></i>
-			<td>
-		</tr>
-		<tr>
-			<td class="Label">State</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="AddrState" style="width: 50px;" readonly="readonly" />
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Zip Code</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="AddrZip" style="width: 70px;" class="ZipCode" mandatory="5digit" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Zip Code of student’s mailing address"></i>
-			<td>
-		</tr>
-	</table>
-	<h4>Contact</h4>
-	<table class="Form">
-		<tr>
-			<td class="Label">Phone Type</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<select id="PhoneType" mandatory="pick">
-					<option value="">-- select --</option>
-					<option value="Cell">Cell</option>
-					<option value="Home">Home</option>
-					<option value="Other">Other</option>
-				</select>
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Phone Number</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="PhoneNumber" class="PhoneNumber" style="width: 200px;" mandatory="phoneNumber" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Student’s telephone number (Either Cell or Home is acceptable)"></i>
-			<td>
-		</tr>
-		<tr>
-			<td class="Label">Email Address</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="EmailAddress" style="width: 200px;" maxlength="50" mandatory="emailAddress" />
-			</td>
-			<td>
-				<i class="fas fa-circle-info" title="Student’s email address - This will be our way to communicate with the student and the student's username"></i>
-			<td>
-		</tr>
-	</table>
-	<h4>Academics</h4>
-	<table class="Form">
-		<tr>
-			<td class="Label">GPA non-Weighted</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="number" id="GPANonWeighted" class="Num" mandatory="number" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Non-Weighted GPA if used by your school"></i>
-			<td>
-		</tr>
-		<tr>
-			<td class="Label">GPA Weighted</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="number" id="GPAWeighted" class="Num" mandatory="number" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Weighted GPA if used by your school"></i>
-			<td>
-		</tr>
-		<tr>
-			<td class="Label">SAT English Reading/Writing</td>
-			<td><i class="fas fa-asterisk" style="color: blue;"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="number" id="SATCriticalReading" class="Num" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Enter score"></i>
-			<td>
-		</tr>
-		<tr>
-			<td class="Label">SAT Math</td>
-			<td><i class="fas fa-asterisk" style="color: blue;"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="number" id="SATMath" class="Num" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Enter score"></i>
-			<td>
-		</tr>
-		<tr>
-			<td class="Label">SAT Total</td>
-			<td><i class="fas fa-asterisk" style="color: blue;"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="number" id="SATTotal" class="Num" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Enter score"></i>
-			<td>
-		</tr>
-		<tr>
-			<td class="Label">Composite ACT</td>
-			<td><i class="fas fa-asterisk" style="color: blue;"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="number" id="CompositeAct" class="Num" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Enter if ACT was taken.  Enter “0” if not taken"></i>
-			<td>
-		</tr>
-	</table>
-	<h4>Recommendation</h4>
-	<table class="Form">
-		<tr>
-			<td class="Label">Recommended By</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="RecommendedBy" style="width: 200px;" mandatory="2min" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Name of Recommender"></i>
-			<td>
-				<button type="button" class="Button BtnActive" style="height: 25px;" onclick="updateSchoolFromNomination('Contact')">Update School's info</button>
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Counselor's Phone Number</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="CounselorPhoneNumber" class="PhoneNumber" style="width: 200px;" mandatory="phoneNumber" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Recommender’s telephone number"></i>
-			<td>
-				<button type="button" class="Button BtnActive" style="height: 25px;" onclick="updateSchoolFromNomination('PhoneNumber')">Update School's info</button>
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Counselor's Email Address</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="CounselorEmailAddress" style="width: 200px;" mandatory="emailAddress" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Recommender’s telephone number"></i>
-			<td>
-				<button type="button" class="Button BtnActive" style="height: 25px;" onclick="updateSchoolFromNomination('EmailAddress')">Update School's info</button>
-			</td>
-		</tr>
-		<tr>
-			<td class="Label">Job Title</td>
-			<td><i class="fas fa-asterisk"></i></td>
-			<td class="Outcome"></td>
-			<td class="Input">
-				<input type="text" id="SchoolTitle" style="width: 200px;" mandatory="2min" />
-			</td>
-			<td><i class="fas fa-circle-info" title="Recommender’s job title"></i>
-			<td>
-		</tr>
-	</table>
-</div>
-<div style="margin-top: 10px;">
-	<div id="ErrorMessage" class="Error"></div>
-</div>
-<div style="margin-top: 10px;">
-	<div>
-		<button type="button" class="Button BtnActive" style="width: 80px;" onclick="submitNomination()">Submit</button>
-		to finalize and send your nomination to us. Your nomination cannot be edited afterwards<sup title="You can request the office to manually unsubmit the nomintation if time permits.">1</sup>.
+
+	<div class="nom-form Updatable" id="Nomination"
+		 action="/api/Nomination/NominationProcesses/UpdateNomination"
+		 updateAction="refreshNomination">
+
+		<!-- ── Name ────────────────────────────────────────────── -->
+		<div class="nom-card">
+			<div class="nom-card-hdr"><i class="fas fa-id-card"></i> Student Name</div>
+			<table class="Form">
+				<tr>
+					<td class="Label">First Name</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="NameFirst" style="width:200px;" maxlength="50" mandatory="2min" /></td>
+					<td><i class="fas fa-circle-info" title="Student's first name"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">Middle Name</td>
+					<td></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="NameMiddle" style="width:200px;" maxlength="50" /></td>
+					<td></td><td></td>
+				</tr>
+				<tr>
+					<td class="Label">Last Name</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="NameLast" style="width:200px;" maxlength="50" mandatory="2min" /></td>
+					<td><i class="fas fa-circle-info" title="Student's last name"></i></td>
+					<td></td>
+				</tr>
+			</table>
+		</div>
+
+		<!-- ── Address ─────────────────────────────────────────── -->
+		<div class="nom-card">
+			<div class="nom-card-hdr"><i class="fas fa-map-marker-alt"></i> Mailing Address</div>
+			<table class="Form">
+				<tr>
+					<td class="Label">Street</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="AddrStreet" style="width:260px;" maxlength="50" mandatory="2min" /></td>
+					<td><i class="fas fa-circle-info" title="Number and Street in student's mailing address"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">Line 2</td>
+					<td></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="AddrLine2" style="width:260px;" maxlength="50" /></td>
+					<td></td><td></td>
+				</tr>
+				<tr>
+					<td class="Label">City</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="AddrCity" style="width:200px;" maxlength="50" mandatory="2min" /></td>
+					<td><i class="fas fa-circle-info" title="City in student's mailing address"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">State</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="AddrState" style="width:50px;" readonly="readonly" /></td>
+					<td></td><td></td>
+				</tr>
+				<tr>
+					<td class="Label">Zip Code</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="AddrZip" style="width:80px;" class="ZipCode" mandatory="5digit" /></td>
+					<td><i class="fas fa-circle-info" title="Zip Code of student's mailing address"></i></td>
+					<td></td>
+				</tr>
+			</table>
+		</div>
+
+		<!-- ── Contact ─────────────────────────────────────────── -->
+		<div class="nom-card">
+			<div class="nom-card-hdr"><i class="fas fa-phone"></i> Contact</div>
+			<table class="Form">
+				<tr>
+					<td class="Label">Phone Type</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input">
+						<select id="PhoneType" mandatory="pick">
+							<option value="">-- select --</option>
+							<option value="Cell">Cell</option>
+							<option value="Home">Home</option>
+							<option value="Other">Other</option>
+						</select>
+					</td>
+					<td></td><td></td>
+				</tr>
+				<tr>
+					<td class="Label">Phone Number</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="PhoneNumber" class="PhoneNumber" style="width:200px;" mandatory="phoneNumber" /></td>
+					<td><i class="fas fa-circle-info" title="Student's telephone number (Cell or Home)"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">Email Address</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="EmailAddress" style="width:260px;" maxlength="50" mandatory="emailAddress" /></td>
+					<td><i class="fas fa-circle-info" title="Student's email — will be used as their username"></i></td>
+					<td></td>
+				</tr>
+			</table>
+		</div>
+
+		<!-- ── Academics ───────────────────────────────────────── -->
+		<div class="nom-card">
+			<div class="nom-card-hdr"><i class="fas fa-graduation-cap"></i> Academics</div>
+			<table class="Form">
+				<tr>
+					<td class="Label">GPA Non-Weighted</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="number" id="GPANonWeighted" class="Num" mandatory="number" style="width:80px;" /></td>
+					<td><i class="fas fa-circle-info" title="Non-Weighted GPA if used by your school"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">GPA Weighted</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="number" id="GPAWeighted" class="Num" mandatory="number" style="width:80px;" /></td>
+					<td><i class="fas fa-circle-info" title="Weighted GPA if used by your school"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">SAT English Reading/Writing</td>
+					<td><i class="fas fa-asterisk nom-opt"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="number" id="SATCriticalReading" class="Num" style="width:80px;" /></td>
+					<td><i class="fas fa-circle-info" title="Enter score"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">SAT Math</td>
+					<td><i class="fas fa-asterisk nom-opt"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="number" id="SATMath" class="Num" style="width:80px;" /></td>
+					<td><i class="fas fa-circle-info" title="Enter score"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">SAT Total</td>
+					<td><i class="fas fa-asterisk nom-opt"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="number" id="SATTotal" class="Num" style="width:80px;" /></td>
+					<td><i class="fas fa-circle-info" title="Enter score"></i></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td class="Label">Composite ACT</td>
+					<td><i class="fas fa-asterisk nom-opt"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="number" id="CompositeAct" class="Num" style="width:80px;" /></td>
+					<td><i class="fas fa-circle-info" title="Enter 0 if not taken"></i></td>
+					<td></td>
+				</tr>
+			</table>
+		</div>
+
+		<!-- ── Recommendation ──────────────────────────────────── -->
+		<div class="nom-card">
+			<div class="nom-card-hdr"><i class="fas fa-person-chalkboard"></i> Counselor / Recommendation</div>
+			<table class="Form">
+				<tr>
+					<td class="Label">Recommended By</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="RecommendedBy" style="width:200px;" mandatory="2min" /></td>
+					<td><i class="fas fa-circle-info" title="Name of Recommender"></i></td>
+					<td><button type="button" class="nom-sync-btn" onclick="updateSchoolFromNomination('Contact')"><i class="fas fa-sync-alt"></i> Sync School</button></td>
+				</tr>
+				<tr>
+					<td class="Label">Counselor's Phone</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="CounselorPhoneNumber" class="PhoneNumber" style="width:200px;" mandatory="phoneNumber" /></td>
+					<td><i class="fas fa-circle-info" title="Recommender's telephone number"></i></td>
+					<td><button type="button" class="nom-sync-btn" onclick="updateSchoolFromNomination('PhoneNumber')"><i class="fas fa-sync-alt"></i> Sync School</button></td>
+				</tr>
+				<tr>
+					<td class="Label">Counselor's Email</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="CounselorEmailAddress" style="width:260px;" mandatory="emailAddress" /></td>
+					<td><i class="fas fa-circle-info" title="Recommender's email address"></i></td>
+					<td><button type="button" class="nom-sync-btn" onclick="updateSchoolFromNomination('EmailAddress')"><i class="fas fa-sync-alt"></i> Sync School</button></td>
+				</tr>
+				<tr>
+					<td class="Label">Job Title</td>
+					<td><i class="fas fa-asterisk nom-req"></i></td>
+					<td class="Outcome"></td>
+					<td class="Input"><input type="text" id="SchoolTitle" style="width:200px;" mandatory="2min" /></td>
+					<td><i class="fas fa-circle-info" title="Recommender's job title"></i></td>
+					<td></td>
+				</tr>
+			</table>
+		</div>
+
+	</div><!-- /.nom-form -->
+
+	<!-- Actions -->
+	<div class="nom-actions">
+		<div id="ErrorMessage" class="nom-error"></div>
+		<div class="nom-action-row">
+			<button type="button" class="nom-btn-submit" onclick="submitNomination()">
+				<i class="fas fa-paper-plane"></i> Submit Nomination
+			</button>
+			<button type="button" class="nom-btn-cancel" onclick="cancelNomination()">
+				<i class="fas fa-trash-alt"></i> Withdraw
+			</button>
+		</div>
+		<div class="nom-action-note">
+			<i class="fas fa-lock"></i>
+			Submission is final — the nomination cannot be edited afterwards.
+			<sup title="You can request the office to manually unsubmit the nomination if time permits.">1</sup>
+		</div>
 	</div>
-	<div>
-		<button type="button" class="Button BtnDelete" style="width: 80px;" onclick="cancelNomination()">Cancel</button>
-		to remove the nomination for the year. You will be able to create a new one if needed.
-	</div>
-</div>
+
+</div><!-- /.nom-wrap -->
+
 <script type="text/javascript">
 	let formValid = true;
 
 	$(document).ready(() => {
 		$(document).on("blur", "#Nomination input[type='text']", e => saveField(e.target));
 		$(document).on("change", "#Nomination select", e => saveField(e.target));
-	})
+	});
 
 	const bindNomination = () => {
 		if (nomination) {
 			Object.keys(nomination).forEach(key => {
 				$(`#${key}`).val(nomination[key]);
-			})
+			});
 			validateForm();
 		}
-	}
+	};
 
 	const saveField = (e) => {
 		validateField(e);
@@ -284,55 +280,38 @@
 				}
 				if (result.data.Changed) {
 					const outcome = $(e).closest('tr').find('td.Outcome');
-					$(outcome).html('<div class="InFormSuccess" style="margin: 6px 0 0 6px;"></div>');
+					$(outcome).html('<div class="InFormSuccess" style="margin:6px 0 0 6px;"></div>');
 					$(outcome).find('.InFormSuccess').fadeIn(250).delay(1000).fadeOut(500);
 				}
 			})
-			.catch(error => {
-				console.log(error);
-			})
-	}
+			.catch(error => { console.log(error); });
+	};
 
 	const validateForm = () => {
 		formValid = true;
-		$("#ErrorMessage").hide().text('');
+		$('#ErrorMessage').hide().text('');
 		$('.fa-asterisk').removeClass('fa-spin');
-		$('#Nomination').find('input[mandatory], select[mandatory], textarea[mandatory]').each(() => {
+		$('#Nomination').find('input[mandatory], select[mandatory]').each(function () {
 			validateField(this);
-		})
+		});
 		return formValid;
-	}
+	};
 
 	const validateField = (e) => {
 		const checkType = $(e).attr('mandatory');
-		if (!checkType)
-			return;
+		if (!checkType) return;
 		let value = $(e).val().trim();
 		$(e).val(value);
 		let valid = true;
 		if (value) {
 			switch (checkType) {
-				case '2min':
-					valid = value.length >= 2;
-					break;
-				case '5digit':
-					valid = /^\d{5}$/.test(value);
-					break;
-				case 'pick':
-					valid = value.length > 0;
-					break;
-				case 'number':
-					valid = value !== '' && !Number.isNaN(Number(value));
-				break;
-				case 'phoneNumber':
-					valid = /^\d{10}$/.test(value);
-					break;
-				case 'emailAddress':
-					valid = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(value);
-					break;
-				default:
-					valid = true;
-					break;
+				case '2min':     valid = value.length >= 2; break;
+				case '5digit':   valid = /^\d{5}$/.test(value); break;
+				case 'pick':     valid = value.length > 0; break;
+				case 'number':   valid = value !== '' && !Number.isNaN(Number(value)); break;
+				case 'phoneNumber':   valid = /^\d{10}$/.test(value); break;
+				case 'emailAddress':  valid = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(value); break;
+				default: valid = true; break;
 			}
 		} else {
 			valid = false;
@@ -343,57 +322,135 @@
 		} else {
 			$(e).closest('tr').find('.fa-asterisk').addClass('fa-spin');
 		}
-	}	
+	};
 
 	const submitNomination = () => {
 		if (!validateForm()) {
-			$("#ErrorMessage").text("Please fill all mandatory fields correctly.").show();
+			$('#ErrorMessage').text('Please fill all required fields correctly.').show();
 			return;
 		}
 		const url = `/api/Nomination/NominationProcess/${year}/SubmitNomination/${nomination.Soid}`;
 		axiosHelper
 			.post(url)
-			.then(() => {
-				window.location.reload();
-			})
-			.catch(error => {
-				console.log(error);
-			})
-	}
+			.then(() => { window.location.reload(); })
+			.catch(error => { console.log(error); });
+	};
 
 	const updateSchoolFromNomination = (fieldName) => {
 		const schoolSoid = localStorage.Soid;
 		let value = '';
 		switch (fieldName) {
-			case 'Contact': value = $('#RecommendedBy').val(); break;
+			case 'Contact':     value = $('#RecommendedBy').val(); break;
 			case 'PhoneNumber': value = $('#CounselorPhoneNumber').val(); break;
-			case 'EmailAddress': value = $('#CounselorEmailAddress').val(); break;
+			case 'EmailAddress':value = $('#CounselorEmailAddress').val(); break;
 		}
 		value = value.trim();
-		if (value.length == 0)
-			value = 'null';
+		if (value.length == 0) value = 'null';
 		const url = `api/Nomination/Schools/${schoolSoid}/UpdateSchoolFromNomination?fieldName=${fieldName}&value=${value}`;
 		axiosHelper
 			.patch(url)
-			.then(() => {
-				getSchool();
-			})
-			.catch(error => {
-				console.log(error);
-			})
-	}
+			.then(() => { getSchool(); })
+			.catch(error => { console.log(error); });
+	};
 
 	const cancelNomination = () => {
-		if (confirm('Are you sure that you want to withdraw the nomination?')) {
+		if (confirm('Are you sure you want to withdraw this nomination?')) {
 			const url = `/api/Nomination/Schools/${school.Soid}/Nominate/${year}`;
 			axiosHelper
 				.delete(url)
-				.then(() => {
-					window.location.reload();
-				})
-				.catch(error => {
-					console.log(error)
-				})
+				.then(() => { window.location.reload(); })
+				.catch(error => { console.log(error); });
 		}
-	}
+	};
 </script>
+
+<style>
+/* ── Wrapper ──────────────────────────────────────────────── */
+.nom-wrap { display: flex; flex-direction: column; gap: 16px; }
+
+/* ── Info banner ──────────────────────────────────────────── */
+.nom-banner {
+	display: flex; align-items: flex-start; gap: 12px;
+	background: #f0fdfa; border: 1px solid #99f6e4;
+	border-radius: 10px; padding: 12px 16px;
+	font-size: 0.8rem; color: #134e4a; line-height: 1.5;
+}
+.nom-banner > i { color: #0d9488; font-size: 0.9rem; margin-top: 1px; flex-shrink: 0; }
+.nom-legend { margin-left: 8px; }
+.nom-req { color: #ef4444 !important; }
+.nom-opt { color: #3b82f6 !important; }
+
+/* ── Section cards ────────────────────────────────────────── */
+.nom-card {
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.nom-card-hdr {
+	background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+	padding: 10px 16px;
+	font-size: 0.78rem; font-weight: 700; color: #0f172a;
+	display: flex; align-items: center; gap: 8px;
+}
+.nom-card-hdr i { color: #0d9488; }
+.nom-card table.Form { margin: 0; padding: 12px 16px; }
+.nom-card table.Form td.Label { font-size: 0.8rem; color: #334155; width: 190px; }
+.nom-card table.Form td { padding: 5px 6px; vertical-align: middle; }
+.nom-card table.Form input[type=text],
+.nom-card table.Form input[type=number] {
+	border: 1px solid #e2e8f0; border-radius: 6px;
+	padding: 5px 9px; font-size: 0.82rem; color: #0f172a;
+	transition: border-color 0.15s;
+}
+.nom-card table.Form input:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.1); }
+.nom-card table.Form select {
+	border: 1px solid #e2e8f0; border-radius: 6px;
+	padding: 5px 9px; font-size: 0.82rem; color: #0f172a;
+}
+.nom-card table.Form select:focus { outline: none; border-color: #0d9488; }
+
+/* Sync button */
+.nom-sync-btn {
+	display: inline-flex; align-items: center; gap: 5px;
+	background: #f1f5f9; border: 1px solid #e2e8f0;
+	border-radius: 6px; padding: 4px 10px;
+	font-size: 0.73rem; color: #475569; cursor: pointer;
+	transition: background 0.15s;
+}
+.nom-sync-btn:hover { background: #e2e8f0; }
+
+/* ── Actions ──────────────────────────────────────────────── */
+.nom-actions {
+	background: #fff; border: 1px solid #e2e8f0;
+	border-radius: 10px; padding: 16px 20px;
+}
+.nom-error { color: #ef4444; font-size: 0.8rem; margin-bottom: 10px; }
+.nom-action-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+
+.nom-btn-submit {
+	display: inline-flex; align-items: center; gap: 8px;
+	background: linear-gradient(135deg, #0d9488, #0891b2);
+	color: #fff; border: none; border-radius: 8px;
+	padding: 10px 22px; font-size: 0.85rem; font-weight: 700;
+	cursor: pointer; box-shadow: 0 2px 8px rgba(13,148,136,0.3);
+	transition: opacity 0.15s;
+}
+.nom-btn-submit:hover { opacity: 0.9; }
+
+.nom-btn-cancel {
+	display: inline-flex; align-items: center; gap: 7px;
+	background: #fff; color: #ef4444;
+	border: 1px solid #fecaca; border-radius: 8px;
+	padding: 9px 18px; font-size: 0.82rem; font-weight: 600;
+	cursor: pointer; transition: background 0.15s;
+}
+.nom-btn-cancel:hover { background: #fef2f2; }
+
+.nom-action-note {
+	font-size: 0.72rem; color: #94a3b8;
+	display: flex; align-items: center; gap: 6px;
+}
+.nom-action-note i { color: #94a3b8; }
+</style>

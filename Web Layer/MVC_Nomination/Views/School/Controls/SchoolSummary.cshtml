@@ -1,41 +1,37 @@
-﻿<div class="ViewPanel">
-	<div class="Section">
-		<table id="SchoolSummary" class="Card NoBorder">
-			<tbody>
-				<tr>
-					<td class="Caption">Name</td>
-					<td class="Value" id="SchoolName"></td>
-				</tr>
-				<tr>
-					<td class="Caption">Contact</td>
-					<td class="Value" id="SchoolContact"></td>
-				</tr>
-				<tr>
-					<td class="Caption">District</td>
-					<td class="Value" id="SchoolDistrict"></td>
-				</tr>
-				<tr>
-					<td class="Caption">Addresses</td>
-					<td class="Value" id="SchoolAddresses"></td>
-				</tr>
-				<tr>
-					<td class="Caption">Phone Numbers</td>
-					<td class="Value" id="SchoolPhoneNumbers"></td>
-				</tr>
-				<tr>
-					<td class="Caption">Email Addresses</td>
-					<td class="Value" id="SchoolEmailAddresses"></td>
-				</tr>
-				<tr>
-					<td class="Caption">Students</td>
-					<td class="Value" id="SchoolStudents">
-						<ul id="StudentList"></ul>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+<div class="ss-top-grid">
+	<div class="ss-field">
+		<div class="ss-lbl">Name</div>
+		<div class="ss-val" id="SchoolName"></div>
+	</div>
+	<div class="ss-field">
+		<div class="ss-lbl">Contact</div>
+		<div class="ss-val" id="SchoolContact"></div>
+	</div>
+	<div class="ss-field">
+		<div class="ss-lbl">District</div>
+		<div class="ss-val" id="SchoolDistrict"></div>
 	</div>
 </div>
+
+<div class="ss-subs">
+	<div class="ss-sub">
+		<div class="ss-sub-lbl"><i class="fas fa-map-marker-alt"></i> Addresses</div>
+		<div id="SchoolAddresses" class="ss-sub-body"></div>
+	</div>
+	<div class="ss-sub">
+		<div class="ss-sub-lbl"><i class="fas fa-phone"></i> Phone Numbers</div>
+		<div id="SchoolPhoneNumbers" class="ss-sub-body"></div>
+	</div>
+	<div class="ss-sub">
+		<div class="ss-sub-lbl"><i class="fas fa-envelope"></i> Email Addresses</div>
+		<div id="SchoolEmailAddresses" class="ss-sub-body"></div>
+	</div>
+	<div class="ss-sub">
+		<div class="ss-sub-lbl"><i class="fas fa-user-graduate"></i> Students</div>
+		<div class="ss-sub-body"><ul id="StudentList"></ul></div>
+	</div>
+</div>
+
 <script type="text/javascript">
 	const refreshSchool = () => {
 		if (sessionStorage.SchoolId) {
@@ -44,59 +40,129 @@
 				.get(url)
 				.then(result => {
 					school = result.data;
-					$('#SchoolSummary .Value').text('');
 					bindSchoolSummary();
 				})
-				.catch(error => {
-					console.log(error);
-				});
+				.catch(error => { console.log(error); });
 		}
-	}
+	};
 
 	const bindSchoolSummary = () => {
 		$('#LoginForm').hide();
-		$('#SchoolName').text(school.Name);
-		$('#SchoolContact').text(school.Contact);
-		$('#SchoolDistrict').text(school.District);
-		$('#SchoolAddresses').empty();
-		$.each(school.Addresses, (index, address) => {
-			let cssClass = address.Active ? 'Active' : 'Inactive';
-			let primary = address.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
-			$('#SchoolAddresses').append(`<div class="${cssClass}">${primary}<div class="ItemType">${address.Type}</div>${address.Street} - ${address.City}, ${address.State} ${address.Zip}</div>`);
-		})
-		$('#SchoolPhoneNumbers').empty();
-		$.each(school.PhoneNumbers, (index, phoneNumber) => {
-			let cssClass = phoneNumber.Active ? 'Active' : 'Inactive';
-			let primary = phoneNumber.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '<span class="NotMain"></span>';
-			let name = isNullOrEmpty(phoneNumber.Name) ? '' : `<span class="Name">${phoneNumber.Name}</span>`;
-			$('#SchoolPhoneNumbers').append(`<div class="${cssClass}">${primary}${name}<div class="ItemType">${phoneNumber.Type}</div>${phoneNumber.Number}</div>`);
+		$('#SchoolName').text(school.Name || '—');
+		$('#SchoolContact').text(school.Contact || '—');
+		$('#SchoolDistrict').text(school.District || '—');
 
-		})
+		$('#SchoolAddresses').empty();
+		if (school.Addresses && school.Addresses.length) {
+			$.each(school.Addresses, (i, a) => {
+				const star = a.Primary ? `<i class="fas fa-star ss-star"></i>` : '';
+				const cls  = a.Active ? 'ss-item' : 'ss-item ss-inactive';
+				$('#SchoolAddresses').append(
+					`<div class="${cls}">${star}<span class="ss-tag">${a.Type}</span>${a.Street} · ${a.City}, ${a.State} ${a.Zip}</div>`
+				);
+			});
+		} else {
+			$('#SchoolAddresses').html('<span class="ss-none">None on file</span>');
+		}
+
+		$('#SchoolPhoneNumbers').empty();
+		if (school.PhoneNumbers && school.PhoneNumbers.length) {
+			$.each(school.PhoneNumbers, (i, p) => {
+				const star = p.Primary ? `<i class="fas fa-star ss-star"></i>` : '';
+				const cls  = p.Active ? 'ss-item' : 'ss-item ss-inactive';
+				const name = isNullOrEmpty(p.Name) ? '' : `<span class="ss-name">${p.Name}</span>`;
+				$('#SchoolPhoneNumbers').append(
+					`<div class="${cls}">${star}${name}<span class="ss-tag">${p.Type}</span>${p.Number}</div>`
+				);
+			});
+		} else {
+			$('#SchoolPhoneNumbers').html('<span class="ss-none">None on file</span>');
+		}
+
 		$('#SchoolEmailAddresses').empty();
-		$.each(school.EmailAddresses, (index, emailAddress) => {
-			var cssClass = emailAddress.Active ? 'Active' : 'Inactive';
-			var primary = emailAddress.Primary ? `<i class="fas fa-1 Main" title="Primary"></i>` : '';
-			var name = isNullOrEmpty(emailAddress.Name) ? '' : `<span class="Name">${emailAddress.Name}</span>`;
-			$('#SchoolEmailAddresses').append(`<div class="${cssClass}">${primary}${name}<div class="ItemType">${emailAddress.Type}</div>${emailAddress.Address}</div>`);
-		})
+		if (school.EmailAddresses && school.EmailAddresses.length) {
+			$.each(school.EmailAddresses, (i, ea) => {
+				const star = ea.Primary ? `<i class="fas fa-star ss-star"></i>` : '';
+				const cls  = ea.Active ? 'ss-item' : 'ss-item ss-inactive';
+				const name = isNullOrEmpty(ea.Name) ? '' : `<span class="ss-name">${ea.Name}</span>`;
+				$('#SchoolEmailAddresses').append(
+					`<div class="${cls}">${star}${name}<span class="ss-tag">${ea.Type}</span>${ea.Address}</div>`
+				);
+			});
+		} else {
+			$('#SchoolEmailAddresses').html('<span class="ss-none">None on file</span>');
+		}
+
 		$('#StudentList').empty();
-		school.Students.sort((a, b) => b.YearInNCSF - a.YearInNCSF).forEach(student => {
-			if (student.NominationSoid) {
-				let li = `<li soid="${student.Soid}">`;
-				li += `<div class="Year">${student.YearInNCSF}</div>`;
-				li += `<div class="Name">${displayValue(student.FullName)}</div>`;
-				li += `<div class="Status">${student.Status}</div>`;
-				li += '</li>';
-				$('#StudentList').append(li);
-			}
-		});
-	}
+		const students = (school.Students || []).filter(s => s.NominationSoid);
+		if (students.length) {
+			students.sort((a, b) => b.YearInNCSF - a.YearInNCSF).forEach(student => {
+				$('#StudentList').append(`
+					<li class="ss-student">
+						<span class="ss-year">${student.YearInNCSF}</span>
+						<span class="ss-sname">${displayValue(student.FullName)}</span>
+						<span class="ss-status">${student.Status}</span>
+					</li>`
+				);
+			});
+		} else {
+			$('#StudentList').html('<li class="ss-none">No student history</li>');
+		}
+	};
 </script>
+
 <style>
-	#StudentList { margin: 0; padding: 0; list-style: none; }
-	#StudentList li { margin: 0 0 2px 0; }
-	#StudentList div { display: inline-block; margin-right: 10px; }
-	#StudentList .Year { background: linear-gradient(0deg,#c0c0c0 0%, #a0a0a0 50%, #c0c0c0 100%); text-shadow: 0 1px 0 #fff6; font-size: 9pt; padding: 0 4px; color: #000; border: 1px solid #c0c0c0; border-radius: 3px; }
-	#StudentList .Name { }
-	#StudentList .Status { color: dodgerblue; font-style: italic; background: none; border: none; float: none; margin: 0; padding: 0; }
+/* ── Top 3-field grid ─────────────────────────────────────── */
+.ss-top-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	gap: 6px 24px;
+	margin-bottom: 18px;
+}
+.ss-field { padding: 6px 0; }
+.ss-lbl {
+	font-size: 0.7rem; font-weight: 700; color: #94a3b8;
+	text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px;
+}
+.ss-val { font-size: 0.85rem; font-weight: 600; color: #0f172a; }
+
+/* ── Sub-sections ─────────────────────────────────────────── */
+.ss-subs { display: flex; flex-direction: column; gap: 12px; }
+.ss-sub {
+	background: #f8fafc; border: 1px solid #e2e8f0;
+	border-radius: 8px; padding: 10px 14px;
+}
+.ss-sub-lbl {
+	font-size: 0.72rem; font-weight: 700; color: #64748b;
+	text-transform: uppercase; letter-spacing: 0.05em;
+	margin-bottom: 8px;
+	display: flex; align-items: center; gap: 6px;
+}
+.ss-sub-lbl i { color: #0d9488; }
+.ss-sub-body { font-size: 0.82rem; }
+
+.ss-item { margin-bottom: 4px; color: #334155; }
+.ss-item:last-child { margin-bottom: 0; }
+.ss-inactive { color: #94a3b8; }
+.ss-tag {
+	display: inline-block;
+	background: #e0f2fe; color: #0369a1;
+	border-radius: 4px; padding: 0 6px;
+	font-size: 0.68rem; font-weight: 700;
+	margin-right: 6px; line-height: 18px;
+}
+.ss-star { color: #f59e0b; font-size: 0.65rem; margin-right: 4px; }
+.ss-name { font-weight: 600; margin-right: 6px; }
+.ss-none { color: #94a3b8; font-size: 0.8rem; font-style: italic; }
+
+/* ── Student list ─────────────────────────────────────────── */
+#StudentList { margin: 0; padding: 0; list-style: none; }
+.ss-student { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+.ss-year {
+	background: linear-gradient(135deg, #0d9488, #0891b2);
+	color: #fff; font-size: 0.7rem; font-weight: 700;
+	padding: 1px 8px; border-radius: 20px; flex-shrink: 0;
+}
+.ss-sname { font-size: 0.82rem; color: #0f172a; font-weight: 500; flex: 1; }
+.ss-status { font-size: 0.72rem; color: #0d9488; font-style: italic; }
 </style>

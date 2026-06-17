@@ -1,80 +1,133 @@
-﻿<div class="ViewPanel">
-	<div class="Section">
-		<div>
-			<div class="Caption">First Name</div>
-			<div class="Value" id="SummaryNameFirst"></div>
-			<div class="Caption">Middle Name</div>
-			<div class="Value" id="SummaryNameMiddle"></div>
-			<div class="Caption">Last Name</div>
-			<div class="Value" id="SummaryNameLast"></div>
-		</div>
-		<div>
-			<div class="Caption">Email Address</div>
-			<div class="Value" id="SummaryEmailAddress"></div>
-		</div>
-		<div>
-			<div class="Caption">Phone Number</div>
-			<div class="Value" id="SummaryPhoneType"></div>
-			<div class="Value" id="SummaryPhoneNumber"></div>
-		</div>
-		<div>
-			<div class="Caption">Address</div>
-			<div class="Value" id="SummaryAddress"></div>
-		</div>
-	</div>
-	<div class="Section">
-		<div>
-			<div class="Caption">GPA, non-weighted</div>
-			<div class="Value" id="SummaryGPANonWeighted"></div>
-			<div class="Caption">GPA, weighted</div>
-			<div class="Value" id="SummaryGPAWeighted"></div>
-		</div>
-		<div>
-			<div class="Caption">SAT English Reading/Writing</div>
-			<div class="Value" id="SummarySATCriticalReading"></div>
-			<div class="Caption">SAT Math</div>
-			<div class="Value" id="SummarySATMath"></div>
-			<div class="Caption">SAT Total</div>
-			<div class="Value" id="SummarySATTotal"></div>
-			<div class="Caption">Composite Act</div>
-			<div class="Value" id="SummaryCompositeAct"></div>
-		</div>
-	</div>
-	<div class="Section">
-		<div>
-			<div class="Caption">Recommended By</div>
-			<div class="Value" id="SummaryRecommendedBy"></div>
-			<div class="Caption">Phone Number</div>
-			<div class="Value" id="SummaryCounselorPhoneNumber"></div>
-			<div class="Caption">Email Address</div>
-			<div class="Value" id="SummaryCounselorEmailAddress"></div>
-			<div class="Caption">Job Title</div>
-			<div class="Value" id="SummarySchoolTitle"></div>
-		</div>
-	</div>
-	<div class="Section">
-		<div>
-			<div class="Caption">Status</div>
-			<div class="Value" id="SummaryStatus"></div>
-		</div>
-		<div style="display: none;">
-			<div class="Caption">Recommendation</div>
-			<div class="Value" id="SummaryHasRecommendation"></div>
-			<div class="Caption">SAT Score</div>
-			<div class="Value" id="SummaryHasSATScore"></div>
-			<div class="Caption">Transcript</div>
-			<div class="Value" id="SummaryHasTranscript"></div>
-		</div>
+<!-- Submitted banner -->
+<div class="ns-banner">
+	<div class="ns-banner-icon"><i class="fas fa-circle-check"></i></div>
+	<div>
+		<div class="ns-banner-title">Nomination Submitted</div>
+		<div class="ns-banner-sub">Your student nomination has been received. No further edits are possible.</div>
 	</div>
 </div>
+
+<!-- Summary cards -->
+<div class="ns-grid">
+
+	<div class="ns-card">
+		<div class="ns-card-hdr"><i class="fas fa-id-card"></i> Student</div>
+		<div class="ns-card-body">
+			<div class="ns-field"><div class="ns-lbl">First Name</div><div class="ns-val" id="SummaryNameFirst"></div></div>
+			<div class="ns-field"><div class="ns-lbl">Middle Name</div><div class="ns-val" id="SummaryNameMiddle"></div></div>
+			<div class="ns-field"><div class="ns-lbl">Last Name</div><div class="ns-val" id="SummaryNameLast"></div></div>
+			<div class="ns-field"><div class="ns-lbl">Email</div><div class="ns-val" id="SummaryEmailAddress"></div></div>
+			<div class="ns-field"><div class="ns-lbl">Phone</div>
+				<div class="ns-val">
+					<span id="SummaryPhoneType"></span>
+					<span id="SummaryPhoneNumber"></span>
+				</div>
+			</div>
+			<div class="ns-field"><div class="ns-lbl">Address</div><div class="ns-val" id="SummaryAddress"></div></div>
+		</div>
+	</div>
+
+	<div class="ns-card">
+		<div class="ns-card-hdr"><i class="fas fa-graduation-cap"></i> Academics</div>
+		<div class="ns-card-body">
+			<div class="ns-field"><div class="ns-lbl">GPA Non-Weighted</div><div class="ns-val" id="SummaryGPANonWeighted"></div></div>
+			<div class="ns-field"><div class="ns-lbl">GPA Weighted</div><div class="ns-val" id="SummaryGPAWeighted"></div></div>
+			<div class="ns-field"><div class="ns-lbl">SAT Reading/Writing</div><div class="ns-val" id="SummarySATCriticalReading"></div></div>
+			<div class="ns-field"><div class="ns-lbl">SAT Math</div><div class="ns-val" id="SummarySATMath"></div></div>
+			<div class="ns-field"><div class="ns-lbl">SAT Total</div><div class="ns-val" id="SummarySATTotal"></div></div>
+			<div class="ns-field"><div class="ns-lbl">Composite ACT</div><div class="ns-val" id="SummaryCompositeAct"></div></div>
+		</div>
+	</div>
+
+	<div class="ns-card">
+		<div class="ns-card-hdr"><i class="fas fa-person-chalkboard"></i> Counselor / Recommendation</div>
+		<div class="ns-card-body">
+			<div class="ns-field"><div class="ns-lbl">Recommended By</div><div class="ns-val" id="SummaryRecommendedBy"></div></div>
+			<div class="ns-field"><div class="ns-lbl">Phone Number</div><div class="ns-val" id="SummaryCounselorPhoneNumber"></div></div>
+			<div class="ns-field"><div class="ns-lbl">Email Address</div><div class="ns-val" id="SummaryCounselorEmailAddress"></div></div>
+			<div class="ns-field"><div class="ns-lbl">Job Title</div><div class="ns-val" id="SummarySchoolTitle"></div></div>
+		</div>
+	</div>
+
+	<div class="ns-card">
+		<div class="ns-card-hdr"><i class="fas fa-circle-dot"></i> Status</div>
+		<div class="ns-card-body">
+			<div class="ns-field"><div class="ns-lbl">Status</div><div class="ns-val ns-status" id="SummaryStatus"></div></div>
+		</div>
+	</div>
+
+</div>
+
 <script type="text/javascript">
 	const bindSummary = () => {
 		if (nomination) {
 			$.each(Object.keys(nomination), (index, key) => {
-				$(`#Summary${key}`).text(nomination[key])
-			})
+				$(`#Summary${key}`).text(nomination[key]);
+			});
 		}
-		$("#NominationSummary").show();
-		$("#ApplicationForm").hide();
-	}
+		$('#NominationSummary').show();
+		$('#ApplicationForm').hide();
+	};
 </script>
+
+<style>
+/* ── Submitted banner ─────────────────────────────────────── */
+.ns-banner {
+	display: flex; align-items: center; gap: 16px;
+	background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+	border: 1px solid #6ee7b7;
+	border-radius: 12px; padding: 16px 20px;
+	margin-bottom: 20px;
+}
+.ns-banner-icon {
+	width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+	background: #d1fae5;
+	display: flex; align-items: center; justify-content: center;
+}
+.ns-banner-icon i { font-size: 1.5rem; color: #059669; }
+.ns-banner-title { font-size: 1rem; font-weight: 800; color: #064e3b; margin-bottom: 3px; }
+.ns-banner-sub { font-size: 0.78rem; color: #065f46; }
+
+/* ── Cards grid ───────────────────────────────────────────── */
+.ns-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+.ns-card {
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.ns-card-hdr {
+	background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+	padding: 10px 16px;
+	font-size: 0.78rem; font-weight: 700; color: #0f172a;
+	display: flex; align-items: center; gap: 8px;
+}
+.ns-card-hdr i { color: #0d9488; }
+.ns-card-body { padding: 12px 16px; }
+
+/* ── Fields ───────────────────────────────────────────────── */
+.ns-field {
+	display: grid; grid-template-columns: 130px 1fr;
+	gap: 6px; padding: 5px 0;
+	border-bottom: 1px solid #f1f5f9;
+}
+.ns-field:last-child { border-bottom: none; }
+.ns-lbl { font-size: 0.72rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.ns-val { font-size: 0.82rem; color: #0f172a; font-weight: 500; }
+.ns-status {
+	display: inline-block;
+	background: #f0fdfa; color: #0d9488;
+	border: 1px solid #99f6e4;
+	border-radius: 20px; padding: 2px 12px;
+	font-size: 0.78rem; font-weight: 700;
+}
+
+@@media (max-width: 640px) {
+	.ns-grid { grid-template-columns: 1fr; }
+}
+</style>
