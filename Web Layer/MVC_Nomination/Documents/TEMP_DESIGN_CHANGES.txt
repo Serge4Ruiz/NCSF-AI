@@ -1,0 +1,50 @@
+TEMPORARY DESIGN ACCESS CHANGES
+================================
+Date: 06/22/2026
+File: Web Layer/MVC_Nomination/Views/Home/Index.cshtml
+Purpose: Bypass login window constraint temporarily for UI design work.
+
+CHANGES MADE
+------------
+
+1. Line 42 — Hardcoded state to 'Nomination' instead of empty string
+   ORIGINAL:  let state = '';
+   CHANGED:   let state = 'Nomination';
+   WHY: state = '' causes "The login window is not active." alert on login click.
+        Setting it to 'Nomination' shows the "School Sign In" UI and allows login.
+
+2. Line 45 — Disabled bind() call on page load
+   ORIGINAL:  bind();
+   CHANGED:   // bind();  (commented out)
+   WHY: bind() calls the API (https://localhost:27001) to fetch the real state.
+        That call fails silently in the browser due to untrusted self-signed cert,
+        which resets state to '' via the catch block. Disabling bind() keeps the
+        hardcoded state = 'Nomination' intact.
+
+3. Line 144 — Removed login guard alert
+   ORIGINAL:  if (state === '') { alert('The login window is not active.'); return; }
+   CHANGED:   // [TEMP-DESIGN] Original guard: if (state === '') { ... }
+   WHY: This is the actual gate that blocks login. Commented out as a second safety.
+
+HOW TO RESTORE
+--------------
+Search for [TEMP-DESIGN] in Index.cshtml — there are 3 occurrences.
+
+Revert each to original:
+
+  1. Change:   let state = 'Nomination';
+     Back to:  let state = '';
+
+  2. Uncomment: bind();
+     (remove the // prefix)
+
+  3. Uncomment the login guard:
+     if (state === '') { alert('The login window is not active.'); return; }
+
+ROOT CAUSE (for permanent fix later)
+-------------------------------------
+The browser rejects the self-signed TLS certificate for https://localhost:27001
+(the ReST API). The axios call in bind() fails silently, leaving state = ''.
+Permanent fix: trust the dev cert in the browser by visiting https://localhost:27001
+directly and accepting the certificate warning, then the real API flow works without
+any code changes.

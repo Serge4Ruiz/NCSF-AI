@@ -439,28 +439,45 @@ button.Refresh {
 }
 
 /* Div-based buttons */
-div.BtnActive {
-  background-color: var(--c-primary) !important;
-  background-image: none !important;
-  border-radius: var(--radius) !important;
-  border-color: var(--c-primary-dark) !important;
-}
-div.BtnAdd    { background-color: var(--c-success) !important; border-radius: var(--radius) !important; }
-div.BtnDelete { background-color: var(--c-danger) !important;  border-radius: var(--radius) !important; }
-div.BtnEdit   { background-color: var(--c-info) !important;    border-radius: var(--radius) !important; background-image: none !important; }
-div.BtnRefresh { background-color: #8b5cf6 !important;         border-radius: var(--radius) !important; }
-div.BtnCancel { background-color: #94a3b8 !important;          border-radius: var(--radius) !important; background-image: none !important; }
-div.BtnMenu   { background-color: #e2e8f0 !important; color: var(--c-text) !important; border-radius: 6px !important; }
-div.BtnMenuSelected { background-color: var(--c-primary-light) !important; color: var(--c-primary-dark) !important; border-radius: 6px !important; }
-div.BtnInline { background-color: #7c3aed !important; border-radius: 6px !important; border-color: #6d28d9 !important; }
-
 div.Button {
   background-image: none !important;
   background-color: #f1f5f9 !important;
   border: 1px solid #cbd5e1 !important;
   border-radius: 6px !important;
+  padding: 5px 14px !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  font-family: 'Inter', sans-serif !important;
+  color: var(--c-text) !important;
   cursor: pointer;
+  display: inline-block;
+  transition: all 0.15s;
+  line-height: 1.4;
 }
+div.Button:hover { background-color: #e2e8f0 !important; }
+
+div.BtnActive {
+  background-color: var(--c-primary) !important;
+  background-image: none !important;
+  border-radius: var(--radius) !important;
+  border-color: var(--c-primary-dark) !important;
+  color: #fff !important;
+}
+div.BtnActive:hover { background-color: var(--c-primary-dark) !important; }
+div.BtnAdd    { background-color: var(--c-success) !important; border-radius: var(--radius) !important; color: #fff !important; }
+div.BtnAdd:hover { background-color: #15803d !important; }
+div.BtnDelete { background-color: var(--c-danger) !important;  border-radius: var(--radius) !important; color: #fff !important; }
+div.BtnDelete:hover { background-color: #dc2626 !important; }
+div.BtnEdit   { background-color: var(--c-info) !important;    border-radius: var(--radius) !important; background-image: none !important; color: #fff !important; }
+div.BtnEdit:hover { background-color: #2563eb !important; }
+div.BtnRefresh { background-color: #8b5cf6 !important;         border-radius: var(--radius) !important; color: #fff !important; }
+div.BtnRefresh:hover { background-color: #7c3aed !important; }
+div.BtnCancel { background-color: #94a3b8 !important;          border-radius: var(--radius) !important; background-image: none !important; color: #fff !important; }
+div.BtnCancel:hover { background-color: #64748b !important; }
+div.BtnMenu   { background-color: #e2e8f0 !important; color: var(--c-text) !important; border-radius: 6px !important; }
+div.BtnMenuSelected { background-color: var(--c-primary-light) !important; color: var(--c-primary-dark) !important; border-radius: 6px !important; }
+div.BtnInline { background-color: #7c3aed !important; border-radius: 6px !important; border-color: #6d28d9 !important; color: #fff !important; }
+div.BtnInline:hover { background-color: #6d28d9 !important; }
 
 /* ── Card / Box ──────────────────────────────────────────── */
 div.Box {

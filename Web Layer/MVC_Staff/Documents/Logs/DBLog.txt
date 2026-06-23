@@ -1,0 +1,4 @@
+DB Log - 06/22/2026 07:53:07 
+06/22/2026 07:53:07	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Communication.EmailSent	GetCollection	
+06/22/2026 07:53:58	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Communication.EmailSent	GetCollection	
+06/22/2026 07:58:55	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Communication.EmailSent	GetCollection	
