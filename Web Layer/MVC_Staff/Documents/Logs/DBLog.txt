@@ -3,3 +3,5 @@ DB Log - 06/22/2026 07:53:07
 06/22/2026 07:53:58	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Communication.EmailSent	GetCollection	
 06/22/2026 07:58:55	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Communication.EmailSent	GetCollection	
 06/23/2026 12:34:31	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Communication.EmailSent	GetCollection	
+06/23/2026 12:51:02	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Communication.EmailSent	GetCollection	
+06/23/2026 15:07:26	mongodb://localhost/?safe=true	NCSF_Portal	NCSF.Portal.DataLayer.MongoDB.Communication.EmailSent	GetCollection	
